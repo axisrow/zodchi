@@ -1,0 +1,10 @@
+{
+  "snake_moves_and_pauses": true,
+  "sms_composition": true,
+  "sms_save_confirmation": true,
+  "ringtone_audio_and_visualizer": true,
+  "ringtone_stop": true,
+  "mobile_no_overflow": true,
+  "page_errors": [],
+  "external_requests": 0
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <div class="scene">
+      <div class="halo"></div>
+      <svg class="decor" viewBox="0 0 760 720" aria-hidden="true">
+        <defs><path id="star" d="M12 0h6v12h12v6H18v12h-6V18H0v-6h12z"/><path id="spark" d="M12 0h6v6h6v6h6v6h-6v6h-6v6h-6v-6H6v-6H0v-6h6V6h6zM12 12v6h6v-6z" fill-rule="evenodd"/></defs>
+        <g fill="#a99cda"><use href="#star" x="103" y="137"/><use href="#spark" x="616" y="492"/><use href="#star" transform="translate(153 552) scale(.6)"/><use href="#star" transform="translate(646 217) scale(.55)"/></g>
+        <g fill="#cec4ed"><use href="#spark" transform="translate(167 85) scale(.6)"/><use href="#star" x="585" y="103"/><use href="#star" transform="translate(74 433) scale(.7)"/><use href="#star" transform="translate(560 607) scale(.65)"/></g>
+      </svg>
+      <section class="phone" aria-label="Nokia 3310">
+        <svg class="shell" viewBox="0 0 340 680" aria-hidden="true">
+          <defs>
+            <linearGradient id="edge"><stop stop-color="#101528"/><stop offset=".035" stop-color="#56617d"/><stop offset=".09" stop-color="#242e4a"/><stop offset=".91" stop-color="#172039"/><stop offset=".97" stop-color="#38415c"/><stop offset="1" stop-color="#0a1021"/></linearGradient>
+            <linearGradient id="body" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#536080"/><stop offset=".27" stop-color="#354362"/><stop offset=".65" stop-color="#263351"/><stop offset="1" stop-color="#16213b"/></linearGradient>
+            <linearGradient id="trim" x1="0" y1="0" x2=".35" y2="1"><stop stop-color="#fafbfc"/><stop offset=".29" stop-color="#c6ccd6"/><stop offset=".61" stop-color="#a7b0bf"/><stop offset=".85" stop-color="#e1e4e9"/><stop offset="1" stop-color="#8994a8"/></linearGradient>
+            <linearGradient id="lip" x2="0" y2="1"><stop stop-color="#828a9b"/><stop offset="1" stop-color="#f2f4f7"/></linearGradient>
+          </defs>
+          <rect x="207" y="2" width="48" height="15" rx="7" fill="#182137"/><rect x="211" y="3" width="39" height="3" rx="1.5" fill="#65718a"/>
+          <path fill="url(#edge)" stroke="#141b30" stroke-width="2" d="M170 7C70 7 19 16 10 70C-4 163 16 273 15 357L10 546Q4 633 63 661Q102 678 170 678Q238 678 277 661Q336 633 330 546L325 357C324 273 344 163 330 70C321 16 270 7 170 7Z"/>
+          <path fill="url(#body)" stroke="#626d87" stroke-width="1.5" d="M170 12C77 12 28 20 19 71C6 161 25 281 24 359L19 546Q14 625 68 651Q105 668 170 668Q235 668 272 651Q326 625 321 546L316 359C315 281 334 161 321 71C312 20 263 12 170 12Z"/>
+          <path d="M31 74Q40 21 170 20Q300 21 309 74" fill="none" stroke="#8490aa" stroke-width="2" opacity=".55"/>
+          <path fill="url(#trim)" stroke="#151e35" stroke-width="3" d="M170 84Q66 84 39 100Q24 108 26 145L35 269Q36 309 32 337Q28 363 60 372Q95 378 131 359Q170 340 209 359Q245 378 280 372Q312 363 308 337Q304 309 305 269L314 145Q316 108 301 100Q274 84 170 84Z"/>
+          <path d="M40 104Q65 88 170 88Q275 88 300 104" stroke="white" stroke-width="2" fill="none" opacity=".8"/>
+          <rect x="41" y="103" width="258" height="177" rx="19" fill="url(#lip)"/><rect x="45" y="107" width="250" height="169" rx="16" fill="#222c38"/>
+          <path d="M63 628Q170 662 277 628" stroke="#101a30" stroke-width="2" fill="none"/><path d="M67 631Q170 664 273 631" stroke="#53617c" fill="none"/>
+          <rect x="153" y="648" width="34" height="5" rx="2.5" fill="#0e1529"/>
+        </svg>
+        <div class="speaker" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="brand">NOKIA</div>
+        <div class="lcd"><canvas id="screen" width="144" height="96" aria-label="Пиксельный экран Nokia"></canvas><div class="scan"></div></div>
+        <div id="announcement" class="sr" aria-live="polite"></div>
+        <button class="navi" data-key="ok" aria-label="Выбрать"><span></span></button>
+        <button class="clear" data-key="back" aria-label="Назад или удалить">C</button>
+        <div class="rocker"><button data-key="up" aria-label="Вверх"><span>▲</span></button><button data-key="down" aria-label="Вниз"><span>▼</span></button></div>
+        <div class="keys" id="keys"></div>
+      </section>
+    </div>
+    <nav class="modes" aria-label="Функции телефона">
+      <button data-mode="0" class="active"><svg viewBox="0 0 24 24"><path d="M3 5h12v4H7v6h10v-4h5v9H3zM17 3h4v4h-4z"/></svg>Змейка</button>
+      <button data-mode="1"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 4h20v16H2zm2 3v11h16V7l-8 6zm2-1 6 4.5L18 6z"/></svg>SMS</button>
+      <button data-mode="2"><svg viewBox="0 0 24 24"><path d="M9 4v11H5v2H3v4h6v-2h2V8h8v5h-4v2h-2v4h6v-2h2V2h-4v1h-4v1z"/></svg>Рингтон</button>
+    </nav>
+    <p id="hint"></p>
+  </main>
+</body>
+</html>
