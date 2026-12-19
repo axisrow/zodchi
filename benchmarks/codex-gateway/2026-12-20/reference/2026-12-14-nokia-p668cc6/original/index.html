@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <section class="intro">
+      <div class="eyebrow"><i></i> ИНТЕРАКТИВНАЯ МОДЕЛЬ</div>
+      <h1>Nokia<br><span>3310</span></h1>
+      <div class="instructions" id="instructions"></div>
+    </section>
+    <section class="device" aria-label="Телефон Nokia 3310">
+      <svg id="phone" viewBox="0 0 360 740" xmlns="http://www.w3.org/2000/svg" aria-label="Клавиатура телефона"></svg>
+      <div class="lcd">
+        <canvas id="screen" width="168" height="112" aria-label="Пиксельный экран телефона"></canvas>
+      </div>
+    </section>
+    <section class="menu" aria-label="Режимы телефона">
+      <div class="menu-title">РЕЖИМЫ <span></span></div>
+      <nav>
+        <button data-mode="snake" class="active" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 16h4v-5h5v5h5v-6h-3V5h6v5h-3M3 16v3h4"/><path d="M18 7h1" class="eye"/></svg><span>Змейка</span><b>↗</b></button>
+        <button data-mode="sms" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg><span>Сообщения</span><b>↗</b></button>
+        <button data-mode="ring" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg><span>Рингтон</span><b>↗</b></button>
+      </nav>
+      <div class="sound-row"><button id="sound" aria-label="Переключить звук" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><span>Звук включён</span></button></div>
+    </section>
+    <div id="status" role="status" class="sr-only"></div>
+  </main>
+</body>
+</html>
