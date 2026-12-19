@@ -1,0 +1,32 @@
+{
+  "model_requested": "gpt-6-luna",
+  "effort_requested": "low",
+  "status": "verified",
+  "samples": 1,
+  "intervals_95": {
+    "elapsed_ms": null,
+    "tokens_total": null,
+    "quota_used_percentage_points": null
+  },
+  "quota": {
+    "before_used_pct": null,
+    "after_used_pct": null,
+    "attributable_delta_pp": null,
+    "status": "not_measured"
+  },
+  "actual_models": [
+    "gpt-6-luna"
+  ],
+  "gateway_status": "succeeded",
+  "started_at": "2026-12-19T22:49:26.135Z",
+  "completed_at": "2026-12-19T22:49:31.446Z",
+  "turn_requested_at": "2026-12-19T22:49:26.143Z",
+  "tokens": {
+    "inputTokens": 4652,
+    "cachedInputTokens": 3072,
+    "outputTokens": 11,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 4663
+  },
+  "elapsed_ms": 5311
+}

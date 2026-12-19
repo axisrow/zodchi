@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "suite": "zodchi-gateway-smoke",
+  "model_requested": "gpt-5.6-luna",
+  "actual_models": [
+    "gpt-5.6-luna"
+  ],
+  "effort": "low",
+  "status": "succeeded",
+  "started_at": "2026-12-19T23:20:21.766Z",
+  "finished_at": "2026-12-19T23:20:27.196Z",
+  "elapsed_ms": 5430,
+  "tokens": {
+    "inputTokens": 3000,
+    "cachedInputTokens": 0,
+    "outputTokens": 10,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 3010
+  },
+  "quota": {
+    "before": {
+      "used": 0,
+      "reset": 1798322342,
+      "minutes": 10080,
+      "at": "2026-12-19T23:20:03.581Z"
+    },
+    "after": {
+      "used": 0,
+      "reset": 1798322342,
+      "minutes": 10080,
+      "at": "2026-12-19T23:20:49.276Z"
+    },
+    "displayed_delta_pp": 0,
+    "attributable_delta_pp": null,
+    "interpretation": "Same weekly window; no visible change at the display precision. If both observations were refreshed, usage was below one percentage point. Per-run cost is not identifiable from an aggregate counter."
+  },
+  "n": 1,
+  "ci95": null
+}

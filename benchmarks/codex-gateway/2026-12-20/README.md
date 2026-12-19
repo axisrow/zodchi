@@ -1,0 +1,10 @@
+# Zodchi gateway smoke tests · 2026-12-20
+
+These reports verify request delivery through Zodchi 1.0.14 and a separately built Codex CLI 0.179.0. They are not a quality benchmark. The synthetic prompt is the same in all six runs and the actual model was verified. One run per cell does not establish a confidence interval. Unchanged displayed quota is not zero charge.
+
+| Model | Verified efforts | Reports |
+| --- | --- | --- |
+| GPT-6 Luna | low, medium, high, xhigh, max | [HTML index](gpt-6-luna/index.html) · [JSON matrix](gpt-6-luna/luna-matrix.json) |
+| GPT-5.6 Luna | low | [HTML](gpt-5.6-luna/gpt-5.6-luna-low.html) · [JSON](gpt-5.6-luna/gpt-5.6-luna-low.json) · [transcript](gpt-5.6-luna/gpt-5.6-luna-low.jsonl) |
+
+The planned matrix is 9 models × 5 reasoning levels, with 6 of 45 cells checked so far. The public transcripts include only the synthetic prompt, model response, and sanitized run data. No credentials, account identifiers, or local paths are included.
