@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <section class="intro">
+      <div class="edition"><i></i> МОБИЛЬНАЯ КОЛЛЕКЦИЯ <span>01 / 03</span></div>
+      <h1>Nokia<br><em>3310</em></h1>
+      <p>Тот самый телефон. Три знакомые функции на одном пиксельном экране.</p>
+      <nav aria-label="Режимы телефона">
+        <button data-mode="0"><b>01</b><span>Змейка</span><strong>↗</strong></button>
+        <button data-mode="1"><b>02</b><span>Сообщения</span><strong>↗</strong></button>
+        <button data-mode="2"><b>03</b><span>Рингтон</span><strong>↗</strong></button>
+      </nav>
+    </section>
+    <section class="stage" aria-label="Интерактивная Nokia 3310">
+      <div class="phone">
+        <div class="face">
+          <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="brand">NOKIA</div>
+          <div class="bezel"><div class="glass"><canvas width="168" height="104" aria-label="Экран телефона"></canvas></div></div>
+          <div class="controls">
+            <button id="clear" aria-label="Назад или удалить">C</button>
+            <button id="ok" aria-label="Выбрать"><i></i></button>
+            <div class="rocker"><button id="up" aria-label="Вверх">▲</button><button id="down" aria-label="Вниз">▼</button></div>
+          </div>
+        </div>
+        <div class="keys"></div>
+        <div class="mic"></div>
+      </div>
+    </section>
+    <aside><div class="hint-title"><span>⌨</span> УПРАВЛЕНИЕ</div><div id="help"></div><button id="sound" aria-pressed="true">♪ &nbsp; Звук включён</button></aside>
+    <footer><span>2000</span><i></i><span>84 × 48 LCD</span></footer>
+  </main>
+</body>
+</html>

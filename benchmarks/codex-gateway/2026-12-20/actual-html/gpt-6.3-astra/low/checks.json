@@ -1,0 +1,12 @@
+{
+  "page_title_ok": true,
+  "snake_moved_and_paused": true,
+  "sms_text_entered": true,
+  "sms_in_app_confirmation": true,
+  "ringtone_audio_and_visualizer": true,
+  "ringtone_stopped": true,
+  "mobile_no_horizontal_overflow": true,
+  "external_requests": [],
+  "page_errors": [],
+  "passed_all_exercised_checks": true
+}

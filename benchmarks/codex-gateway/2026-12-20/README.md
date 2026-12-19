@@ -8,3 +8,7 @@ These reports verify request delivery through Zodchi 1.0.14 and a separately bui
 | GPT-5.6 Luna | low | [HTML](gpt-5.6-luna/gpt-5.6-luna-low.html) · [JSON](gpt-5.6-luna/gpt-5.6-luna-low.json) · [transcript](gpt-5.6-luna/gpt-5.6-luna-low.jsonl) |
 
 The planned matrix is 9 models × 5 reasoning levels, with 6 of 45 cells checked so far. The public transcripts include only the synthetic prompt, model response, and sanitized run data. No credentials, account identifiers, or local paths are included.
+
+## Full HTML benchmark
+
+- [GPT-6.3 Astra low](actual-html/gpt-6.3-astra/low/README.md): working Nokia 3310, browser checks, screenshots, source, transcript and measurements.
