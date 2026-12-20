@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id='app' data-mode='snake'>
+    <div class='tools'>
+      <button class='tool' id='sound' aria-label='Выключить звук' title='Выключить звук' aria-pressed='true'>
+        <svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 9h4l5-4v14l-5-4H3z'/><g id='waves'><path d='M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13'/></g><path id='muted' d='m16 9 6 6m0-6-6 6'/></svg>
+      </button>
+      <button class='tool' id='help' aria-label='Как пользоваться телефоном' title='Как пользоваться телефоном'>
+        <svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7.8 8a4.2 4.2 0 1 1 6.4 3.6C12.3 12.8 12 13.3 12 15'/><circle cx='12' cy='19' r='1.2' fill='currentColor' stroke='none'/></svg>
+      </button>
+    </div>
+    <section class='panel' aria-label='Эмулятор Nokia 3310'>
+      <header class='heading'>
+        <div class='eyebrow'><svg viewBox='0 0 25 18' aria-hidden='true'><path d='M0 13h4v5H0zM7 9h4v9H7zM14 5h4v13h-4zM21 0h4v18h-4z'/></svg>Эмулятор</div>
+        <h1>Nokia 3310</h1>
+      </header>
+      <nav class='modes' aria-label='Функции телефона'>
+        <button class='mode' data-nav='snake' aria-pressed='true'>
+          <svg class='pixel-icon' viewBox='0 0 24 24' aria-hidden='true'><path fill-rule='evenodd' d='M14 2h7v2h2v5h-2v2h-7V9H5v2h12v2h3v7h-3v2H3v-2H1v-3h4v1h11v-3H4v-2H1V7h2V5h11zM18 4v2h2V4z'/></svg>
+          <span>Змейка</span><svg class='chevron' viewBox='0 0 10 16' aria-hidden='true'><path d='M0 0h4v3h3v3h3v4H7v3H4v3H0v-4h3V9h3V7H3V4H0z'/></svg>
+        </button>
+        <button class='mode' data-nav='sms' aria-pressed='false'>
+          <svg class='pixel-icon' viewBox='0 0 24 24' aria-hidden='true'><path fill-rule='evenodd' d='M1 4h22v16H1zM3 6v12h18V6z'/><path d='M3 6h3v2h3v2h2v2h2v-2h2V8h3V6h3v3h-2v2h-3v2h-2v2h-4v-2H8v-2H5V9H3z'/></svg>
+          <span>SMS</span><svg class='chevron' viewBox='0 0 10 16' aria-hidden='true'><path d='M0 0h4v3h3v3h3v4H7v3H4v3H0v-4h3V9h3V7H3V4H0z'/></svg>
+        </button>
+        <button class='mode' data-nav='ring' aria-pressed='false'>
+          <svg class='pixel-icon' viewBox='0 0 24 24' aria-hidden='true'><path d='M7 5h5V4h5V3h5v15h-2v2h-6v-2h-1v-3h2v-1h4V8h-4v1h-5v10H8v2H2v-2H1v-3h2v-1h4z'/></svg>
+          <span>Рингтон</span><svg class='chevron' viewBox='0 0 10 16' aria-hidden='true'><path d='M0 0h4v3h3v3h3v4H7v3H4v3H0v-4h3V9h3V7H3V4H0z'/></svg>
+        </button>
+      </nav>
+      <div class='aux'>
+        <section id='snake-controls' class='control-panel'>
+          <div class='section-title'><h2>Управление</h2></div>
+          <div class='control-row'><span>Движение</span><div class='arrows'>
+            <button class='keycap' data-action='4' aria-label='Влево'><svg viewBox='0 0 20 20'><path d='M16 10H4m5-5-5 5 5 5'/></svg></button>
+            <button class='keycap' data-action='2' aria-label='Вверх'><svg viewBox='0 0 20 20'><path d='M10 16V4M5 9l5-5 5 5'/></svg></button>
+            <button class='keycap' data-action='8' aria-label='Вниз'><svg viewBox='0 0 20 20'><path d='M10 4v12m-5-5 5 5 5-5'/></svg></button>
+            <button class='keycap' data-action='6' aria-label='Вправо'><svg viewBox='0 0 20 20'><path d='M4 10h12m-5-5 5 5-5 5'/></svg></button>
+          </div></div>
+          <div class='control-row'><span>Старт / пауза</span><button class='keycap space' data-action='ok'>Пробел<svg viewBox='0 0 20 12'><path d='M2 3v6h16V3'/></svg></button></div>
+        </section>
+        <section id='sms-controls' class='control-panel' hidden>
+          <div class='section-title'><h2 id='sms-title'>Текст SMS</h2><output id='count' for='draft'>0 / 160</output></div>
+          <div class='composer'>
+            <textarea id='draft' maxlength='160' rows='3' placeholder='Введите сообщение…' aria-label='Текст SMS'></textarea>
+            <button id='send' class='small-action' aria-label='Отправить SMS в эмуляторе' title='Отправить в эмуляторе'><svg viewBox='0 0 24 24'><path d='m3 4 18 8-18 8 3-8zM6 12h15'/></svg></button>
+          </div>
+          <div class='hint'>Клавиша # — язык ввода · C — стереть</div>
+        </section>
+        <section id='ring-controls' class='control-panel' hidden>
+          <div class='section-title'><h2>Nokia Tune</h2></div>
+          <div class='transport'>
+            <button class='small-action' id='play' aria-label='Воспроизвести'><svg viewBox='0 0 24 24' id='play-icon'><path d='M7 4v16l13-8z' fill='currentColor' stroke='none'/></svg></button>
+            <div class='meter' id='meter' aria-hidden='true'></div>
+            <button class='small-action stop' id='stop' aria-label='Остановить' title='Остановить'><svg viewBox='0 0 24 24'><rect x='5' y='5' width='14' height='14' rx='2' fill='currentColor' stroke='none'/></svg></button>
+          </div>
+          <label class='control-row volume' for='volume'>Громкость<input id='volume' type='range' min='0' max='100' value='60'><output id='level'>60%</output></label>
+        </section>
+      </div>
+    </section>
+    <div class='handset' id='handset'>
+      <svg class='phone' viewBox='0 0 360 816' xmlns='http://www.w3.org/2000/svg' aria-label='Кнопочный телефон Nokia 3310' role='group'>
+        <defs>
+          <linearGradient id='edge' x1='0' y1='0' x2='1' y2='.08'>
+            <stop stop-color='#111a2b'/><stop offset='.014' stop-color='#65718a'/><stop offset='.032' stop-color='#354156'/><stop offset='.08' stop-color='#8894a8'/><stop offset='.35' stop-color='#465166'/><stop offset='.72' stop-color='#273044'/><stop offset='.96' stop-color='#121927'/><stop offset='.985' stop-color='#434e62'/><stop offset='1' stop-color='#101524'/>
+          </linearGradient>
+          <radialGradient id='body' cx='.31' cy='.13' r='.91'>
+            <stop stop-color='#566483'/><stop offset='.34' stop-color='#404e70'/><stop offset='.7' stop-color='#303e60'/><stop offset='1' stop-color='#222e4c'/>
+          </radialGradient>
+          <linearGradient id='rounding'>
+            <stop stop-color='#101a31' stop-opacity='.88'/><stop offset='.025' stop-color='#a7b3cd' stop-opacity='.32'/><stop offset='.075' stop-color='#9eaed3' stop-opacity='.14'/><stop offset='.2' stop-color='#fff' stop-opacity='0'/><stop offset='.7' stop-color='#111b31' stop-opacity='0'/><stop offset='.89' stop-color='#10172e' stop-opacity='.14'/><stop offset='.96' stop-color='#030b1c' stop-opacity='.35'/><stop offset='.987' stop-color='#99a9c7' stop-opacity='.16'/><stop offset='1' stop-color='#10172c' stop-opacity='.9'/>
+          </linearGradient>
+          <linearGradient id='ends' x1='0' y1='0' x2='0' y2='1'>
+            <stop stop-color='#c6d0e7' stop-opacity='.43'/><stop offset='.018' stop-color='#b6c3df' stop-opacity='.13'/><stop offset='.08' stop-color='#fff' stop-opacity='0'/><stop offset='.9' stop-color='#000' stop-opacity='0'/><stop offset='.968' stop-color='#0b1425' stop-opacity='.19'/><stop offset='.995' stop-color='#080d1b' stop-opacity='.65'/>
+          </linearGradient>
+          <linearGradient id='bezel' x1='.05' y1='0' x2='.9' y2='1'>
+            <stop stop-color='#abb5c7'/><stop offset='.13' stop-color='#e0e5eb'/><stop offset='.42' stop-color='#c6ceda'/><stop offset='.64' stop-color='#acb6c7'/><stop offset='.86' stop-color='#d7dee6'/><stop offset='1' stop-color='#8591a7'/>
+          </linearGradient>
+          <linearGradient id='silver-rim' x1='.25' y1='0' x2='.78' y2='1'>
+            <stop stop-color='#f7faff'/><stop offset='.45' stop-color='#9aa8bb'/><stop offset='.68' stop-color='#e6eaf1'/><stop offset='1' stop-color='#65738c'/>
+          </linearGradient>
+          <linearGradient id='lcd-green' x1='.2' y1='0' x2='.4' y2='1'>
+            <stop stop-color='#94ae69'/><stop offset='.21' stop-color='#b3cb82'/><stop offset='.65' stop-color='#b9d489'/><stop offset='1' stop-color='#abc47c'/>
+          </linearGradient>
+          <linearGradient id='lcd-sides'>
+            <stop stop-color='#35452c' stop-opacity='.46'/><stop offset='.04' stop-color='#304128' stop-opacity='.07'/><stop offset='.12' stop-color='#304128' stop-opacity='0'/><stop offset='.9' stop-color='#24351d' stop-opacity='0'/><stop offset='1' stop-color='#24351d' stop-opacity='.27'/>
+          </linearGradient>
+          <linearGradient id='lcd-shade' x1='0' y1='0' x2='0' y2='1'>
+            <stop stop-color='#26351c' stop-opacity='.55'/><stop offset='.063' stop-color='#26351c' stop-opacity='.05'/><stop offset='.23' stop-color='#fff' stop-opacity='0'/><stop offset='.95' stop-color='#fff' stop-opacity='0'/><stop offset='1' stop-color='#f2ffbe' stop-opacity='.25'/>
+          </linearGradient>
+          <pattern id='dots' width='3' height='3' patternUnits='userSpaceOnUse'><path fill='#31451e' opacity='.055' d='M0 0h2.7v2.7H0z'/></pattern>
+          <linearGradient id='socket' x1='.2' y1='0' x2='.5' y2='1'><stop stop-color='#0d1426'/><stop offset='.5' stop-color='#18233b'/><stop offset='.85' stop-color='#485877'/><stop offset='1' stop-color='#7584a0'/></linearGradient>
+          <linearGradient id='key-side' x1='.1' y1='.1' x2='.68' y2='1'><stop stop-color='#f1f5fb'/><stop offset='.54' stop-color='#aeb8c9'/><stop offset='1' stop-color='#707e96'/></linearGradient>
+          <radialGradient id='key-top' cx='.34' cy='.22' r='.9'><stop stop-color='#fbfcfc'/><stop offset='.36' stop-color='#e9edf2'/><stop offset='.76' stop-color='#c8d0dc'/><stop offset='1' stop-color='#a2adbf'/></radialGradient>
+          <linearGradient id='key-shine' x1='.2' y1='0' x2='.5' y2='1'><stop stop-color='#fff'/><stop offset='.36' stop-color='#e0e6ef'/><stop offset='1' stop-color='#8c98ab'/></linearGradient>
+          <linearGradient id='blue' x1='0' y1='0' x2='0' y2='1'><stop stop-color='#397cd4'/><stop offset='.45' stop-color='#2775d9'/><stop offset='1' stop-color='#104c9e'/></linearGradient>
+          <filter id='texture' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.79' numOctaves='3' seed='8' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter>
+          <path id='shell' d='M180 7C243 7 290 12 315 27C342 44 356 91 356 159C356 258 340 373 340 493C340 583 348 652 348 693C348 768 307 810 180 810S12 768 12 693C12 652 20 583 20 493C20 373 4 258 4 159C4 91 18 44 45 27C70 12 117 7 180 7Z'/>
+          <clipPath id='phone-clip'><use href='#shell'/></clipPath>
+          <path id='frame' d='M180 116C224 116 278 119 306 125Q333 130 333 155L329 302Q328 327 309 338C278 353 258 383 225 399Q180 422 135 399C102 383 82 353 51 338Q32 327 31 302L27 155Q27 130 54 125C82 119 136 116 180 116Z'/>
+          <path id='num' d='M-43-2C-43-18-29-25-9-25C14-25 43-14 43 2C43 19 29 25 9 25C-16 25-43 15-43-2Z'/>
+          <path id='middle' d='M-45 0C-45-17-28-25 0-25S45-17 45 0S27 25 0 25S-45 17-45 0Z'/>
+          <path id='wing' d='M-49-2C-49-19-29-24-4-20C23-17 49-6 49 6C49 22 28 26 5 21C-22 16-49 10-49-2Z'/>
+          <path id='navi' d='M-60-2C-60-19-37-26 0-26S60-19 60-2C60 14 32 27 0 27S-60 14-60-2Z'/>
+        </defs>
+        <rect x='152' y='2' width='56' height='19' rx='8' fill='#172034' stroke='#4c5870' stroke-width='2'/>
+        <use href='#shell' fill='url(#edge)' stroke='#101725' stroke-width='3'/>
+        <g transform='translate(4.5 2.3) scale(.975 .99)'><use href='#shell' fill='#121b30' stroke='#a2aec3' stroke-opacity='.45' stroke-width='1.8'/></g>
+        <g transform='translate(8 5) scale(.956 .981)'>
+          <use href='#shell' fill='url(#body)' stroke='#0b1428' stroke-width='2.5'/>
+          <use href='#shell' fill='url(#rounding)'/><use href='#shell' fill='url(#ends)'/>
+        </g>
+        <path d='M23 145Q23 50 68 33Q107 19 180 19Q257 19 294 34' fill='none' stroke='#b8c5e0' stroke-opacity='.29' stroke-width='2' stroke-linecap='round'/>
+        <path d='M25 697Q26 775 112 789Q162 797 214 793' fill='none' stroke='#8494b3' stroke-opacity='.23' stroke-width='2'/>
+        <g id='earpiece'></g>
+        <g transform='translate(110 84)' fill='#f0f3f8' fill-rule='evenodd'>
+          <path d='M0 22V0h10l11 15V0h7v22H18L7 7v15zM37 0h17q7 0 7 6v10q0 6-7 6H37q-7 0-7-6V6q0-6 7-6zm3 5q-2 0-2 2v8q0 2 2 2h11q2 0 2-2V7q0-2-2-2zM64 22V0h8v9l11-9h11L80 10.6 95 22H83L72 12v10zM96 0h8v22h-8zM106 22l11-22h11l12 22h-9l-2-4h-13l-2 4zm12.5-9h8L122.5 5z'/>
+        </g>
+        <use href='#frame' transform='translate(0 2)' fill='#10192b' stroke='#17243a' stroke-width='5'/>
+        <use href='#frame' fill='url(#bezel)' stroke='url(#silver-rim)' stroke-width='3'/>
+        <path d='M42 146Q44 136 61 134Q175 118 299 134Q313 136 318 146' fill='none' stroke='#fff' stroke-opacity='.56' stroke-width='1.6'/>
+        <rect x='38' y='138' width='284' height='181' rx='10' fill='#6d7889' stroke='#e8edf5' stroke-width='2.5'/>
+        <rect x='40' y='140' width='280' height='176' rx='8' fill='#253044' stroke='#536074' stroke-width='1.5'/>
+        <rect x='43' y='144' width='274' height='168' rx='5' fill='url(#lcd-green)'/>
+        <rect x='43' y='144' width='274' height='168' rx='5' fill='url(#dots)'/>
+        <rect x='43' y='144' width='274' height='168' rx='5' fill='url(#lcd-sides)'/>
+        <rect x='43' y='144' width='274' height='168' rx='5' fill='url(#lcd-shade)'/>
+        <path d='M46 315H314' stroke='#e6edf5' stroke-opacity='.28' stroke-width='1.4'/>
+        <path d='M66 331Q180 341 294 331' fill='none' stroke='#fbfdff' stroke-opacity='.49' stroke-width='1.4'/>
+        <g id='keys'></g>
+        <ellipse cx='180' cy='772' rx='5.5' ry='3.9' fill='#65728c'/><ellipse cx='180' cy='770.7' rx='5.4' ry='3.9' fill='#101a30'/><ellipse cx='180' cy='771.5' rx='3.4' ry='2.2' fill='#070f21'/>
+        <g clip-path='url(#phone-clip)' pointer-events='none' opacity='.19' style='mix-blend-mode:soft-light'><rect width='360' height='816' filter='url(#texture)'/></g>
+      </svg>
+      <button id='display' aria-label='Змейка. Начать игру'><canvas id='lcd' width='672' height='384' aria-hidden='true'></canvas></button>
+    </div>
+    <div class='sr-only' id='announcement' aria-live='polite'></div>
+  </main>
+  <dialog id='guide' aria-labelledby='guide-title'>
+    <div class='dialog-heading'><h2 id='guide-title'>Как пользоваться</h2><button class='tool' id='close' aria-label='Закрыть'><svg viewBox='0 0 24 24'><path d='m6 6 12 12M6 18 18 6'/></svg></button></div>
+    <p>Нажимайте клавиши телефона или используйте клавиатуру. Кнопка с синей полоской — выбор действия на экране.</p>
+    <h3>Змейка</h3><p>Двигайтесь стрелками, клавишами 2, 4, 6, 8 или свайпами по экрану. Собирайте яблоки и не заденьте хвост. За краем поля змейка появится с другой стороны.</p><p>Пробел или 5 — старт и пауза. C — начать заново.</p>
+    <h3>SMS</h3><p>Нажимайте цифру несколько раз для выбора буквы. 0 — пробел, 1 и ✱ — знаки, # — язык и регистр, C — стереть. Стрелки телефона перемещают курсор.</p><p>Можно печатать в текстовом поле. Отправка SMS имитируется только в эмуляторе.</p>
+    <h3>Рингтон</h3><p>Пробел или 5 — воспроизведение и пауза, стрелки — громкость, C — остановка.</p>
+  </dialog>
+</body>
+</html>
