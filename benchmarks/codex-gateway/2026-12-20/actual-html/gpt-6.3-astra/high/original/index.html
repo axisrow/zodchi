@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <div class="utilities">
+      <button id="sound" class="utility" aria-pressed="true" title="Включить или выключить звук">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg>
+        <span>Звук вкл.</span>
+      </button>
+      <button id="help" class="utility help" aria-label="Как пользоваться телефоном" title="Как пользоваться телефоном">?</button>
+    </div>
+    <section class="intro">
+      <div class="eyebrow"><i></i><i></i><i></i><span>Интерактивный эмулятор</span></div>
+      <h1>Nokia <span>3310</span></h1>
+      <div class="launch-title">Быстрый запуск</div>
+      <nav class="launchers" aria-label="Быстрый запуск">
+        <button class="launcher" data-app="snake">
+          <span class="tile green"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges"><path fill="#176345" d="M5 8h13v3h3v6h-3v3H9v3h14v-3h4v5h-3v2H7v-2H5v-6h2v-2h10v-5H8v2H3V9h2z"/><path fill="#41bb74" d="M6 9h11v2h2v5h-2v2H8v2H7v4h16v1H8v-1H6v-5h2v-2h10v-6H7v2H4v-3h2z"/><path fill="#fff" d="M5 10h2v2H5z"/><path fill="#e95946" d="M24 7h5v2h1v4h-2v2h-4v-2h-2V9h2z"/><path fill="#20764c" d="M25 4h2v3h-2zm2-1h3v2h-3z"/><path fill="#ffb49a" d="M24 9h2v2h-2z"/></svg></span>
+          <span>Змейка</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+        <button class="launcher" data-app="sms">
+          <span class="tile blue"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges"><path fill="#2355ac" d="M3 7h26v2h2v16H1V9h2z"/><path fill="#f2f8ff" d="M3 9h26v14H3z"/><path fill="#a7cdff" d="M3 12h3v2h3v2h3v2h8v-2h3v-2h3v-2h3v11H3z"/><path fill="#2355ac" d="M3 9h3v2H3zm3 2h3v2H6zm3 2h3v2H9zm3 2h2v2h-2zm2 2h4v2h-4zm4-2h2v2h-2zm2-2h3v2h-3zm3-2h3v2h-3zm3-2h3v2h-3zM4 21h3v2H4zm3-2h3v2H7zm3-2h2v2h-2zm10 0h2v2h-2zm2 2h3v2h-3zm3 2h3v2h-3z"/></svg></span>
+          <span>Написать SMS</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+        <button class="launcher" data-app="tone">
+          <span class="tile violet"><svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges"><path fill="#663ab0" d="M11 7h6V6h6V5h5v18h-2v2h-6v-2h-2v-4h2v-2h5v-7h-5v1h-6v15h-2v2H5v-2H3v-4h2v-2h6z"/><path fill="#a679ed" d="M13 8h6V7h6v2h-6v1h-6zM6 22h5v3H6zm15-3h5v3h-5z"/><path fill="#915de8" d="M4 8h2V5h2v3h2v2H8v3H6v-3H4z"/></svg></span>
+          <span>Рингтоны</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </nav>
+      <button id="hint" class="hint">
+        <svg viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="2" width="24" height="16" rx="3"/><path d="M5 6h1m3 0h1m3 0h1m3 0h1m3 0h.1M5 10h1m3 0h1m3 0h1m3 0h1m3 0h.1M8 14h10"/></svg>
+        <span>Управление с клавиатуры</span>
+      </button>
+    </section>
+    <section class="product" aria-label="Телефон Nokia 3310">
+      <div class="phone">
+        <div class="halo" aria-hidden="true"></div>
+        <svg class="decoration" viewBox="0 0 640 800" aria-hidden="true">
+          <g fill="#4777eb"><path d="M98 152h7v10h10v7h-10v10h-7v-10H88v-7h10z"/><path d="M554 543h8v12h12v8h-12v12h-8v-12h-12v-8h12z"/><path d="M74 515h5v7h7v5h-7v7h-5v-7h-7v-5h7z"/></g>
+          <path fill="#95b3ff" d="M566 303h5v7h7v5h-7v7h-5v-7h-7v-5h7zM105 582h7v7h-7zM536 202h7v7h-7zM61 281h7v7h-7z"/>
+          <g fill="#779df6"><path d="M516 124h13v-3h13v-3h9v39h-4v4h-13v-4h-4v-9h4v-4h11v-15h-12v3h-11v30h-4v4h-13v-4h-4v-9h4v-4h11z"/></g>
+          <g transform="translate(65 622)" fill="#81a5f8"><path d="M0 0h48v34H0zm4 4v26h40V4z" fill-rule="evenodd"/><path d="M4 4h5v4H4zm5 4h5v4H9zm5 4h5v4h-5zm5 4h10v4H19zm10-4h5v4h-5zm5-4h5v4h-5zm5-4h5v4h-5zM4 26h5v4H4zm5-4h5v4H9zm5-4h5v4h-5zm15 0h5v4h-5zm5 4h5v4h-5zm5 4h5v4h-5z"/></g>
+        </svg>
+        <svg id="handset" viewBox="0 0 360 800" xmlns="http://www.w3.org/2000/svg" aria-label="Клавиатура телефона">
+          <defs>
+            <linearGradient id="edge"><stop stop-color="#101825"/><stop offset=".018" stop-color="#697788"/><stop offset=".05" stop-color="#34445a"/><stop offset=".18" stop-color="#192638"/><stop offset=".77" stop-color="#142131"/><stop offset=".94" stop-color="#39485c"/><stop offset=".985" stop-color="#101925"/><stop offset="1" stop-color="#060b13"/></linearGradient>
+            <linearGradient id="shell"><stop stop-color="#152033"/><stop offset=".035" stop-color="#394c68"/><stop offset=".078" stop-color="#50637e"/><stop offset=".15" stop-color="#354966"/><stop offset=".35" stop-color="#2e415e"/><stop offset=".67" stop-color="#253854"/><stop offset=".86" stop-color="#22334e"/><stop offset=".95" stop-color="#16253e"/><stop offset="1" stop-color="#101a2d"/></linearGradient>
+            <linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".37"/><stop offset=".045" stop-color="#aec2dd" stop-opacity=".11"/><stop offset=".2" stop-color="#8499b4" stop-opacity="0"/><stop offset=".6" stop-color="#0a1326" stop-opacity=".15"/><stop offset=".89" stop-color="#101e34" stop-opacity=".09"/><stop offset=".96" stop-color="#070e20" stop-opacity=".25"/><stop offset="1" stop-color="#040b18" stop-opacity=".8"/></linearGradient>
+            <linearGradient id="silver" x2=".8" y2="1"><stop stop-color="#858e9a"/><stop offset=".15" stop-color="#e5e9ec"/><stop offset=".38" stop-color="#c6cdd1"/><stop offset=".63" stop-color="#b1b8c2"/><stop offset=".83" stop-color="#dce0e2"/><stop offset="1" stop-color="#7a8492"/></linearGradient>
+            <linearGradient id="bezel" x2=".2" y2="1"><stop stop-color="#283a54"/><stop offset=".4" stop-color="#132337"/><stop offset=".9" stop-color="#16263c"/><stop offset="1" stop-color="#34455d"/></linearGradient>
+            <linearGradient id="key" x2=".17" y2="1"><stop stop-color="#f9f9f6"/><stop offset=".27" stop-color="#e6e8e7"/><stop offset=".69" stop-color="#c9ced2"/><stop offset=".91" stop-color="#abb2bc"/><stop offset="1" stop-color="#767f8b"/></linearGradient>
+            <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#f8fbff"/><stop offset=".46" stop-color="#a6afb9"/><stop offset="1" stop-color="#505c6e"/></linearGradient>
+            <linearGradient id="navi" x2=".2" y2="1"><stop stop-color="#fafbfa"/><stop offset=".4" stop-color="#d8dfe2"/><stop offset=".88" stop-color="#a1abb5"/><stop offset="1" stop-color="#6c7988"/></linearGradient>
+            <radialGradient id="hole" cx=".4" cy=".35"><stop stop-color="#01050b"/><stop offset=".7" stop-color="#0c1521"/><stop offset="1" stop-color="#26354c"/></radialGradient>
+            <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".77" numOctaves="3" stitchTiles="stitch"/></filter>
+            <path id="case" d="M180 9C105 9 50 16 26 45 9 66 6 104 6 171L7 277Q7 325 14 378C19 421 14 472 11 528L12 661Q12 737 43 763C69 785 129 792 180 792S291 785 317 763Q348 737 348 661L349 528C346 472 341 421 346 378Q353 325 353 277L354 171C354 104 351 66 334 45 310 16 255 9 180 9Z"/>
+            <clipPath id="bodyclip"><use href="#case"/></clipPath>
+            <path id="face" d="M180 82C112 82 66 86 43 103Q25 116 25 147L25 301Q25 325 49 344L126 404Q180 447 234 404L311 344Q335 325 335 301L335 147Q335 116 317 103C294 86 248 82 180 82Z"/>
+            <path id="glass" d="M180 91Q78 91 52 110Q36 121 36 144L36 293Q36 310 53 315Q180 340 307 315Q324 310 324 293L324 144Q324 121 308 110Q282 91 180 91Z"/>
+            <path id="navshape" d="M101 350Q107 335 127 338Q180 346 233 338Q253 335 259 350C266 369 227 402 180 403S94 369 101 350Z"/>
+            <path id="wing" d="M34 361Q44 354 59 366L117 413C137 430 124 453 102 449C76 444 39 414 30 388Q24 370 34 361Z"/>
+            <path id="sidekey" d="M-44 -9C-44 -24 -34 -28 -15 -27L25 -23Q45 -21 45 -5L44 8Q43 26 23 26L-21 22Q-45 19 -44 -9Z"/>
+            <path id="midkey" d="M-47 -5Q-47 -24 -26 -25Q0 -22 26 -25Q47 -24 47 -5L46 8Q45 26 24 27Q0 30 -24 27Q-45 26 -46 8Z"/>
+          </defs>
+          <g id="power" data-key="power" role="button" tabindex="0" aria-label="Включить или выключить телефон"><rect x="147" y="1" width="66" height="19" rx="8" fill="#121e31"/><rect x="150" y="2" width="60" height="8" rx="4" fill="#536278"/></g>
+          <use href="#case" fill="url(#edge)" stroke="#101a29" stroke-width="3"/>
+          <use href="#case" transform="translate(6 3) scale(.9667 .988)" fill="url(#shell)" stroke="#101e30" stroke-width="2"/>
+          <use href="#case" transform="translate(6 3) scale(.9667 .988)" fill="url(#shine)"/>
+          <path d="M24 124Q24 53 62 37Q100 19 180 19Q263 19 298 37" fill="none" stroke="#a8b8cd" stroke-opacity=".33" stroke-width="2"/>
+          <g id="speaker"></g>
+          <use href="#face" fill="#0c1629" stroke="#101a29" stroke-width="5" transform="translate(0 3)"/>
+          <use href="#face" fill="url(#silver)" stroke="#d5dbe0" stroke-width="1.7"/>
+          <use href="#glass" fill="url(#bezel)" stroke="#626b79" stroke-width="2"/>
+          <path fill="#e9edf0" fill-rule="evenodd" transform="translate(115 105) scale(.92 .94)" d="M0 0h10l13 16V0h8v24H21L8 8v16H0zM43 0h15q9 0 9 8v8q0 8-9 8H43q-9 0-9-8V8q0-8 9-8zm2 6q-3 0-3 3v6q0 3 3 3h11q3 0 3-3V9q0-3-3-3zM70 0h9v10L91 0h12L89 11l15 13H92L79 13v11h-9zM105 0h9v24h-9zM127 0h11l12 24h-10l-2-5h-12l-2 5h-9zm5 5-4 9h8z"/>
+          <rect x="48" y="137" width="264" height="168" rx="13" fill="#82909b"/>
+          <rect x="49" y="137" width="262" height="166" rx="12" fill="#0a1422" stroke="#0b1421" stroke-width="2"/>
+          <rect x="53" y="142" width="254" height="157" rx="7" fill="#576549"/>
+          <g id="navkeys"></g>
+          <g id="numberkeys"></g>
+          <path d="M102 768Q180 785 258 768" fill="none" stroke="#66748a" stroke-opacity=".26" stroke-width="2"/>
+          <ellipse cx="180" cy="764" rx="6" ry="3.5" fill="#0a121f" stroke="#46546a"/>
+          <g clip-path="url(#bodyclip)" pointer-events="none" opacity=".055" style="mix-blend-mode:screen"><rect width="360" height="800" filter="url(#grain)"/></g>
+        </svg>
+        <div class="display" id="display" role="button" tabindex="0" aria-label="Экран телефона. Открыть меню">
+          <canvas id="lcd" width="126" height="76"></canvas>
+        </div>
+      </div>
+    </section>
+    <input id="typing" type="text" autocomplete="off" autocapitalize="sentences" aria-label="Ввод сообщения" maxlength="160">
+    <div id="status" class="sr" aria-live="polite"></div>
+  </main>
+  <dialog id="guide">
+    <button class="close" aria-label="Закрыть">×</button>
+    <h2>Как управлять</h2>
+    <p>Нажимайте кнопки телефона или используйте клавиатуру.</p>
+    <div class="guide-row"><b>Меню и выбор</b><span>Синяя клавиша или <kbd>Enter</kbd></span></div>
+    <div class="guide-row"><b>Назад</b><span>Клавиша C или <kbd>Esc</kbd></span></div>
+    <div class="guide-row"><b>Змейка</b><span>Стрелки, свайпы или 2, 4, 6, 8. Пробел — пауза.</span></div>
+    <div class="guide-row"><b>SMS</b><span>Нажимайте цифру несколько раз для выбора буквы. # — язык, * — знаки, 0 — пробел. C стирает символ.</span></div>
+    <div class="guide-row"><b>Рингтоны</b><span>Стрелки переключают мелодии. Пробел — пауза.</span></div>
+    <p class="note">Отправка SMS имитируется на этом устройстве.</p>
+    <button class="got-it">Понятно</button>
+  </dialog>
+</body>
+</html>

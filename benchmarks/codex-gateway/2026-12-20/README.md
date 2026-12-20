@@ -13,3 +13,4 @@ The planned matrix is 9 models × 5 reasoning levels, with 6 of 45 cells checked
 
 - [GPT-6.3 Astra low](actual-html/gpt-6.3-astra/low/README.md): working Nokia 3310, browser checks, screenshots, source, transcript and measurements.
 - [GPT-6.3 Astra medium](actual-html/gpt-6.3-astra/medium/README.md): working Nokia 3310, browser checks, screenshots, source, transcript and measurements.
+- [GPT-6.3 Astra high](actual-html/gpt-6.3-astra/high/README.md): working Nokia 3310 with recorded narrow-viewport overflow; source, screenshots, transcript and measurements.
