@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top"><a class="brand" href="./"><span>▦</span> RETRO<span class="accent">/</span>MOBILE</a><span class="edition">КАРМАННАЯ КЛАССИКА <b>001</b></span></header>
+  <main id="app" class="layout">
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow"><span></span> ИНТЕРАКТИВНЫЙ ЭМУЛЯТОР</p>
+      <h1 id="title">Nokia<br><em>3310<span>.</span></em></h1>
+      <p class="lede">Тот самый телефон. Зелёный экран, кнопки под пальцами и целый мир в трёх пунктах меню.</p>
+      <div class="spec"><span>МОДЕЛЬ</span><strong>3310</strong><span>ДИСПЛЕЙ</span><strong>84 × 48 PX</strong></div>
+    </section>
+    <section class="device" aria-label="Эмулятор Nokia 3310">
+      <div class="phone">
+        <div class="face">
+          <div class="speaker" aria-hidden="true"></div>
+          <div class="wordmark">NOKIA</div>
+          <div class="bezel">
+            <div class="lcd">
+              <div class="status"><span>▂▄▆█</span><span id="screen-title">МЕНЮ</span><span>▰</span></div>
+              <div id="screen" class="screen" aria-live="polite"></div>
+              <div class="soft"><span id="soft-label">Выбрать</span></div>
+            </div>
+          </div>
+          <div class="controls">
+            <button type="button" class="control clear" data-key="clear" aria-label="Назад или удалить символ">C</button>
+            <button type="button" class="control ok" data-key="ok" aria-label="Выбрать или подтвердить"><span></span></button>
+            <div class="rocker"><button type="button" data-key="up" aria-label="Вверх">▴</button><button type="button" data-key="down" aria-label="Вниз">▾</button></div>
+          </div>
+          <div class="keys" aria-label="Цифровая клавиатура">
+            <button type="button" data-key="1">1<small>.,!</small></button><button type="button" data-key="2">2<small>АБВГ</small></button><button type="button" data-key="3">3<small>ДЕЖЗ</small></button>
+            <button type="button" data-key="4">4<small>ИЙКЛ</small></button><button type="button" data-key="5">5<small>МНОП</small></button><button type="button" data-key="6">6<small>РСТУ</small></button>
+            <button type="button" data-key="7">7<small>ФХЦЧ</small></button><button type="button" data-key="8">8<small>ШЩЪЫ</small></button><button type="button" data-key="9">9<small>ЬЭЮЯ</small></button>
+            <button type="button" data-key="*">*</button><button type="button" data-key="0">0<small>␣</small></button><button type="button" data-key="#">#</button>
+          </div>
+          <div class="mic" aria-hidden="true"></div>
+        </div>
+      </div>
+      <p class="device-caption"><span></span> ВКЛЮЧЁН <i></i> NOKIA 3310</p>
+    </section>
+    <aside class="features" aria-label="Режимы телефона">
+      <p class="eyebrow"><span></span> МЕНЮ ТЕЛЕФОНА</p>
+      <button type="button" class="feature" data-mode="snake"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h8v-6H6V6h13v6h-3M17 8h.1"/></svg></span><span><strong>Змейка</strong><small>Побей свой рекорд</small></span><span class="arrow" aria-hidden="true">↗</span></button>
+      <button type="button" class="feature" data-mode="sms"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18v13H3z M3 7l9 7 9-7"/></svg></span><span><strong>SMS</strong><small>Набери сообщение</small></span><span class="arrow" aria-hidden="true">↗</span></button>
+      <button type="button" class="feature" data-mode="tone"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11v3m4-7v11m4-15v18m4-15v12m4-8v4"/></svg></span><span><strong>Рингтон</strong><small>Послушай Nokia Tune</small></span><span class="arrow" aria-hidden="true">↗</span></button>
+      <p id="hint" class="hint">Листай меню кнопками <kbd>↑</kbd> <kbd>↓</kbd><br>и нажимай <kbd>Enter</kbd> для выбора.</p>
+    </aside>
+  </main>
+  <footer class="footer"><span>RETRO/MOBILE <b>—</b> NOKIA 3310</span><span>СДЕЛАНО ДЛЯ НОСТАЛЬГИИ <b>✳</b></span></footer>
+</body>
+</html>

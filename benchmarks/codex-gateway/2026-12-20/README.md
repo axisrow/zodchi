@@ -22,3 +22,4 @@ The planned matrix is 9 models × 5 reasoning levels, with 6 of 45 cells checked
 - [GPT-6.2 Astra xhigh](actual-html/gpt-6.2-astra/xhigh/README.md): all exercised checks passed, including 390 px layout and local SMS draft restoration after reloading.
 - [GPT-6.2 Astra max](actual-html/gpt-6.2-astra/max/README.md): all exercised checks passed, including 390 px and local outgoing SMS restored after reload.
 - [GPT-6.2 Sol low](actual-html/gpt-6.2-sol/low/README.md): all exercised checks passed, including 390 px and SMS draft restoration after reload.
+- [GPT-6.2 Sol medium](actual-html/gpt-6.2-sol/medium/README.md): all exercised checks except Snake pause passed; 390 px fits, SMS draft survives reload.
