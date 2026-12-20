@@ -20,3 +20,4 @@ The planned matrix is 9 models × 5 reasoning levels, with 6 of 45 cells checked
 - [GPT-6.2 Astra medium](actual-html/gpt-6.2-astra/medium/README.md): all exercised app checks passed; generated patch recovered from the gateway because the wrapper receipt was missing.
 - [GPT-6.2 Astra high](actual-html/gpt-6.2-astra/high/README.md): all exercised checks passed, including 390 px layout; original and standalone HTML, screenshots and measurements.
 - [GPT-6.2 Astra xhigh](actual-html/gpt-6.2-astra/xhigh/README.md): all exercised checks passed, including 390 px layout and local SMS draft restoration after reloading.
+- [GPT-6.2 Astra max](actual-html/gpt-6.2-astra/max/README.md): all exercised checks passed, including 390 px and local outgoing SMS restored after reload.
