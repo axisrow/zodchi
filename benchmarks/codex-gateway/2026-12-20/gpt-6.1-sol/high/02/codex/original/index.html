@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f2eb">
+  <title>Nokia 3310 — По-прежнему на связи</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <a class="wordmark" href="#" aria-label="Nokia, на главную">NOKIA<span>Connecting people.</span></a>
+      <div class="edition"><span class="tiny-square"></span> DIGITAL REISSUE <span class="edition-year">/ 2000 — 2026</span></div>
+      <button class="sound-toggle" id="sound-toggle" aria-pressed="false"><span class="sound-icon">♪</span><span id="sound-label">Звук выключен</span><span class="toggle-track"></span></button>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span></span> ЗНАКОМОЕ ЧУВСТВО</p>
+        <h1 id="page-title">Меньше<br>всего.<br><span>Больше<br>настоящего.</span></h1>
+        <p class="intro-copy">Когда заряд держался неделю,<br>а для счастья хватало новой змейки.</p>
+        <div class="intro-rule"></div>
+        <div class="model-note"><span class="model-number">3310</span><div>ТОТ САМЫЙ. ТЕПЕРЬ В БРАУЗЕРЕ.<br><span>Просто нажмите на кнопку.</span></div></div>
+        <div class="year-mark"><span>EST. 2000</span><span>BUILT TO CONNECT ↗</span></div>
+      </section>
+      <section class="phone-stage" aria-label="Интерактивная Nokia 3310">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <span class="stage-label">THE ORIGINAL ICON</span>
+        <div class="phone">
+          <button class="power-button" id="power" aria-label="Перезапустить телефон"></button>
+          <div class="phone-rim">
+            <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="phone-brand">NOKIA</div>
+            <div class="screen-bezel"><div class="screen-glass"><canvas id="screen" width="168" height="116" aria-label="Экран телефона"></canvas><span class="screen-shine"></span></div></div>
+            <div class="phone-controls">
+              <button class="soft-key" id="soft-key" aria-label="Выбрать или начать"><span></span></button>
+              <div class="control-row"><button class="back-key" id="back-key" aria-label="Назад или удалить">C</button><button class="nav-key" id="nav-up" aria-label="Вверх">⌃</button><button class="nav-key down" id="nav-down" aria-label="Вниз">⌄</button></div>
+            </div>
+            <div class="keypad" aria-label="Клавиатура телефона">
+              <button data-key="1"><b>1</b><small>○_○</small></button><button data-key="2"><b>2</b><small>abc</small></button><button data-key="3"><b>3</b><small>def</small></button>
+              <button data-key="4"><b>4</b><small>ghi</small></button><button data-key="5"><b>5</b><small>jkl</small></button><button data-key="6"><b>6</b><small>mno</small></button>
+              <button data-key="7"><b>7</b><small>pqrs</small></button><button data-key="8"><b>8</b><small>tuv</small></button><button data-key="9"><b>9</b><small>wxyz</small></button>
+              <button data-key="*"><b>∗</b><small>+</small></button><button data-key="0"><b>0</b><small>⌴</small></button><button data-key="#"><b>#</b><small>⇧</small></button>
+            </div>
+            <div class="phone-bottom"><span></span></div>
+          </div>
+        </div>
+        <div class="phone-shadow"></div>
+        <div class="color-caption"><span></span> CLASSIC MIDNIGHT BLUE</div>
+      </section>
+      <aside class="experience" aria-label="Возможности телефона">
+        <div class="section-caption"><span>ВСПОМНИТЬ ВСЁ</span><span>03 ФУНКЦИИ</span></div>
+        <article class="feature active" data-mode="snake">
+          <button class="feature-heading" data-select="snake" aria-expanded="true"><span class="feature-icon snake-icon">⌁</span><span><small>01 / ЕЩЁ ОДИН РЕКОРД</small><strong>Змейка II</strong></span><span class="feature-arrow">↗</span></button>
+          <div class="feature-body"><p>Никаких уровней сложности жизни.<br>Только вы, змейка и ещё одно яблоко.</p><div class="game-stats"><span>РЕКОРД <b id="best-score">000</b></span><span class="status-dot">ГОТОВЫ К ИГРЕ</span></div><button class="primary-button" id="game-action">Начать игру <span>↗</span></button><div class="game-help">Управление <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> или 2, 4, 6, 8</div></div>
+        </article>
+        <article class="feature" data-mode="sms">
+          <button class="feature-heading" data-select="sms" aria-expanded="false"><span class="feature-icon">✉</span><span><small>02 / 160 СИМВОЛОВ СМЫСЛА</small><strong>Написать SMS</strong></span><span class="feature-arrow">↗</span></button>
+          <div class="feature-body"><p>Самое важное помещается в одном сообщении.</p><label class="sms-label" for="sms-input">ВАШЕ СООБЩЕНИЕ <span id="sms-count">0 / 160</span></label><textarea id="sms-input" maxlength="160" placeholder="Привет! Как ты?" rows="3"></textarea><button class="primary-button" id="send-sms">Отправить <span>↗</span></button><div class="game-help">Печатайте здесь или кнопками телефона.</div></div>
+        </article>
+        <article class="feature" data-mode="ringtone">
+          <button class="feature-heading" data-select="ringtone" aria-expanded="false"><span class="feature-icon music-icon">♫</span><span><small>03 / УЗНАЕТЕ С ПЕРВОЙ НОТЫ</small><strong>Nokia Tune</strong></span><span class="feature-arrow">↗</span></button>
+          <div class="feature-body"><p>Мелодия, которую помнит весь мир.<br>Смотрите, как звучит ностальгия.</p><div class="tune-info"><span>GRAN VALS</span><span>FRANCISCO TÁRREGA · 1902</span></div><button class="primary-button" id="tune-action">Послушать <span>▶</span></button><div class="game-help">Оригинальный мотив. Чистый моно-звук.</div></div>
+        </article>
+        <div class="offline-note"><span>✳</span><p>Никаких уведомлений.<br>Побудьте немного в 2000-м.</p></div>
+      </aside>
+    </main>
+    <footer><span>A LITTLE LESS ONLINE. A LITTLE MORE ALIVE.</span><span class="footer-center"><span></span> 100% НОСТАЛЬГИИ · 0% СЕТИ</span><span>СОЗДАНО, ЧТОБЫ ПОМНИТЬ <span class="footer-star">✳</span></span></footer>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

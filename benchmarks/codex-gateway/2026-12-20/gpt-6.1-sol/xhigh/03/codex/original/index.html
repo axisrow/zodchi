@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <meta name="theme-color" content="#f3f4ed">
+  <meta name="description" content="Тот самый Nokia 3310. Сыграйте в змейку, напишите SMS и послушайте мелодию из 2000-го.">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#phone" aria-label="Nokia 3310 — к телефону">
+      <span class="brand-name">NOKIA</span>
+      <span class="brand-edition">3310<br>DIGITAL EDITION</span>
+    </a>
+    <div class="header-note"><span class="status-dot"></span> СОЕДИНЯЕМ С ВОСПОМИНАНИЯМИ</div>
+    <div class="header-actions">
+      <button class="history-button" id="history-button">О легенде <span aria-hidden="true">↗</span></button>
+      <button class="sound-button" id="sound-button" aria-pressed="true" aria-label="Выключить звук">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-cross" d="m16 9 6 6m0-6-6 6"/></svg>
+        <span id="sound-label">Звук вкл.</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="app" class="experience">
+    <section class="intro" aria-labelledby="hero-title">
+      <div class="eyebrow"><span class="tiny-cross" aria-hidden="true">✳</span> ПРИВЕТ ИЗ 2000-ГО</div>
+      <h1 id="hero-title">Легенда.<br>Снова<br><span>в руках.</span></h1>
+      <p class="intro-copy">Когда заряда хватало на неделю,<br>а для счастья — побить рекорд в змейке.<br>Тот самый телефон. Те самые чувства.</p>
+      <button class="hero-button" id="hero-play">Сыграть в змейку <span aria-hidden="true">↗</span></button>
+      <p class="no-download"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 9v4h10V9M8 2v8m-3-3 3 3 3-3"/><path d="m2 2 12 12" stroke-width="1.4"/></svg>Никаких загрузок. Просто играйте.</p>
+      <div class="phone-facts">
+        <div><strong>2000</strong><span>ГОД ВЫПУСКА</span></div>
+        <div><strong>84 × 48</strong><span>ПИКСЕЛЕЙ</span></div>
+        <div><strong>∞</strong><span>ВОСПОМИНАНИЙ</span></div>
+      </div>
+    </section>
+
+    <section class="phone-stage" aria-label="Интерактивный телефон Nokia 3310" id="phone">
+      <div class="orbit orbit-one" aria-hidden="true"></div>
+      <div class="orbit orbit-two" aria-hidden="true"></div>
+      <span class="stage-spark" aria-hidden="true">✳</span>
+      <div class="nostalgia-sticker" aria-hidden="true"><span>100%</span>ностальгия<svg viewBox="0 0 50 14" fill="none"><path d="M2 9c8-8 12 6 20-1s12 5 25-5" stroke="currentColor" stroke-width="1.5"/></svg></div>
+      <div class="phone-shadow" aria-hidden="true"></div>
+      <div class="phone-shell">
+        <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="phone-face" aria-hidden="true"></div>
+        <div class="phone-logo" aria-hidden="true">NOKIA</div>
+        <div class="screen-bezel">
+          <div class="lcd-wrap"><canvas id="lcd" width="84" height="48" role="img" tabindex="0" aria-label="Пиксельный экран Nokia. Змейка готова к игре."></canvas><div class="lcd-pixels" aria-hidden="true"></div></div>
+        </div>
+        <div class="phone-navigation">
+          <button class="clear-key physical-key" id="clear-key" aria-label="C — удалить символ или начать игру заново">c</button>
+          <button class="navi-key physical-key" id="navi-key" aria-label="Navi — начать игру"><span></span></button>
+          <div class="rocker"><button class="physical-key" data-direction="up" aria-label="Вверх"><span>▴</span></button><button class="physical-key" data-direction="down" aria-label="Вниз"><span>▾</span></button></div>
+        </div>
+        <div class="keypad" aria-label="Клавиатура телефона">
+          <button class="number-key physical-key" data-key="1" aria-label="Кнопка 1"><span>1</span><small>○○</small></button>
+          <button class="number-key physical-key" data-key="2" aria-label="Кнопка 2, вверх, абвг"><span>2</span><small>abc</small></button>
+          <button class="number-key physical-key" data-key="3" aria-label="Кнопка 3, дежз"><span>3</span><small>def</small></button>
+          <button class="number-key physical-key" data-key="4" aria-label="Кнопка 4, влево, ийкл"><span>4</span><small>ghi</small></button>
+          <button class="number-key physical-key" data-key="5" aria-label="Кнопка 5, мноп"><span>5</span><small>jkl</small></button>
+          <button class="number-key physical-key" data-key="6" aria-label="Кнопка 6, вправо, рсту"><span>6</span><small>mno</small></button>
+          <button class="number-key physical-key" data-key="7" aria-label="Кнопка 7, фхцч"><span>7</span><small>pqrs</small></button>
+          <button class="number-key physical-key" data-key="8" aria-label="Кнопка 8, вниз, шщъы"><span>8</span><small>tuv</small></button>
+          <button class="number-key physical-key" data-key="9" aria-label="Кнопка 9, ьэюя"><span>9</span><small>wxyz</small></button>
+          <button class="number-key physical-key symbol-key" data-key="*" aria-label="Звёздочка, знаки препинания"><span>＊</span><small>+</small></button>
+          <button class="number-key physical-key" data-key="0" aria-label="Кнопка 0, пробел"><span>0</span><small>␣</small></button>
+          <button class="number-key physical-key symbol-key" data-key="#" aria-label="Решётка, переключить язык SMS"><span>#</span><small>⇧</small></button>
+        </div>
+        <div class="microphone" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+      <div class="phone-caption"><span aria-hidden="true">↖</span> ДА, КНОПКИ ТОЖЕ РАБОТАЮТ</div>
+    </section>
+
+    <section class="mode-panel" aria-labelledby="mode-title">
+      <div class="panel-eyebrow"><h2 id="mode-title">ВАШ МАЛЕНЬКИЙ 2000-Й</h2><span>01 — 03</span></div>
+      <article class="mode-card is-active" data-card="snake">
+        <button class="mode-heading" data-mode="snake" aria-expanded="true" aria-controls="snake-controls">
+          <span class="mode-icon"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 19h8v-6h-3V7h11v6h-4v8h6" stroke-linejoin="miter"/><path d="M17 7V4m4 3V4"/><path d="M4 23h3"/></svg></span>
+          <span class="mode-heading-text"><strong>Змейка</strong><span>Ещё одну. И точно всё.</span></span><span class="mode-number">01</span>
+        </button>
+        <div class="mode-body" id="snake-controls">
+          <div class="record-row"><span>ВАШ РЕКОРД</span><strong id="high-score">000</strong></div>
+          <div class="game-actions"><button class="action-button" id="snake-action"><span>Начать игру</span><span class="action-symbol" aria-hidden="true">↗</span></button><button class="restart-button" id="snake-restart" aria-label="Начать заново" title="Начать заново">↻</button></div>
+          <p class="card-footnote" id="snake-status">Съешьте пиксель. Не кусайте себя.</p>
+        </div>
+      </article>
+      <article class="mode-card" data-card="sms">
+        <button class="mode-heading" data-mode="sms" aria-expanded="false" aria-controls="sms-controls">
+          <span class="mode-icon"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="7" width="20" height="15" rx="1"/><path d="m4 8 10 8L24 8"/></svg></span>
+          <span class="mode-heading-text"><strong>Сообщения</strong><span>160 символов смысла.</span></span><span class="mode-number">02</span>
+        </button>
+        <div class="mode-body" id="sms-controls" hidden>
+          <div class="input-label"><label for="sms-input">ВАШЕ СООБЩЕНИЕ</label><span id="sms-count">0 / 160</span></div>
+          <textarea id="sms-input" maxlength="160" rows="3" placeholder="Привет! Ты где? :)" spellcheck="false" aria-describedby="sms-note"></textarea>
+          <button class="action-button" id="sms-save" disabled><span>Сохранить SMS</span><span aria-hidden="true">↗</span></button>
+          <p class="card-footnote" id="sms-note">Как раньше: 2 → а, б, в, г. # → язык.</p>
+        </div>
+      </article>
+      <article class="mode-card" data-card="ringtone">
+        <button class="mode-heading" data-mode="ringtone" aria-expanded="false" aria-controls="ringtone-controls">
+          <span class="mode-icon"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M11 20V7l12-3v13M11 11l12-3"/><ellipse cx="7.5" cy="21" rx="3.5" ry="3"/><ellipse cx="19.5" cy="18" rx="3.5" ry="3"/></svg></span>
+          <span class="mode-heading-text"><strong>Рингтон</strong><span>Вы точно его вспомните.</span></span><span class="mode-number">03</span>
+        </button>
+        <div class="mode-body" id="ringtone-controls" hidden>
+          <div class="tune-info"><span>NOKIA TUNE</span><span>♪ 1994</span></div>
+          <button class="action-button" id="ringtone-play"><span>Слушать рингтон</span><span aria-hidden="true">▷</span></button>
+          <div class="volume-row"><label for="volume">Громкость</label><input id="volume" type="range" min="0" max="100" value="45" aria-label="Громкость рингтона"><button id="loop-button" class="loop-button" aria-pressed="false" title="Повторять рингтон" aria-label="Повторять рингтон">↻</button></div>
+          <p class="card-footnote">13 нот, которые соединяли людей.</p>
+        </div>
+      </article>
+      <div class="keyboard-tip" id="keyboard-tip"><div class="arrow-keys" aria-hidden="true"><kbd>↑</kbd><div><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div></div><p>Управляйте стрелками<br><span>Пробел — начать / пауза</span></p></div>
+      <div class="connection-note"><span class="status-dot"></span> ПРОСТО БЫТЬ НА СВЯЗИ.</div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>МЕНЬШЕ СКРОЛЛА. БОЛЬШЕ ЖИЗНИ.</span><span class="footer-center">CONNECTING PEOPLE, AGAIN.</span><span>С любовью к тому самому <span class="footer-year">2000</span> <span aria-hidden="true">↗</span></span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <button class="dialog-close" id="history-close" aria-label="Закрыть">×</button>
+    <div class="eyebrow"><span class="tiny-cross" aria-hidden="true">✳</span> БОЛЬШЕ, ЧЕМ ТЕЛЕФОН</div>
+    <h2 id="history-title">Помните свой первый?</h2>
+    <p>Nokia 3310 появился в сентябре 2000 года. У него не было камеры, зато были сменные панели, Snake II и батарея, о которой до сих пор рассказывают легенды.</p>
+    <div class="history-facts"><div><strong>126 млн</strong><span>телефонов по всему миру</span></div><div><strong>133 г</strong><span>чистых воспоминаний</span></div></div>
+    <p class="history-small">Эта неофициальная цифровая реконструкция — маленькая возможность вернуться. Пиксельный экран, работающие кнопки и знакомая мелодия. Всё здесь, прямо в браузере.</p>
+    <button class="action-button" id="history-return"><span>Вернуться в 2000-й</span><span aria-hidden="true">↗</span></button>
+  </dialog>
+</body>
+</html>

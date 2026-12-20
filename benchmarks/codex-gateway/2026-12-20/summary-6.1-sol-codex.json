@@ -1,0 +1,99 @@
+{
+  "model": "gpt-6.1-sol",
+  "method": "ordinary_codex",
+  "runs": 15,
+  "delivered": 15,
+  "efforts": {
+    "low": {
+      "tokens": {
+        "n": 3,
+        "mean": 57409.7,
+        "ci95": [
+          37211,
+          77609
+        ]
+      },
+      "seconds_mean": 121.64,
+      "smoke_pass": 2
+    },
+    "medium": {
+      "tokens": {
+        "n": 3,
+        "mean": 95541.3,
+        "ci95": [
+          26411,
+          164671
+        ]
+      },
+      "seconds_mean": 212.39,
+      "smoke_pass": 2
+    },
+    "high": {
+      "tokens": {
+        "n": 3,
+        "mean": 149035,
+        "ci95": [
+          62410,
+          235660
+        ]
+      },
+      "seconds_mean": 333.85,
+      "smoke_pass": 2
+    },
+    "xhigh": {
+      "tokens": {
+        "n": 3,
+        "mean": 568634,
+        "ci95": [
+          155107,
+          982161
+        ]
+      },
+      "seconds_mean": 1407.6,
+      "smoke_pass": 3
+    },
+    "max": {
+      "tokens": {
+        "n": 3,
+        "mean": 751069.3,
+        "ci95": [
+          434252,
+          1067887
+        ]
+      },
+      "seconds_mean": 1645.07,
+      "smoke_pass": 3
+    }
+  },
+  "wall_seconds": 1904.836413,
+  "sum_run_seconds": 11161.68,
+  "tokens": {
+    "total": 4865068,
+    "cached_input": 3964363,
+    "uncached_input": 519056,
+    "output": 381649
+  },
+  "quota": {
+    "window": "weekly",
+    "before": {
+      "used": 14.0,
+      "reset": 1798322342,
+      "observed_epoch": 1797774680,
+      "at": "2026-12-20T13:52:00.679685+00:00"
+    },
+    "after": {
+      "used": 15.0,
+      "reset": 1798322342,
+      "observed_epoch": 1797776693,
+      "at": "2026-12-20T14:24:54.711444+00:00"
+    },
+    "display_delta_pp": 1.0,
+    "resolution_pp": 1,
+    "observed_pp_per_million_tokens": 0.2055469728275124,
+    "observed_pp_per_attempt": 0.06666666666666667,
+    "observed_pp_per_html": 0.06666666666666667,
+    "zero_delta_conditional_upper_bounds": null,
+    "note": "Displayed deltas are not exact spending. Under a stable monotone counter with percentage-point quantization, an unchanged display bounds spending below one point; it does not imply free runs."
+  },
+  "smoke_pass": 12
+}
