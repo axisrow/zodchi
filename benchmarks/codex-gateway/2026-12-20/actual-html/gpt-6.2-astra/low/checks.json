@@ -1,0 +1,12 @@
+{
+  "snake_movement": true,
+  "snake_pause": false,
+  "sms_composition": true,
+  "sms_simulated_send": null,
+  "ringtone_sound": true,
+  "ringtone_visualizer": true,
+  "ringtone_stop": true,
+  "mobile_no_horizontal_overflow": true,
+  "page_errors": [],
+  "external_requests": []
+}
