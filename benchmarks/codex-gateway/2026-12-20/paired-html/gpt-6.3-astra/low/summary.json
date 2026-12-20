@@ -1,0 +1,17 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "count": 3,
+  "accepted": 3,
+  "tokens": [
+    77945,
+    79769,
+    67245
+  ],
+  "mean_total_tokens": 74986.3,
+  "exploratory_mean_t95_tokens": [
+    58179,
+    91794
+  ],
+  "notes": "Three ordinary Codex independent runs. Includes cached input. No paired interval or quota cost attribution; only one historical Zodchi low artifact is available."
+}

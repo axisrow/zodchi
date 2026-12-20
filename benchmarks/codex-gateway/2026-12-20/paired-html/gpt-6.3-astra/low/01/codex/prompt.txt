@@ -1,0 +1,6 @@
+Work only in this clean project. Implement the request as a standalone browser app.
+Only index.html, style.css and app.js are in scope. Use the existing files, local browser APIs
+and original code. Do not fetch assets, touch other paths, create extra files or use subagents.
+Use normal editing and local self-check tools if needed. Finish with a brief summary.
+
+Создайте Nokia 3310 с пиксельным экраном, игрой Змейка, составлением SMS и визуализатором классического рингтона.

@@ -1,0 +1,23 @@
+{
+  "method": "codex",
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "run": "01",
+  "base": "4081730f6deca9325beb14504e78920c35d3f3c6",
+  "seconds": 129.538,
+  "tokens": {
+    "inputTokens": 72659,
+    "cachedInputTokens": 57247,
+    "outputTokens": 5286,
+    "reasoningOutputTokens": 156,
+    "totalTokens": 77945
+  },
+  "delivered": true,
+  "accepted": true,
+  "quota_account_block": {
+    "before_displayed_used_percent": 2,
+    "after_displayed_used_percent": 2,
+    "resolution_pp": 1,
+    "per_run_cost_attributable": false
+  }
+}
