@@ -1,0 +1,26 @@
+{
+  "method": "zodchi",
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "run": "02",
+  "base": "4081730f6deca9325beb14504e78920c35d3f3c6",
+  "seconds": 124.938,
+  "tokens": {
+    "totalTokens": 11037,
+    "inputTokens": 5138,
+    "cachedInputTokens": 3328,
+    "cacheWriteInputTokens": 0,
+    "outputTokens": 5899,
+    "reasoningOutputTokens": 34,
+    "cacheCreationInputTokens": 0
+  },
+  "delivered": true,
+  "accepted": true,
+  "quota_account_block": {
+    "before_displayed_used_percent": 2,
+    "after_displayed_used_percent": 2.0,
+    "resolution_pp": 1,
+    "per_run_cost_attributable": false
+  },
+  "public_transcript": "Sanitized user prompt and public final artifact; excludes local tool traces and account context."
+}

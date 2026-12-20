@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <header><span class="brand">NOKIA</span><span class="edition">МОБИЛЬНАЯ КОЛЛЕКЦИЯ <b>01 / 03</b></span></header>
+    <section class="intro">
+      <div class="eyebrow"><i></i> ИНТЕРАКТИВНАЯ МОДЕЛЬ</div>
+      <h1>Nokia <strong>3310</strong></h1>
+      <p>Тот самый телефон. Нажимайте на кнопки или выберите функцию ниже.</p>
+      <nav aria-label="Функции телефона">
+        <button data-mode="snake"><svg viewBox="0 0 24 24"><path d="M3 17h12v-5H6V6h12v3M17 5h4v4h-4z"/></svg><span>Змейка</span><small>01</small></button>
+        <button data-mode="sms"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg><span>Написать SMS</span><small>02</small></button>
+        <button data-mode="tone"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 8l11-2M9 17a3 3 0 1 1-3-3h3zM20 15a3 3 0 1 1-3-3h3z"/></svg><span>Рингтон</span><small>03</small></button>
+      </nav>
+      <div id="hint" aria-live="polite"></div>
+    </section>
+    <section class="stage" aria-label="Эмулятор Nokia 3310">
+      <div class="phone">
+        <button class="power" data-key="power" aria-label="Включить или выключить"></button>
+        <div class="face">
+          <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="logo">NOKIA</div>
+          <div class="bezel"><canvas width="168" height="96" aria-label="Экран телефона"></canvas></div>
+        </div>
+        <div class="controls">
+          <button class="clear" data-key="C" aria-label="Назад или удалить">C</button>
+          <button class="select" data-key="ok" aria-label="Выбрать"><i></i></button>
+          <div class="rocker"><button data-key="up" aria-label="Вверх">▲</button><button data-key="down" aria-label="Вниз">▼</button></div>
+        </div>
+        <div class="keys"></div>
+        <div class="mic"></div>
+      </div>
+    </section>
+    <footer><span>2000</span><i></i><span>МОНОХРОМНЫЙ LCD</span><span class="right">84 × 48 PX</span></footer>
+  </main>
+</body>
+</html>

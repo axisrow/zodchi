@@ -1,17 +1,55 @@
 {
   "model": "gpt-6.3-astra",
   "effort": "low",
-  "count": 3,
-  "accepted": 3,
-  "tokens": [
-    77945,
-    79769,
-    67245
+  "ordinary": {
+    "n": 3,
+    "accepted": 3,
+    "tokens": [
+      77945,
+      79769,
+      67245
+    ],
+    "mean_total_tokens": 74986.3,
+    "exploratory_mean_t95_tokens": [
+      58179,
+      91794
+    ]
+  },
+  "zodchi": {
+    "n": 3,
+    "accepted": 3,
+    "tokens": [
+      10653,
+      11037,
+      11348
+    ],
+    "cached_input_tokens": [
+      3328,
+      3328,
+      0
+    ],
+    "seconds": [
+      118.562,
+      124.938,
+      131.625
+    ],
+    "mean_total_tokens": 11012.7,
+    "exploratory_mean_t95_tokens": [
+      10148,
+      11877
+    ],
+    "sms_draft_restored_after_reload": 0
+  },
+  "delivered_tokens_reduction_fraction": 0.8531376828666557,
+  "exploratory_mean_difference_conservative_t95_tokens": [
+    47144,
+    80803
   ],
-  "mean_total_tokens": 74986.3,
-  "exploratory_mean_t95_tokens": [
-    58179,
-    91794
-  ],
-  "notes": "Three ordinary Codex independent runs. Includes cached input. No paired interval or quota cost attribution; only one historical Zodchi low artifact is available."
+  "notes": "Independent batches, same frozen task. Totals include cached input. The difference interval uses a conservative t critical value with 2 degrees of freedom for the independent means. Small samples and account-wide rounded quota do not establish cost or quota savings. SMS draft persistence is optional in the common rubric.",
+  "quota_account_block": {
+    "displayed_used_percent_before": 2,
+    "displayed_used_percent_after": 2.0,
+    "resolution_pp": 1,
+    "per_run_cost_attributable": false
+  }
 }
