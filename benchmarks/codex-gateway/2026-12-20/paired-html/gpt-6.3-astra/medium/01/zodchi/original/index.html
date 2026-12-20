@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <section class="intro">
+      <div class="eyebrow"><i></i> МОБИЛЬНАЯ КЛАССИКА</div>
+      <h1>Nokia<br><span>3310</span></h1>
+      <p>Один телефон.<br>Целая эпоха.</p>
+      <div class="spec"><span>84 × 48</span> ПИКСЕЛЕЙ</div>
+    </section>
+    <section class="device" aria-label="Эмулятор Nokia 3310">
+      <div class="phone">
+        <button class="power" data-key="power" aria-label="Включить или выключить"></button>
+        <div class="shell">
+          <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="face">
+            <div class="brand">NOKIA</div>
+            <div class="bezel"><canvas id="lcd" width="84" height="48" aria-label="Экран телефона"></canvas></div>
+          </div>
+          <div class="navigation">
+            <button class="cancel" data-key="back" aria-label="Назад или удалить">C</button>
+            <button class="select" data-key="ok" aria-label="Выбрать"><i></i></button>
+            <div class="rocker"><button data-key="up" aria-label="Вверх">▲</button><button data-key="down" aria-label="Вниз">▼</button></div>
+          </div>
+          <div class="keypad" id="keys"></div>
+          <div class="mic"></div>
+        </div>
+      </div>
+    </section>
+    <section class="controls">
+      <div class="eyebrow">ПРИЛОЖЕНИЯ</div>
+      <div class="apps">
+        <button data-app="snake"><svg viewBox="0 0 24 24"><path d="M3 19h14v-5H5V5h12v4h4V3H3v13h12v1H3z"/><path d="M18 5h1" class="eye"/></svg><span>Змейка</span><b>↗</b></button>
+        <button data-app="sms"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg><span>Сообщения</span><b>↗</b></button>
+        <button data-app="tone"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg><span>Рингтон</span><b>↗</b></button>
+      </div>
+      <div class="guide"><div class="eyebrow">УПРАВЛЕНИЕ</div><div id="hint"></div></div>
+      <button class="home" data-key="home"><span>↶</span> На главный экран</button>
+    </section>
+    <div id="live" class="sr" aria-live="polite"></div>
+  </main>
+</body>
+</html>

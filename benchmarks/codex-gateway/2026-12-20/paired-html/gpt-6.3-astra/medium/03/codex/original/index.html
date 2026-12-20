@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nokia 3310</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="brand"><i></i>3310</div>
+<button id="sound" aria-label="Выключить звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button>
+<button id="help" aria-label="Инструкция">?</button></header>
+<main>
+<section id="phone" aria-label="Nokia 3310">
+<svg class="body" viewBox="0 0 320 664">
+<defs>
+<linearGradient id="rim"><stop stop-color="#151b29"/><stop offset=".04" stop-color="#818998"/><stop offset=".09" stop-color="#394052"/><stop offset=".9" stop-color="#283043"/><stop offset=".97" stop-color="#596074"/><stop offset="1" stop-color="#121925"/></linearGradient>
+<linearGradient id="blue"><stop stop-color="#101627"/><stop offset=".023" stop-color="#353f58"/><stop offset=".065" stop-color="#596682"/><stop offset=".13" stop-color="#364462"/><stop offset=".38" stop-color="#293856"/><stop offset=".76" stop-color="#202e49"/><stop offset=".92" stop-color="#18223a"/><stop offset=".97" stop-color="#35405a"/><stop offset="1" stop-color="#101524"/></linearGradient>
+<linearGradient id="shine" x2="0" y2="1"><stop stop-color="#ffffff" stop-opacity=".5"/><stop offset=".016" stop-color="#ffffff" stop-opacity=".1"/><stop offset=".16" stop-opacity="0"/><stop offset=".94" stop-opacity="0"/><stop offset="1" stop-opacity=".62"/></linearGradient>
+<linearGradient id="silver"><stop stop-color="#7f8994"/><stop offset=".04" stop-color="#d8dce2"/><stop offset=".26" stop-color="#f2f3f2"/><stop offset=".8" stop-color="#bcc1c9"/><stop offset=".95" stop-color="#dadddf"/><stop offset="1" stop-color="#707782"/></linearGradient>
+<path id="shell" d="M160 4C47 4 17 20 9 78Q-1 178 16 337Q25 413 17 539C12 632 36 658 160 658S308 632 303 539Q295 413 304 337Q321 178 311 78C303 20 273 4 160 4Z"/>
+<path id="panel" d="M160 65Q26 65 24 106Q18 191 33 279C43 336 110 385 160 385S277 336 287 279Q302 191 296 106Q294 65 160 65Z"/>
+</defs>
+<use href="#shell" fill="url(#rim)" stroke="#141929" stroke-width="5" transform="translate(0 3)"/>
+<use href="#shell" fill="url(#blue)" stroke="#10182b" stroke-width="2"/>
+<use href="#shell" fill="url(#shine)"/>
+<use href="#panel" stroke="#101829" stroke-width="5" fill="url(#silver)"/>
+<use href="#panel" stroke="#fff" stroke-opacity=".62" stroke-width="1.5" fill="none"/>
+<path d="M160 61Q48 62 44 97L40 258Q40 282 66 284Q160 293 254 284Q280 282 280 258L276 97Q272 62 160 61" fill="url(#blue)" stroke="#121b30" stroke-width="2"/>
+<path d="M98 330Q160 350 222 330" fill="none" stroke="#858995" stroke-width="2"/>
+</svg>
+<div class="ear"><b></b><b></b><b></b><b></b><b></b></div>
+<div class="logo">NOKIA</div>
+<div class="bezel"><canvas width="112" height="72" aria-label="Экран телефона"></canvas></div>
+<button class="control clear" data-key="C" aria-label="Назад или удалить">C</button>
+<button class="control ok" data-key="OK" aria-label="Выбрать"><span></span></button>
+<button class="control up" data-key="Up" aria-label="Вверх">▲</button>
+<button class="control down" data-key="Down" aria-label="Вниз">▼</button>
+<div id="keys"></div><div class="mic"></div>
+</section>
+<nav aria-label="Режим">
+<button><svg viewBox="0 0 20 20"><path d="M2 5h10v2H4v3h10v2H2zm12 5h3v7H6v-2h9v-3h-1zM11 3h7v5h-7z" fill-rule="nonzero"/><path fill="var(--bg)" d="M15 4h1v1h-1z"/></svg>Змейка</button>
+<button><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M1 3h18v14H1Zm2 2v10h14V5Z"/><path d="M3 5h2v2h2v2h6V7h2V5h2v3h-2v2h-2v2H7v-2H5V8H3Z"/></svg>SMS</button>
+<button><svg viewBox="0 0 20 20"><path d="M6 4h4V3h4V2h4v13h-2v2h-4v-4h4V6h-4v1H8v9H6v2H2v-4h4Z"/></svg>Рингтон</button>
+</nav>
+</main>
+<dialog><button id="close" aria-label="Закрыть">×</button><h2>Управление</h2>
+<p><strong>Змейка</strong><br>Нажмите центральную кнопку или Enter для старта и паузы. Направляйте змейку стрелками, клавишами 2, 4, 6, 8 или свайпом по экрану.</p>
+<p><strong>SMS</strong><br>Нажимайте цифру несколько раз для выбора буквы или печатайте с клавиатуры. 0 — пробел, # — регистр, * — алфавит, C — удалить. Отправка имитируется.</p>
+<p><strong>Рингтон</strong><br>Центральная кнопка запускает и приостанавливает мелодию. Стрелки ▲ ▼ меняют громкость. C останавливает воспроизведение.</p></dialog>
+</body></html>

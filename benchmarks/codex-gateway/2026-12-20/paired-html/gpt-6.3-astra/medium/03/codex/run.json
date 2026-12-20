@@ -1,0 +1,34 @@
+{
+  "method": "codex",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "run": "03",
+  "base": "4081730f6deca9325beb14504e78920c35d3f3c6",
+  "seconds": 208.179,
+  "tokens": {
+    "inputTokens": 117116,
+    "cachedInputTokens": 97899,
+    "outputTokens": 8439,
+    "reasoningOutputTokens": 438,
+    "totalTokens": 125555
+  },
+  "delivered": true,
+  "accepted": true,
+  "attempts": [
+    {
+      "status": "failed",
+      "error": "workspace routing discovery failed",
+      "totalTokens": null
+    },
+    {
+      "status": "delivered"
+    }
+  ],
+  "quota_account_block": {
+    "before_displayed_used_percent": 2,
+    "after_displayed_used_percent": 2,
+    "resolution_pp": 1,
+    "per_run_cost_attributable": false
+  },
+  "public_transcript": "Sanitized user prompt and public final response or recorded artifact."
+}

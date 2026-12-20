@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <section class="intro">
+      <div class="eyebrow"><i></i> ИНТЕРАКТИВНЫЙ ЭМУЛЯТОР</div>
+      <h1>Nokia <span>3310</span></h1>
+      <p class="lead">Тот самый телефон. Теперь в браузере.</p>
+      <nav aria-label="Приложения">
+        <button class="card" data-mode="snake"><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 19h12v-5H6V7h11m-2-3h6v6h-6z"/><path class="eye" d="M18 6h1v1h-1z"/></svg></span><span>Змейка<small>Сыграть в классику</small></span><b>↗</b></button>
+        <button class="card" data-mode="sms"><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 5h18v13H3zM3 6l9 7 9-7"/></svg></span><span>Сообщения<small>Написать SMS</small></span><b>↗</b></button>
+        <button class="card" data-mode="music"><span class="icon"><svg viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 10l11-2"/><path class="fill" d="M3 16h6v4H3zM14 14h6v4h-6z"/></svg></span><span>Рингтон<small>Послушать Nokia Tune</small></span><b>↗</b></button>
+      </nav>
+      <div class="hint"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M8 15h8"/></svg><span id="hint">Нажимайте кнопки телефона<br>или используйте клавиатуру</span></div>
+    </section>
+    <section class="stage" aria-label="Телефон Nokia 3310">
+      <div class="phone">
+        <div class="face">
+          <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="brand">NOKIA</div>
+          <div class="frame"><div class="lcd" id="lcd">
+            <canvas width="120" height="80" id="screen" aria-label="Экран телефона"></canvas>
+            <div class="status"><span class="signal"><i></i><i></i><i></i><i></i></span><span id="clock"></span><span class="battery"></span></div>
+            <div id="display"></div><div id="soft">Меню</div>
+          </div></div>
+        </div>
+        <div class="controls">
+          <button class="clear" data-key="back" aria-label="Назад или удалить">C</button>
+          <button class="select" data-key="ok" aria-label="Выбрать"><i></i></button>
+          <div class="rocker"><button data-key="up" aria-label="Вверх">▲</button><button data-key="down" aria-label="Вниз">▼</button></div>
+        </div>
+        <div class="keys" id="keys"></div>
+        <div class="mic"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

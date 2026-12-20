@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nokia 3310</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#19283b;background:radial-gradient(circle,#65877c25 .75px,transparent 1px) 0 0/15px 15px,radial-gradient(ellipse at 47% 38%,#f2faf3,#d6e9df);font:16px Arial,sans-serif}
+button{color:inherit;font:inherit;border:none;cursor:pointer;background:none;padding:0;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #489fe6}
+header{position:absolute;inset:30px 3.5vw auto;display:flex;align-items:center;gap:12px}
+.brand{font:bold italic 30px Arial;letter-spacing:-2px;margin-right:auto;display:flex;align-items:center;gap:10px}
+.brand i{width:7px;height:21px;transform:skew(-20deg);background:currentColor;box-shadow:-10px 0,-20px 0;margin-left:24px}
+header button,dialog button{width:44px;height:44px;border-radius:50%;border:1px solid #23334524;background:#ffffff75;font:bold 21px Arial;display:grid;place-items:center}
+header button:hover,dialog button:hover{background:white}
+header svg{width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+main{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(20px,4vh,44px);padding:24px 0}
+#phone{width:320px;height:664px;position:relative;zoom:var(--scale,1);user-select:none;filter:drop-shadow(2px 6px 3px #16282655) drop-shadow(14px 23px 20px #253c3840)}
+#phone>*{position:absolute}
+.body{inset:0;width:100%;height:100%}
+.ear{top:22px;left:128px;width:64px;display:grid;gap:3px;justify-items:center}
+.ear b,.mic{height:4px;width:60px;background:#090e1b;box-shadow:0 1px 1px #8691a9,inset 0 2px 2px #000;border-radius:6px}
+.ear b:first-child,.ear b:last-child{width:38px}
+.ear b:nth-child(2),.ear b:nth-child(4){width:53px}
+.logo{top:73px;width:100%;text-align:center;font:1000 23px Arial,sans-serif;letter-spacing:1px;transform:scaleX(1.34);color:#f2f4f6;-webkit-text-stroke:1px;text-shadow:0 2px 2px #11182a}
+.bezel{left:40px;top:104px;width:240px;height:170px;border-radius:16px;background:#a6bc75;padding:13px 8px;box-shadow:0 2px 2px #63708a,0 -2px 2px #0a1125,inset 0 0 0 4px #10192a,inset 2px 6px 9px 3px #202d21aa,inset -2px -3px 6px #323c24;overflow:hidden}
+.bezel:after{content:'';position:absolute;inset:4px;pointer-events:none;background:linear-gradient(130deg,#fff1,transparent 50%),linear-gradient(#293a2410 1px,transparent 1px) 0 0/2px 2px,linear-gradient(90deg,#293a2410 1px,transparent 1px) 0 0/2px 2px}
+canvas{width:224px;height:144px;image-rendering:pixelated;touch-action:none;cursor:pointer}
+.control,#keys button{position:absolute;border:1px solid #161e2d;background:linear-gradient(170deg,#fafbfa,#d5d9de 52%,#a7aeb8);box-shadow:0 0 0 2px #101726,0 4px 1px #0c1220,0 6px 3px #10162888,inset 1px 2px 3px white,inset -1px -3px 3px #676f7c;color:#152139;text-shadow:0 1px 1px white}
+.control:active,#keys button:active,#phone button.pressed{translate:0 3px;filter:brightness(.88)}
+.clear{left:42px;top:298px;width:55px;height:36px;border-radius:55% 40%;transform:rotate(31deg);font:bold 20px Arial}
+.ok{left:105px;top:299px;width:110px;height:51px;border-radius:45% 45% 50% 50%/33% 33% 70% 70%}
+.ok span{display:block;width:60px;height:15px;margin:-10px auto 0;border-bottom:5px solid #2260a8;border-radius:50%}
+.up,.down{width:43px;height:29px;font-size:15px;border-radius:55% 45%;transform:rotate(-30deg)}
+.up{top:292px;left:238px}.down{top:318px;left:211px}
+#keys{inset:369px 37px auto;display:grid;grid-template-columns:repeat(3,74px);gap:17px 12px}
+#keys button{position:relative;height:41px;border-radius:48% 45% 52% 48%/42% 42% 60% 60%;display:flex;justify-content:center;align-items:center;gap:5px;padding-bottom:3px;font:bold 23px Arial}
+#keys button:nth-child(3n+1){transform:rotate(11deg);border-radius:50% 42% 46% 52%}
+#keys button:nth-child(3n){transform:rotate(-11deg)}
+#keys button:nth-child(3n+2){top:10px}
+#keys small{font:bold 11px Arial;letter-spacing:-.4px}
+.mic{bottom:29px;left:148px;width:24px}
+nav{display:flex;padding:5px;border-radius:40px;background:#ffffffd6;box-shadow:0 5px 16px #2b493e15,0 1px 3px #293e3720;gap:2px}
+nav button{--bg:white;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 clamp(11px,3vw,23px);height:46px;font-weight:bold;font-size:15px;border-radius:30px}
+nav button:hover{background:#e8efeb}
+nav button[aria-pressed=true]{--bg:#202e48;background:var(--bg);color:white;box-shadow:0 2px 4px #13233844}
+nav svg{width:20px;fill:currentColor}
+nav button[aria-pressed=true] svg{color:#c6ed91}
+dialog{max-width:min(420px,92vw);border:none;border-radius:22px;padding:26px;color:inherit;line-height:1.55}
+dialog button{float:right}dialog h2{margin:4px 0}dialog::backdrop{background:#13223766}
+@media(max-width:570px){header{top:12px;inset-inline:18px}main{padding:68px 0 16px;gap:18px}nav button{font-size:14px;gap:5px;padding:0 3vw}}
+.logo{width:70%;left:15%}
+.up,.down{width:37px;height:26px}
+.up{left:245px;top:288px}
+.down{left:216px;top:321px}
+#keys{top:376px}
+#keys small{font-size:10px}
+@media(max-width:350px){nav button{padding:0 7px}}
+
+</style>
+<script>
+const $=s=>document.querySelector(s), screenEl=$('canvas'), ctx=screenEl.getContext('2d')
+function resize(){
+ const compact=innerWidth<=570
+ $('#phone').style.setProperty('--scale',Math.min(1.13,(innerWidth-32)/320,Math.max(.5,(innerHeight-(compact?160:110+Math.min(44,innerHeight*.04)))/664)))
+}
+resize()
+addEventListener('resize',resize)
+const digits='123456789*0#'
+const latin=['.,!?','abc','def','ghi','jkl','mno','pqrs','tuv','wxyz','+','␣','⇧']
+const russian=['.,!?','абвг','дежз','ийкл','мноп','рсту','фхцч','шщъы','ьэюя']
+for(let i=0;i<12;i++){
+ const b=document.createElement('button')
+ b.dataset.key=digits[i]
+ b.innerHTML=digits[i]+'<small>'+latin[i]+'</small>'
+ $('#keys').append(b)
+}
+const glyphs={}
+function alphabet(chars,rows){
+ const patterns=rows.split(' ')
+ ;[...chars].forEach((ch,i)=>glyphs[ch]=patterns[i])
+}
+alphabet('0123456789','ehjlphe 4c4444e eh1248v u11e11u 26aiv22 vggu11u egguhhe v124888 ehhehhe ehhf11e')
+alphabet('АБВГДЕЖЗ','ehhhvhh vgguhhu uhhuhhu vgggggg 79999vi vgguggv lle4ell eh161he')
+alphabet('ИЙКЛМНОП','hhjlphh 4hjlphh hikokih 799999h hrllhhh hhhvhhh ehhhhhe vhhhhhh')
+alphabet('РСТУФХЦЧ','uhhuggg eggggge v444444 hha448g 4ellle4 hha4ahh iiiiiv1 hhhf111')
+alphabet('ШЩЪЫЬЭЮЯ','llllllv lllllv1 o88e99e hhtlllt ggguhhu eh171he iltllli fhhf591')
+alphabet('NOKITUE+:/-','hpljhhh ehhhhhe hikokih e44444e v444444 hhhhhhe vgguggv 004v400 0400040 112448g 000v000')
+const ink='#1c301b'
+function rect(x,y,w,h){ctx.fillRect(x,y,w,h)}
+function label(str,x,y,center=false){
+ str=String(str).toUpperCase()
+ if(center)x-=Math.floor(str.length*3)
+ for(const c of str){
+ const rows=glyphs[c]||''
+ for(let r=0;r<7;r++)for(let j=0;j<5;j++)if(parseInt(rows[r],32)&(16>>j))rect(x+j,y+r,1,1)
+ x+=6
+ }
+}
+function sprite(x,y,rows){
+ rows.forEach((s,r)=>[...s].forEach((v,j)=>{if(v==='1')rect(x+j,y+r,1,1)}))
+}
+const apple=['0000110','0001000','0110110','1111111','1111111','1111111','0110110']
+const trophy=['011111110','110111011','110111011','011111110','000111000','000010000','001111100']
+function divider(y){for(let i=1;i<112;i+=3)rect(i,y,2,1)}
+let mode=0,muted=false,audioCtx,voice
+function tone(freq,duration=.05,gain=.035){
+ if(muted||!window.AudioContext)return
+ audioCtx??=new AudioContext()
+ if(audioCtx.state==='suspended')audioCtx.resume()
+ const osc=audioCtx.createOscillator(),amp=audioCtx.createGain(),t=audioCtx.currentTime
+ osc.type='square'
+ osc.frequency.value=freq
+ osc.connect(amp).connect(audioCtx.destination)
+ amp.gain.setValueAtTime(gain,t)
+ amp.gain.exponentialRampToValueAtTime(.0001,t+duration)
+ osc.start()
+ osc.stop(t+duration)
+ return osc
+}
+let snake,dir,queued,food,state,score,timer,best=0
+try{best=Number(localStorage.getItem('3310best'))||0}catch{}
+function reset(){
+ clearTimeout(timer)
+ snake=[[11,3],[10,3],[9,3],[8,3],[8,4],[8,5],[8,6],[7,6],[6,6],[5,6],[4,6],[4,5],[4,4],[4,3],[4,2],[3,2],[2,2]]
+ food=[15,3];state='ready';score=0;dir=[1,0];queued=dir
+}
+reset()
+function game(){
+ sprite(2,1,apple);label(String(score).padStart(3,'0'),13,1)
+ sprite(81,1,trophy);label(String(best).padStart(3,'0'),94,1)
+ divider(10)
+ snake.forEach(([x,y],i)=>{
+ x=x*6+2;y=y*6+13
+ rect(x,y,6,6)
+ if(i===0){
+ for(const side of [-1,1])ctx.clearRect(x+2+dir[0]+side*dir[1]*2,y+2+dir[1]+side*dir[0]*2,2,2)
+ }else ctx.clearRect(x+1,y+1,1,1)
+ })
+ sprite(food[0]*6+2,food[1]*6+12,apple)
+ if(['paused','over','won'].includes(state)){
+ rect(15,27,82,18);ctx.clearRect(16,28,80,16)
+ label({paused:'Пауза',over:'Конец игры',won:'Победа'}[state],56,32,true)
+ }
+ label({ready:'Играть',running:'Пауза',paused:'Далее',over:'Снова',won:'Снова'}[state],56,65,true)
+}
+function tick(){
+ dir=queued
+ const x=(snake[0][0]+dir[0]+18)%18,y=(snake[0][1]+dir[1]+8)%8
+ const eat=x===food[0]&&y===food[1]
+ if(snake.slice(0,eat?undefined:-1).some(p=>p[0]===x&&p[1]===y)){
+ state='over';tone(120,.5)
+ }else{
+ snake.unshift([x,y])
+ if(!eat)snake.pop()
+ else{
+ score++;tone(1175,.15)
+ if(score>best){best=score;try{localStorage.setItem('3310best',best)}catch{}}
+ if(snake.length===144)state='won'
+ else do{food=[Math.floor(Math.random()*18),Math.floor(Math.random()*8)]}while(snake.some(p=>String(p)===String(food)))
+ }
+ if(state==='running')timer=setTimeout(tick,Math.max(95,245-score*7))
+ }
+ draw()
+}
+const directions={Up:[0,-1],Down:[0,1],Left:[-1,0],Right:[1,0]}
+function play(key){
+ key=({'2':'Up','4':'Left','6':'Right','8':'Down','5':'OK'})[key]||key
+ if(key==='C')return reset()
+ if(key==='OK'&&state==='running'){clearTimeout(timer);state='paused';return}
+ if(!directions[key]&&key!=='OK')return
+ if(state==='over'||state==='won')reset()
+ const d=directions[key]
+ if(d&&d[0]*dir[0]+d[1]*dir[1]===0)queued=d
+ if(state!=='running'){state='running';timer=setTimeout(tick,245)}
+}
+let draft='',upper=true,ru=true,last='',tap=0,stamp=0,sent=false
+function sms(){
+ label((ru?'РУС':'EN')+(upper?'+':'-'),1,1)
+ label((160-draft.length)+'/160',70,1)
+ divider(10)
+ if(sent){label('Отправлено',56,32,true);label('Новое',56,65,true);return}
+ const lines=draft.match(/.{1,18}/gu)||['']
+ if([...lines.at(-1)].length===18)lines.push('')
+ ctx.font='bold 10px monospace'
+ lines.slice(-4).forEach((line,i)=>[...line].forEach((c,j)=>ctx.fillText(c,j*6+1,i*12+22)))
+ const pixels=ctx.getImageData(0,12,112,49)
+ for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=pixels.data[i]>85?255:0
+ ctx.putImageData(pixels,0,12)
+ rect([...lines.at(-1)].length*6+1,14+Math.min(3,lines.length-1)*12,1,10)
+ label('Отправить',56,65,true)
+}
+function type(key,direct=false){
+ if(sent){sent=false;if(!direct&&key==='OK')return}
+ const repeat=last===key&&Date.now()-stamp<850
+ last=''
+ if(direct){if(draft.length+key.length<=160)draft+=key;return}
+ if(key==='OK'&&draft){draft='';sent=true;tone(880,.25)}
+ if(key==='C')draft=[...draft].slice(0,-1).join('')
+ if(key==='#'||key==='Up')upper=!upper
+ if(key==='*'||key==='Down')ru=!ru
+ if(key==='0'&&draft.length<160)draft+=' '
+ if(/^[1-9]$/.test(key)){
+ const group=(ru?russian:latin)[+key-1]+key
+ if(repeat){draft=draft.slice(0,-1);tap=(tap+1)%group.length}
+ else{tap=0;if(draft.length>=160)return}
+ last=key;stamp=Date.now()
+ draft+=upper?group[tap].toUpperCase():group[tap]
+ }
+}
+const notes=[76,74,66,68,73,71,62,64,71,69,61,64,69],beats=[1,1,2,2,1,1,2,2,1,1,2,2,5]
+let playing=false,index=0,volume=4,start=0,ringTimer,frame
+function stop(){
+ playing=false;clearTimeout(ringTimer);cancelAnimationFrame(frame);voice?.stop();voice=null
+}
+function note(){
+ start=performance.now()
+ voice=tone(440*2**((notes[index]-69)/12),beats[index]*.139,.016*volume)
+ ringTimer=setTimeout(()=>{index=(index+1)%notes.length;note()},beats[index]*150)
+}
+function animate(){draw();frame=requestAnimationFrame(animate)}
+function ring(key){
+ if(key==='C'){stop();index=0}
+ if(key==='OK'||key==='5'){
+ if(playing)stop()
+ else{playing=true;note();animate()}
+ }
+ if(['Up','Down','2','8'].includes(key))volume=Math.max(1,Math.min(5,volume+(['Up','2'].includes(key)?1:-1)))
+}
+function visual(){
+ label('NOKIA TUNE',1,1)
+ for(let i=0;i<volume;i++)rect(92+4*i,7-i-1,3,i+2)
+ divider(10)
+ const t=(performance.now()-start)/1000
+ for(let i=0;i<22;i++){
+ const h=playing?2+Math.floor((7+6*Math.cos(i*.47-notes[index]))*(.65+.35*Math.sin(16*t+i*.7))):[2,4,6,3,7,10,5,8,4,2,6][i%11]
+ for(let j=0;j<h;j++)rect(2+i*5,51-3*j,3,2)
+ }
+ rect(2,57,108,1);rect(2+Math.floor(index*104/notes.length),56,4,3)
+ label(playing?'Пауза':'Играть',56,65,true)
+}
+function draw(){
+ ctx.clearRect(0,0,112,72);ctx.fillStyle=ink
+ ;[game,sms,visual][mode]()
+ if(mode===1){
+ document.querySelectorAll('#keys small').forEach((s,i)=>s.textContent=ru&&i<9?russian[i]:latin[i])
+ }
+}
+function press(key,direct=false){
+ if(mode!==2)tone(650,.055,.017)
+ ;[play,type,ring][mode](key,direct)
+ draw()
+}
+const tabs=document.querySelectorAll('nav button')
+function pause(){
+ if(state==='running')play('OK')
+ stop();draw()
+}
+tabs.forEach((b,i)=>b.onclick=()=>{
+ pause();mode=i;last=''
+ tabs.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
+ document.querySelectorAll('#keys small').forEach((s,j)=>s.textContent=latin[j])
+ draw()
+})
+tabs[0].click()
+document.querySelectorAll('button').forEach(button=>button.addEventListener('click',e=>{if(e.detail)button.blur()}))
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>press(b.dataset.key))
+const dialog=$('dialog')
+$('#help').onclick=()=>{pause();dialog.showModal()}
+$('#close').onclick=()=>dialog.close()
+$('#sound').onclick=()=>{
+ muted=!muted
+ if(muted)voice?.stop()
+ else tone(784,.12)
+ $('#waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 9q3 3 0 6m3-9q6 6 0 12')
+ $('#sound').setAttribute('aria-label',muted?'Включить звук':'Выключить звук')
+}
+addEventListener('keydown',e=>{
+ if(dialog.open||e.altKey||e.ctrlKey||e.metaKey)return
+ let key=e.key.replace(/^Arrow/,'')
+ if((key==='Enter'||key===' ')&&e.target.matches('button:focus-visible'))return
+ if(mode===1&&key.length===1){e.preventDefault();press(key,true);return}
+ key=({Enter:'OK',' ':'OK',Escape:'C',Backspace:'C'})[key]||key
+ if(!directions[key]&&!digits.includes(key)&&!['C','OK'].includes(key))return
+ e.preventDefault()
+ if(!e.repeat||key==='C')press(key)
+})
+let point
+screenEl.onpointerdown=e=>{point=e;screenEl.setPointerCapture(e.pointerId)}
+screenEl.onpointerup=e=>{
+ if(!point)return
+ const x=e.clientX-point.clientX,y=e.clientY-point.clientY
+ press(mode||Math.max(Math.abs(x),Math.abs(y))<10?'OK':Math.abs(x)>Math.abs(y)?x>0?'Right':'Left':y>0?'Down':'Up')
+ point=null
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+
+</script>
+</head>
+<body>
+<header><div class="brand"><i></i>3310</div>
+<button id="sound" aria-label="Выключить звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button>
+<button id="help" aria-label="Инструкция">?</button></header>
+<main>
+<section id="phone" aria-label="Nokia 3310">
+<svg class="body" viewBox="0 0 320 664">
+<defs>
+<linearGradient id="rim"><stop stop-color="#151b29"/><stop offset=".04" stop-color="#818998"/><stop offset=".09" stop-color="#394052"/><stop offset=".9" stop-color="#283043"/><stop offset=".97" stop-color="#596074"/><stop offset="1" stop-color="#121925"/></linearGradient>
+<linearGradient id="blue"><stop stop-color="#101627"/><stop offset=".023" stop-color="#353f58"/><stop offset=".065" stop-color="#596682"/><stop offset=".13" stop-color="#364462"/><stop offset=".38" stop-color="#293856"/><stop offset=".76" stop-color="#202e49"/><stop offset=".92" stop-color="#18223a"/><stop offset=".97" stop-color="#35405a"/><stop offset="1" stop-color="#101524"/></linearGradient>
+<linearGradient id="shine" x2="0" y2="1"><stop stop-color="#ffffff" stop-opacity=".5"/><stop offset=".016" stop-color="#ffffff" stop-opacity=".1"/><stop offset=".16" stop-opacity="0"/><stop offset=".94" stop-opacity="0"/><stop offset="1" stop-opacity=".62"/></linearGradient>
+<linearGradient id="silver"><stop stop-color="#7f8994"/><stop offset=".04" stop-color="#d8dce2"/><stop offset=".26" stop-color="#f2f3f2"/><stop offset=".8" stop-color="#bcc1c9"/><stop offset=".95" stop-color="#dadddf"/><stop offset="1" stop-color="#707782"/></linearGradient>
+<path id="shell" d="M160 4C47 4 17 20 9 78Q-1 178 16 337Q25 413 17 539C12 632 36 658 160 658S308 632 303 539Q295 413 304 337Q321 178 311 78C303 20 273 4 160 4Z"/>
+<path id="panel" d="M160 65Q26 65 24 106Q18 191 33 279C43 336 110 385 160 385S277 336 287 279Q302 191 296 106Q294 65 160 65Z"/>
+</defs>
+<use href="#shell" fill="url(#rim)" stroke="#141929" stroke-width="5" transform="translate(0 3)"/>
+<use href="#shell" fill="url(#blue)" stroke="#10182b" stroke-width="2"/>
+<use href="#shell" fill="url(#shine)"/>
+<use href="#panel" stroke="#101829" stroke-width="5" fill="url(#silver)"/>
+<use href="#panel" stroke="#fff" stroke-opacity=".62" stroke-width="1.5" fill="none"/>
+<path d="M160 61Q48 62 44 97L40 258Q40 282 66 284Q160 293 254 284Q280 282 280 258L276 97Q272 62 160 61" fill="url(#blue)" stroke="#121b30" stroke-width="2"/>
+<path d="M98 330Q160 350 222 330" fill="none" stroke="#858995" stroke-width="2"/>
+</svg>
+<div class="ear"><b></b><b></b><b></b><b></b><b></b></div>
+<div class="logo">NOKIA</div>
+<div class="bezel"><canvas width="112" height="72" aria-label="Экран телефона"></canvas></div>
+<button class="control clear" data-key="C" aria-label="Назад или удалить">C</button>
+<button class="control ok" data-key="OK" aria-label="Выбрать"><span></span></button>
+<button class="control up" data-key="Up" aria-label="Вверх">▲</button>
+<button class="control down" data-key="Down" aria-label="Вниз">▼</button>
+<div id="keys"></div><div class="mic"></div>
+</section>
+<nav aria-label="Режим">
+<button><svg viewBox="0 0 20 20"><path d="M2 5h10v2H4v3h10v2H2zm12 5h3v7H6v-2h9v-3h-1zM11 3h7v5h-7z" fill-rule="nonzero"/><path fill="var(--bg)" d="M15 4h1v1h-1z"/></svg>Змейка</button>
+<button><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M1 3h18v14H1Zm2 2v10h14V5Z"/><path d="M3 5h2v2h2v2h6V7h2V5h2v3h-2v2h-2v2H7v-2H5V8H3Z"/></svg>SMS</button>
+<button><svg viewBox="0 0 20 20"><path d="M6 4h4V3h4V2h4v13h-2v2h-4v-4h4V6h-4v1H8v9H6v2H2v-4h4Z"/></svg>Рингтон</button>
+</nav>
+</main>
+<dialog><button id="close" aria-label="Закрыть">×</button><h2>Управление</h2>
+<p><strong>Змейка</strong><br>Нажмите центральную кнопку или Enter для старта и паузы. Направляйте змейку стрелками, клавишами 2, 4, 6, 8 или свайпом по экрану.</p>
+<p><strong>SMS</strong><br>Нажимайте цифру несколько раз для выбора буквы или печатайте с клавиатуры. 0 — пробел, # — регистр, * — алфавит, C — удалить. Отправка имитируется.</p>
+<p><strong>Рингтон</strong><br>Центральная кнопка запускает и приостанавливает мелодию. Стрелки ▲ ▼ меняют громкость. C останавливает воспроизведение.</p></dialog>
+</body></html>

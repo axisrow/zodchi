@@ -1,0 +1,27 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "n_delivered_per_mode": 3,
+  "num_accepted_basic_browser": {
+    "codex": 3,
+    "zodchi": 2
+  },
+  "known_difference_03": "Zodchi 03 overflows horizontally at 390px.",
+  "ordinary_tokens": [
+    119044,
+    138922,
+    125555
+  ],
+  "zodchi_tokens": [
+    13014,
+    11948,
+    12016
+  ],
+  "delivered_tokens_reduction_fraction": 0.9035828546546343,
+  "exploratory_ordinal_pair_delta_t95_tokens": [
+    89156,
+    141873
+  ],
+  "formal_quota_comparison": false,
+  "notes": "Totals include cached input. Sequential blocks in the same weekly window; quantized quota was 2% used throughout. Pairing is by run number; interval is exploratory, counts all delivered HTML including the mobile failure, and is not a cost or limit estimate."
+}

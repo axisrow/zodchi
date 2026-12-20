@@ -1,0 +1,23 @@
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 38% 30%,#ffe8e5,#f6d1d2 74%,#edc3c6);color:#252941;font:14px Arial,sans-serif}
+main{min-height:100vh;min-height:100svh;display:grid;place-items:center}
+section{position:relative;height:min(91vh,91svh,858px,157vw);aspect-ratio:340/736;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+svg{display:block;width:100%;height:100%;overflow:visible}
+section>svg{filter:drop-shadow(2px 6px 4px #391c284d) drop-shadow(12px 23px 18px #52263642)}
+.lcd{position:absolute;left:15%;top:19.56%;width:70%;height:22.55%;border-radius:3.6% / 5%;overflow:hidden;background:linear-gradient(145deg,#b7cc8e,#a9bf7c 63%,#b5c989);box-shadow:inset 3px 5px 9px #202f19aa,inset -2px -2px 5px #45572e88;cursor:pointer}
+canvas{position:absolute;inset:5% 3%;width:94%;height:90%;image-rendering:pixelated;filter:drop-shadow(1px 2px 0 #47592b40)}
+.lcd:after{content:"";position:absolute;inset:5% 3%;background:linear-gradient(90deg,#637c4926 10%,transparent 10%),linear-gradient(#637c4926 10%,transparent 10%);background-size:1% 100%,100% calc(100% / 66);pointer-events:none}
+.key{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.key:hover .cap,.key:focus-visible .cap{filter:brightness(1.09)}
+.key:active .cap,.key.pressed .cap{transform:translateY(3px);filter:brightness(.88)}
+nav{position:absolute;left:calc(100% + clamp(24px,4vw,70px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px}
+button{color:inherit;border:1px solid #fff9;background:#fff7f4aa;width:56px;height:56px;padding:14px;border-radius:17px;cursor:pointer;box-shadow:0 3px 5px #70384513;transition:.15s}
+button:hover{transform:translateY(-2px);background:#fff8f5}
+button[aria-pressed=true]{color:#fff7f4;background:#30344f;border-color:#393c55;box-shadow:0 5px 10px #52263630}
+input{position:absolute;top:36%;left:50%;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px}
+@media(max-width:620px){
+section{height:min(81svh,190vw)}
+main{padding-bottom:74px}
+nav{top:calc(100% + 15px);left:50%;transform:translateX(-50%);flex-direction:row}
+button{width:46px;height:46px;padding:11px;border-radius:14px}
+}

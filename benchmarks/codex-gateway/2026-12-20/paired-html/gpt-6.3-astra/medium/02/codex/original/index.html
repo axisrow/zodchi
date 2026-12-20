@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nokia 3310</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<section aria-label="Nokia 3310">
+<svg viewBox="0 0 340 736" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="rim"><stop stop-color="#151624"/><stop offset=".025" stop-color="#555875"/><stop offset=".06" stop-color="#22253f"/><stop offset=".94" stop-color="#1b1c30"/><stop offset=".98" stop-color="#393b50"/><stop offset="1" stop-color="#0b0c13"/></linearGradient>
+<linearGradient id="face"><stop stop-color="#24283f"/><stop offset=".04" stop-color="#555c80"/><stop offset=".085" stop-color="#434966"/><stop offset=".24" stop-color="#373c5a"/><stop offset=".72" stop-color="#292e49"/><stop offset=".92" stop-color="#22263e"/><stop offset=".97" stop-color="#30354c"/><stop offset="1" stop-color="#111426"/></linearGradient>
+<linearGradient id="silver" x2=".28" y2="1"><stop stop-color="#f8f6f0"/><stop offset=".42" stop-color="#d0d0cc"/><stop offset=".82" stop-color="#b0b1b2"/><stop offset="1" stop-color="#e0e0da"/></linearGradient>
+<linearGradient id="key" x2=".13" y2="1"><stop stop-color="#fffef7"/><stop offset=".21" stop-color="#eaeae6"/><stop offset=".78" stop-color="#c5c6c6"/><stop offset="1" stop-color="#999ba0"/></linearGradient>
+<linearGradient id="edge" x2=".32" y2="1"><stop stop-color="#ffffff"/><stop offset=".6" stop-color="#97979a"/><stop offset="1" stop-color="#52535b"/></linearGradient>
+<linearGradient id="glass" x2=".2" y2="1"><stop stop-color="#202334"/><stop offset="1" stop-color="#383a48"/></linearGradient>
+<path id="body" d="M170 6 Q261 5 298 30 Q327 47 331 112 Q336 200 319 340 Q314 385 321 476 Q335 645 305 690 Q282 729 170 730 Q58 729 35 690 Q5 645 19 476 Q26 385 21 340 Q4 200 9 112 Q13 47 42 30 Q79 5 170 6Z"/>
+<path id="panel" d="M170 85 Q300 85 308 129 Q315 209 301 308 Q295 371 268 404 Q229 441 170 443 Q111 441 72 404 Q45 371 39 308 Q25 209 32 129 Q40 85 170 85Z"/>
+<filter id="grain"><feTurbulence baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter>
+<clipPath id="clip"><use href="#body"/></clipPath>
+</defs>
+<rect x="205" y="3" width="57" height="19" rx="8" fill="#171826" transform="rotate(8 205 3)"/>
+<use href="#body" fill="url(#rim)" stroke="#141525" stroke-width="5"/>
+<use href="#body" transform="translate(6 1) scale(.965 .988)" fill="url(#face)" stroke="url(#edge)" stroke-opacity=".44" stroke-width="2"/>
+<path d="M32 98 Q37 40 77 30 Q173 3 263 30 Q303 40 308 98 Q294 28 170 29 Q46 28 32 98" fill="#fff" opacity=".055"/>
+<g id="speaker"></g>
+<use href="#panel" stroke="#181a2b" stroke-width="7"/>
+<use href="#panel" fill="url(#silver)" stroke="url(#edge)" stroke-width="4"/>
+<path d="M103 96 Q170 89 237 96 L227 124 Q170 119 113 124Z" fill="#202238" stroke="#aaa" stroke-width="2"/>
+<text x="170" y="116" fill="#f3f4f4" font-family="Arial,sans-serif" font-weight="1000" font-size="21" text-anchor="middle" textLength="98" lengthAdjust="spacingAndGlyphs" stroke="#f3f4f4" stroke-width=".75">NOKIA</text>
+<rect x="40" y="131" width="260" height="192" rx="21" fill="url(#glass)" stroke="url(#edge)" stroke-width="4"/>
+<rect x="48" y="141" width="244" height="172" rx="12" fill="#171b14"/>
+<rect width="340" height="736" filter="url(#grain)" opacity=".085" clip-path="url(#clip)"/>
+<g id="keys"></g>
+<ellipse cx="170" cy="705" rx="5" ry="3" stroke="#525469" fill="#111223"/>
+</svg>
+<div class="lcd"><canvas title="Стрелки — выбор и движение, Enter — запуск или пауза, Esc — выход" width="100" height="66" aria-label="Экран телефона"></canvas></div>
+<nav aria-label="Приложения"></nav>
+<input autocomplete="off" aria-label="Текст SMS" maxlength="160" hidden>
+</section>
+</main>
+</body>
+</html>

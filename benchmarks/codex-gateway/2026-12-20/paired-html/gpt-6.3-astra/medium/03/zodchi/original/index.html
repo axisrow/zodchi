@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <section class="intro">
+      <div class="eyebrow"><i></i> ИНТЕРАКТИВНЫЙ СИМУЛЯТОР</div>
+      <h1>Nokia <span>3310</span></h1>
+      <p class="lead">Легендарный телефон в вашем браузере.</p>
+      <nav aria-label="Приложения телефона">
+        <button class="mode active" data-mode="snake"><svg viewBox="0 0 24 24"><path d="M3 19h9v-5H5V6h10v4h5V5h-3M20 5V3M20 5h2"/></svg><span><b>Змейка</b><small>Побейте свой рекорд</small></span><i>›</i></button>
+        <button class="mode" data-mode="sms"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg><span><b>Сообщения</b><small>Напишите SMS</small></span><i>›</i></button>
+        <button class="mode" data-mode="ring"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 8l11-2M9 17a3 2.5 0 1 1-3-2.5H9zM20 15a3 2.5 0 1 1-3-2.5h3z"/></svg><span><b>Рингтон</b><small>Послушайте Nokia Tune</small></span><i>›</i></button>
+      </nav>
+      <div class="hint"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15h8"/></svg><span id="hint"></span></div>
+    </section>
+    <section class="device-area" aria-label="Телефон Nokia 3310">
+      <div class="phone">
+        <div class="shell"></div>
+        <div class="face">
+          <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="brand">NOKIA</div>
+          <div class="bezel">
+            <div class="lcd">
+              <div id="status"></div>
+              <canvas id="screen" width="108" height="53" aria-label="Пиксельный экран"></canvas>
+              <div id="message" hidden><textarea maxlength="160" id="sms" aria-label="Текст SMS" spellcheck="false" placeholder="Введите текст…"></textarea></div>
+              <div id="caption"></div>
+              <button id="action"></button>
+            </div>
+          </div>
+        </div>
+        <div class="controls">
+          <button data-key="clear" class="clear" aria-label="Назад или удалить">C</button>
+          <button data-key="ok" class="navi" aria-label="Выбрать"><i></i></button>
+          <div class="rocker"><button data-key="up" aria-label="Вверх">▲</button><button data-key="down" aria-label="Вниз">▼</button></div>
+        </div>
+        <div class="keypad" id="keys"></div>
+        <div class="mic"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
