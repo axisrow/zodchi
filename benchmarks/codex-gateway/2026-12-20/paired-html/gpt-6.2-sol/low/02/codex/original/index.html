@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111822">
+  <title>Nokia 3310 — Карманная классика</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="top"><div class="brand"><span>▥</span> RETRO LAB</div><span class="online"><i></i> СИСТЕМА АКТИВНА</span></header>
+    <div class="layout">
+      <section class="stage" aria-label="Телефон Nokia 3310">
+        <div class="stage-label"><span>УСТРОЙСТВО</span><span>3310 / 2000</span></div>
+        <div class="phone">
+          <div class="speaker"></div>
+          <div class="face">
+            <div class="logo">NOKIA</div>
+            <div class="lcd">
+              <div class="lcd-status"><span>▂▄▆█</span><span>12:00</span><span>▰▰▰</span></div>
+              <canvas id="screen" width="144" height="72" aria-label="Пиксельный экран"></canvas>
+              <div class="lcd-footer"><span id="lcd-label">ЗМЕЙКА</span><span id="lcd-action">СТАРТ</span></div>
+            </div>
+          </div>
+          <div class="controls"><button data-key="clear" aria-label="Назад или удалить">C</button><button class="select" data-key="ok" aria-label="Выбрать"><span></span></button><button data-key="down" aria-label="Вниз">⌄</button></div>
+          <div id="keypad" class="keypad"></div>
+        </div>
+        <div class="stage-footer"><span>●</span> ИНТЕРАКТИВНАЯ МОДЕЛЬ</div>
+      </section>
+      <section class="console">
+        <div class="eyebrow"><span></span> КАРМАННАЯ КЛАССИКА</div>
+        <h1>Nokia <em>3310</em></h1>
+        <p class="intro">Знакомые кнопки, монохромный экран и три повода вернуться в 2000-й.</p>
+        <nav class="tabs" aria-label="Режим телефона">
+          <button data-mode="snake" class="active" aria-pressed="true"><span>▦</span> Змейка</button>
+          <button data-mode="sms" aria-pressed="false"><span>✉</span> SMS</button>
+          <button data-mode="tone" aria-pressed="false"><span>♫</span> Рингтон</button>
+        </nav>
+        <div id="panel" class="panel"></div>
+        <footer class="hint"><span>⌨</span> Можно использовать клавиши телефона или клавиатуру.</footer>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

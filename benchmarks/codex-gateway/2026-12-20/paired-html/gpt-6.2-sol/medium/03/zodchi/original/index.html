@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="wordmark" href="#app"><i></i> КАРМАННЫЙ МУЗЕЙ</a>
+    <span class="archive">ЭКСПОНАТ № 01 <b> / </b> 2000</span>
+  </header>
+  <main id="app" class="wrap exhibit">
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow"><span></span> ИНТЕРАКТИВНЫЙ ЭКСПОНАТ</p>
+      <h1 id="title">Nokia<br><strong>3310<span>.</span></strong></h1>
+      <p class="lede">До того, как телефоны стали умными.</p>
+      <p class="description">Монохромный экран, кнопки под пальцами и та самая мелодия. Выберите режим и попробуйте всё сами.</p>
+      <div class="spec"><span>МОНОХРОМНЫЙ LCD</span><strong>84 × 48 <small>PX</small></strong></div>
+    </section>
+    <section class="stage" aria-label="Эмулятор Nokia 3310">
+      <div class="stage-grid" aria-hidden="true"></div>
+      <div class="phone">
+        <div class="face">
+          <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="brand">NOKIA</div>
+          <div class="bezel">
+            <div class="lcd" aria-label="Экран телефона">
+              <div class="lcd-top"><span id="lcd-title">ЗМЕЙКА</span><span class="battery" aria-hidden="true"></span></div>
+              <div id="snake-screen" class="screen"><canvas id="snake" width="84" height="36" aria-label="Игровое поле Змейки"></canvas></div>
+              <div id="sms-screen" class="screen" hidden><textarea id="sms" maxlength="160" rows="3" placeholder="Введите текст…" aria-label="Текст SMS"></textarea></div>
+              <div id="tone-screen" class="screen tone-screen" hidden><div id="bars" aria-hidden="true"></div><span>NOKIA TUNE</span></div>
+              <div class="lcd-bottom"><span id="lcd-left">СЧЁТ 00</span><span id="lcd-right">СТАРТ</span></div>
+            </div>
+          </div>
+          <div class="controls">
+            <button type="button" class="soft back" id="back" aria-label="Назад или удалить символ">C</button>
+            <button type="button" class="nav" id="nav" aria-label="Запустить текущий режим"><i></i></button>
+            <div class="rocker"><button type="button" data-dir="up" aria-label="Вверх">▴</button><button type="button" data-dir="down" aria-label="Вниз">▾</button></div>
+          </div>
+          <div class="keys" id="keys" aria-label="Цифровая клавиатура"></div>
+          <div class="chin" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="stage-caption"><i></i> ВИРТУАЛЬНАЯ МОДЕЛЬ <i></i></div>
+    </section>
+    <section class="panel" aria-labelledby="mode-title">
+      <p class="eyebrow"><span></span> ПАНЕЛЬ УПРАВЛЕНИЯ</p>
+      <h2 id="mode-title">Выберите режим</h2>
+      <div class="modes" aria-label="Режимы телефона">
+        <button type="button" class="mode" data-mode="snake" aria-pressed="true"><span class="mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h8v-6H6V6h12v5m-2-2 2 2 2-2"/></svg></span><span><strong>Змейка</strong><small>Поймайте пиксель</small></span><b>01</b></button>
+        <button type="button" class="mode" data-mode="sms" aria-pressed="false"><span class="mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span><strong>SMS</strong><small>Наберите сообщение</small></span><b>02</b></button>
+        <button type="button" class="mode" data-mode="tone" aria-pressed="false"><span class="mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-13v8m4-6v4"/></svg></span><span><strong>Рингтон</strong><small>Послушайте Nokia Tune</small></span><b>03</b></button>
+      </div>
+      <div class="instructions">
+        <p id="hint">Стрелки или кнопки <kbd>2</kbd> <kbd>4</kbd> <kbd>6</kbd> <kbd>8</kbd> на телефоне.</p>
+        <button type="button" class="action" id="action"><span id="action-label">Начать игру</span><span aria-hidden="true">↗</span></button>
+        <p id="status" role="status" class="status"></p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>КАРМАННЫЙ МУЗЕЙ <b>/</b> NOKIA 3310</span><span>СДЕЛАНО ИЗ ПИКСЕЛЕЙ <i></i></span></footer>
+</body>
+</html>

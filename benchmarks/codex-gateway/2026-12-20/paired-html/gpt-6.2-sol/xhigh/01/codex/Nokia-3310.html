@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101622">
+  <title>Nokia 3310 — ретро-эмулятор</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --page: #101622;
+  --ink: #edf1f7;
+  --muted: #9daac0;
+  --accent: #d3ef8f;
+  --line: #293447;
+  font-family: Inter, Arial, sans-serif;
+  background: var(--page);
+  color: var(--ink);
+  font-synthesis: none;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 290px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 74% 48%, #1c2a42 0%, transparent 51%),
+    linear-gradient(140deg, #121a28, #101622 56%, #101723);
+}
+
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+[hidden] { display: none !important; }
+
+.topbar {
+  height: 75px;
+  border-bottom: 1px solid #2a3649;
+  background: #101622b8;
+}
+
+.topbar-inner {
+  width: min(100% - 104px, 1248px);
+  height: 100%;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.brand b { color: #a9b5c8; font-weight: 600; }
+
+.brand-icon {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: #ccd9870d;
+  border: 1px solid #a9c16b38;
+  border-radius: 8px;
+}
+
+.brand-icon i {
+  width: 11px;
+  height: 17px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px 2px 3px 3px;
+  position: relative;
+}
+
+.brand-icon i::before, .brand-icon i::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+}
+
+.brand-icon i::before { top: 3px; height: 5px; background: currentColor; }
+.brand-icon i::after { bottom: 3px; height: 1px; background: currentColor; box-shadow: 0 2px currentColor; }
+
+.sound-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #344057;
+  border-radius: 8px;
+  color: #c4cee0;
+  background: #182232;
+  padding: 9px 13px;
+  font-size: 13px;
+}
+
+.sound-button:hover { background: #223048; }
+
+.sound-icon { width: 16px; height: 15px; color: var(--accent); position: relative; }
+
+.sound-icon::before {
+  content: "";
+  position: absolute;
+  inset: 2px 7px 2px 0;
+  background: currentColor;
+  clip-path: polygon(0 29%, 40% 29%, 100% 0, 100% 100%, 40% 71%, 0 71%);
+}
+
+.sound-icon::after {
+  content: "";
+  position: absolute;
+  inset: 2px 0 2px 7px;
+  border: 1.5px solid currentColor;
+  border-color: transparent currentColor transparent transparent;
+  border-radius: 50%;
+}
+
+.sound-button[aria-pressed="false"] .sound-icon { color: var(--muted); }
+.sound-button[aria-pressed="false"] .sound-icon::after {
+  inset: 7px 0 auto 9px;
+  height: 1.5px;
+  border: 0;
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+
+#app {
+  width: min(100% - 104px, 1192px);
+  min-height: calc(100svh - 75px);
+  margin-inline: auto;
+  padding: 41px 0 32px;
+  display: grid;
+  grid-template-columns: minmax(0, .87fr) minmax(0, 1.13fr);
+  grid-template-rows: auto auto;
+  grid-template-areas: "intro stage" "controls stage";
+  align-content: center;
+  align-items: start;
+  column-gap: clamp(24px, 5vw, 75px);
+}
+
+.intro { grid-area: intro; padding-top: 37px; }
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  margin: 0 0 23px;
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .15em;
+}
+
+.eyebrow > span {
+  width: 7px;
+  height: 7px;
+  margin-right: 1px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 14px #cdef75a0;
+}
+
+.eyebrow i, .stage-caption i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+
+h1 {
+  margin: 0;
+  font-size: clamp(46px, 5.5vw, 80px);
+  line-height: .99;
+  font-weight: 800;
+  letter-spacing: -.061em;
+}
+
+h1 em { font-style: normal; color: var(--accent); }
+
+.description {
+  color: var(--muted);
+  font-size: clamp(15px, 1.35vw, 19px);
+  line-height: 1.58;
+  margin: 23px 0 0;
+}
+
+.controls { grid-area: controls; min-height: 350px; padding-top: 29px; }
+.mode-list { display: grid; gap: 10px; }
+
+.mode-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 71px;
+  gap: 15px;
+  padding: 11px 17px 11px 13px;
+  text-align: left;
+  color: var(--ink);
+  background: #172131;
+  border: 1px solid #2b384d;
+  border-radius: 10px;
+  transition: background .16s, border-color .16s;
+}
+
+.mode-button:hover { background: #202c41; border-color: #50617d; }
+.mode-button[aria-pressed="true"] { background: #232e2e; border-color: #9fb66a; }
+
+.feature-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 7px;
+  background: #243248;
+  color: #acbbd4;
+}
+
+.mode-button[aria-pressed="true"] .feature-icon { color: var(--accent); background: #394637; }
+.snake-icon::before, .snake-icon::after, .sms-icon::before, .sms-icon::after { content: ""; position: absolute; }
+
+.snake-icon::before {
+  top: 12px;
+  left: 11px;
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  box-shadow: 4px 0, 8px 0, 8px 4px, 8px 8px, 12px 8px, 16px 8px, 16px 12px, 12px 12px, 8px 12px, 4px 12px;
+}
+
+.snake-icon::after { width: 3px; height: 3px; top: 12px; right: 10px; background: currentColor; }
+.sms-icon::before { width: 20px; height: 15px; border: 1.5px solid; border-radius: 2px; }
+.sms-icon::after { width: 10px; height: 10px; top: 11px; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.ring-icon { font: 28px/1 Arial, sans-serif; padding-bottom: 2px; }
+
+.feature-text { display: grid; gap: 4px; }
+.feature-text strong { font-size: 16px; font-weight: 700; }
+.feature-text small { font-size: 13px; color: var(--muted); }
+.feature-arrow { margin-left: auto; font-size: 21px; color: #8190aa; }
+.mode-button[aria-pressed="true"] .feature-arrow { color: var(--accent); }
+
+.mode-tools {
+  min-height: 37px;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.keyboard-hint, .ring-tools { display: flex; align-items: center; gap: 10px; }
+.key-group { display: flex; gap: 4px; }
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 5px;
+  color: #bec9de;
+  background: #202a3a;
+  border: 1px solid #344259;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font: 12px/1 'IBM Plex Mono', 'Courier New', monospace;
+}
+
+.mode-note { color: var(--muted); margin: 7px 0 0; }
+.touch-hint { display: none; margin: 0; }
+
+.sms-tools label { display: inline-block; margin-bottom: 7px; color: #d6deed; }
+.sms-input { position: relative; }
+.sms-input textarea {
+  display: block;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 12px 24px;
+  border-radius: 8px;
+  border: 1px solid #36465d;
+  background: #172131;
+  color: var(--ink);
+  resize: vertical;
+  font-size: 16px;
+}
+.sms-input textarea::placeholder { color: #8290a6; }
+.sms-input output { position: absolute; right: 12px; bottom: 7px; pointer-events: none; font-size: 11px; }
+
+.play-button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  color: var(--accent);
+  border: 1px solid #62784b;
+  border-radius: 7px;
+  background: #27382f;
+}
+
+.play-button:hover { background: #344a39; }
+.ring-tools .mode-note { margin: 0; }
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  isolation: isolate;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 720px;
+  padding: 18px 0 42px;
+  display: grid;
+  place-items: center;
+}
+
+.stage::before, .stage::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -2;
+}
+
+.stage::before {
+  inset: -20px -36px -8px;
+  background-image:
+    linear-gradient(#829fc91c 1px, transparent 1px),
+    linear-gradient(90deg, #829fc91c 1px, transparent 1px);
+  background-size: 33px 33px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse at 50% 49%, #000 21%, transparent 72%);
+}
+
+.stage::after {
+  inset: 3% -5%;
+  background: radial-gradient(ellipse, #587ba851, transparent 64%);
+  z-index: -3;
+}
+
+.stage-frame {
+  position: absolute;
+  z-index: -1;
+  inset: 17px 15px 34px;
+  opacity: .8;
+  --corner: #647995;
+  background:
+    linear-gradient(var(--corner), var(--corner)) left top / 18px 1px,
+    linear-gradient(var(--corner), var(--corner)) left top / 1px 18px,
+    linear-gradient(var(--corner), var(--corner)) right top / 18px 1px,
+    linear-gradient(var(--corner), var(--corner)) right top / 1px 18px,
+    linear-gradient(var(--corner), var(--corner)) left bottom / 18px 1px,
+    linear-gradient(var(--corner), var(--corner)) left bottom / 1px 18px,
+    linear-gradient(var(--corner), var(--corner)) right bottom / 18px 1px,
+    linear-gradient(var(--corner), var(--corner)) right bottom / 1px 18px;
+  background-repeat: no-repeat;
+}
+
+.stage-ring {
+  position: absolute;
+  z-index: -1;
+  top: 49%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 92%;
+  max-width: 537px;
+  aspect-ratio: 1;
+  border: 1px solid #91b1df26;
+  border-radius: 50%;
+  box-shadow: 0 0 0 26px #6590c00e, inset 0 0 0 40px #6b8eb911;
+}
+
+.stage-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: #92a4bf;
+  font: 10px/1.4 'IBM Plex Mono', 'Courier New', monospace;
+  letter-spacing: .13em;
+}
+
+.stage-caption span { width: 9px; height: 7px; border: 1px solid #a6bb83; border-radius: 1px; }
+
+.phone {
+  position: relative;
+  container-type: inline-size;
+  width: min(87%, 333px);
+  aspect-ratio: 333 / 653;
+  border-radius: 42% 42% 35% 35% / 11% 11% 10% 10%;
+  border: 1px solid #7289a9;
+  border-right-color: #3a5278;
+  border-bottom-color: #304568;
+  background:
+    radial-gradient(ellipse at 35% 2%, #b4c6da57, transparent 24%),
+    linear-gradient(103deg, #283c5a 0%, #486489 7%, #395578 20%, #314c72 77%, #2c4366 92%, #192b47 100%);
+  box-shadow:
+    inset 0 2px 2px #c7d7e3a8,
+    inset 3px 0 5px #a0b7d43d,
+    inset -3px -5px 7px #111f37c4,
+    inset 0 0 0 6px #142b4b30,
+    0 3px 0 2px #17263f,
+    0 15px 25px #070d18b8,
+    0 47px 64px #080e19bf;
+}
+
+.phone::before {
+  content: "";
+  position: absolute;
+  inset: 8px 7px 9px;
+  border: 1px solid #a5bbd02b;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.power-key {
+  position: absolute;
+  z-index: -1;
+  left: 59%;
+  top: -.5%;
+  width: 16%;
+  height: 1.9%;
+  border-radius: 40% 41% 0 0;
+  transform: rotate(4deg);
+  border: 1px solid #7387a0;
+  background: linear-gradient(#576a82, #243650 60%);
+}
+
+.receiver {
+  position: absolute;
+  top: 6.1%;
+  left: 39%;
+  width: 22%;
+  height: 1.85%;
+  border-radius: 7cqw;
+  border: 1px solid #151f30;
+  background:
+    radial-gradient(circle, #6d849e 16%, transparent 25%) center / 4px 4px,
+    linear-gradient(#131c29, #213349);
+  box-shadow: inset 0 2px 3px #0f1724, 0 1px 1px #b5c7dc80;
+}
+
+.face {
+  position: absolute;
+  inset: 11.35% 6.45% 42.8%;
+  border-radius: 37% 37% 43% 43% / 13% 13% 18% 18%;
+  border: 1px solid #a5b4c7;
+  border-bottom-color: #52657e;
+  border-right-color: #70849f;
+  background:
+    radial-gradient(ellipse at 45% 0, #bdc9d8, transparent 78%),
+    linear-gradient(108deg, #879bb7, #8b9db6 39%, #788da9 69%, #536b8a);
+  box-shadow: 0 2px 1px 1px #1d2c43, inset 0 0 5px #e0e9f4a8, inset 0 -7px 12px #5269825c;
+}
+
+.wordmark {
+  position: absolute;
+  top: 7%;
+  left: 0;
+  width: 100%;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: 6.55cqw;
+  font-weight: 900;
+  letter-spacing: .15em;
+  padding-left: .15em;
+  text-align: center;
+  color: #263d5c;
+  text-shadow: 0 1px #dce5ef96;
+}
+
+.screen-rim {
+  position: absolute;
+  inset: 21% 9% 29%;
+  border-radius: 3.5cqw;
+  padding: 3cqw;
+  background: linear-gradient(144deg, #172838, #314653 65%, #536473);
+  border: 1px solid #1e3246;
+  box-shadow: 0 2px 1px #e3ebf2a6, inset 0 2px 4px #0e1b2b;
+}
+
+.lcd {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 1.4cqw;
+  background:
+    radial-gradient(ellipse at 45% 32%, #c4d994, transparent 79%),
+    linear-gradient(150deg, #aabd7d, #a6be76 54%, #8da464);
+  box-shadow: inset 0 1px 9px #253c307f, 0 0 0 1px #091e22;
+}
+
+.lcd::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, #1d3f210f 0 1px, transparent 1px 2px),
+    linear-gradient(154deg, #edf9c71c, transparent 48%);
+}
+
+#screen { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+#screen.is-snake { touch-action: none; }
+
+.soft-keys {
+  position: absolute;
+  inset: 76% 10% auto;
+  height: 15%;
+  display: grid;
+  grid-template-columns: 1fr 1.95fr 1fr;
+  align-items: center;
+  gap: 2.4cqw;
+}
+
+.phone-key {
+  color: #253854;
+  min-width: 0;
+  border: 1px solid #aebdd0;
+  background: linear-gradient(166deg, #e0e7f0, #afbed2 57%, #8ea1bd);
+  box-shadow: 0 2px 0 #283b56, 0 3px 3px #17294074, inset 0 1px 1px #f4f8ffd1;
+  text-shadow: 0 1px #ffffff81;
+  transition: filter .12s, transform .12s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.phone-key:hover { filter: brightness(1.11); }
+.phone-key:active, .phone-key.is-pressed { transform: translateY(2px); box-shadow: 0 1px 1px #283b56, inset 0 1px 3px #3448677d; }
+
+.clear-key {
+  align-self: start;
+  height: 76%;
+  border-radius: 45% 29% 42% 47%;
+  font-size: 4.2cqw;
+  font-weight: 700;
+}
+
+.ok-key {
+  align-self: end;
+  height: 90%;
+  border-color: #bdcee4;
+  border-radius: 28% 28% 47% 47% / 41% 41% 53% 53%;
+  display: grid;
+  place-items: center;
+}
+
+.ok-key span {
+  width: 44%;
+  height: 4px;
+  border-radius: 10px;
+  background: #326abc;
+  box-shadow: 0 1px 0 #eef5ff;
+}
+
+.rocker {
+  align-self: start;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 76%;
+}
+
+.rocker button { display: grid; place-items: center; padding: 0; }
+.rocker button:first-child { border-radius: 58% 0 0 46%; }
+.rocker button:last-child { border-radius: 0 60% 51% 0; border-left-color: #8498b3; }
+.rocker i { width: 0; height: 0; border-inline: 3px solid transparent; border-bottom: 4px solid #385477; }
+.rocker button:last-child i { transform: rotate(180deg); }
+
+.keypad {
+  position: absolute;
+  inset: 59.7% 9.5% 7.4%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 2.4cqw 2.8cqw;
+}
+
+.number-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.45cqw;
+  padding: 0 .8cqw;
+  border-radius: 46% 41% 45% 44% / 51% 52% 56% 49%;
+}
+
+.number-key:nth-child(3n + 1) { rotate: 5deg; border-radius: 51% 35% 43% 45% / 52% 45% 55% 51%; }
+.number-key:nth-child(3n) { rotate: -5deg; border-radius: 35% 51% 45% 43% / 45% 52% 51% 55%; }
+.number-key b { font-size: 5.55cqw; font-weight: 800; line-height: 1; }
+.number-key small { font-size: 2.25cqw; font-weight: 700; letter-spacing: .04em; }
+.symbol-key b { font-size: 5cqw; }
+
+.microphone {
+  position: absolute;
+  bottom: 3.2%;
+  left: calc(50% - 1.4cqw);
+  width: 2.8cqw;
+  height: .75cqw;
+  border-radius: 10px;
+  background: #1a2e4a;
+  box-shadow: 0 1px 0 #6e8aa8a6, inset 0 1px 2px #101a2d;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 1070px) {
+  #app, .topbar-inner { width: calc(100% - 64px); }
+  #app { column-gap: 30px; }
+  .desktop-break { display: none; }
+  .stage { min-height: 665px; }
+}
+
+@media (max-width: 760px) {
+  .topbar { height: 64px; }
+  #app, .topbar-inner { width: calc(100% - 40px); }
+  #app {
+    max-width: 485px;
+    min-height: 0;
+    padding-top: 32px;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas: "intro" "controls" "stage";
+    row-gap: 20px;
+  }
+  .intro, .controls { padding-top: 0; }
+  .intro h1 { font-size: clamp(46px, 10.1vw, 72px); }
+  .eyebrow { margin-bottom: 16px; }
+  .description { margin-top: 16px; }
+  .controls { min-height: 0; }
+  .mode-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .mode-button { flex-direction: column; justify-content: center; min-height: 77px; gap: 7px; padding: 8px 4px; }
+  .mode-button .feature-icon { flex-basis: auto; width: 36px; height: 36px; }
+  .mode-button .snake-icon::before { top: 9px; left: 8px; }
+  .mode-button .snake-icon::after { top: 9px; right: 7px; }
+  .mode-button .sms-icon::after { top: 8px; }
+  .feature-text strong { font-size: 13px; }
+  .feature-text small, .feature-arrow { display: none; }
+  .mode-tools { min-height: 0; margin-top: 13px; }
+  .stage { min-height: 0; padding: 25px 0 43px; }
+  .stage::before { inset-inline: -12px; }
+  .stage::after { inset-inline: 0; }
+  .stage-frame { inset-inline: 1px; }
+  .phone { width: min(91%, 333px); }
+}
+
+@media (pointer: coarse) {
+  .keyboard-hint { display: none; }
+  .touch-hint { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+
+</style>
+  <script>
+const screen = document.querySelector('#screen');
+const lcd = screen.getContext('2d');
+const modeButtons = [...document.querySelectorAll('[data-mode]')];
+const phoneKeys = [...document.querySelectorAll('[data-key]')];
+const status = document.querySelector('#screen-status');
+const soundButton = document.querySelector('#sound');
+const soundLabel = document.querySelector('#sound-label');
+const message = document.querySelector('#message');
+const messageCount = document.querySelector('#message-count');
+const playButton = document.querySelector('#play');
+const playIcon = document.querySelector('#play-icon');
+const playLabel = document.querySelector('#play-label');
+const playStatus = document.querySelector('#play-status');
+
+const modes = ['snake', 'sms', 'ring'];
+const modeNames = { snake: 'Змейка', sms: 'Сообщения', ring: 'Рингтон' };
+const lcdInk = '#283e25';
+const lcdDim = '#526944';
+const lcdGhost = '#536b3e40';
+let mode = 'snake';
+let menuIndex = 0;
+
+// Each base-32 digit represents a row of five LCD pixels.
+const font = {
+  ' ': '0000000', A: 'ehhvhhh', B: 'uhhuhhu', C: 'fgggggf', D: 'uhhhhhu',
+  E: 'vgguggv', F: 'vgguggg', G: 'fggnhhf', H: 'hhhvhhh', I: 'e44444e',
+  J: '7222iic', K: 'hikokih', L: 'ggggggv', M: 'hrllhhh', N: 'hpljhhh',
+  O: 'ehhhhhe', P: 'uhhuggg', Q: 'ehhhlie', R: 'uhhuikh', S: 'fgge11u',
+  T: 'v444444', U: 'hhhhhhe', V: 'hhhhaa4', W: 'hhhllrh', X: 'hha4ahh',
+  Y: 'hha4444', Z: 'v1248gv',
+  '0': 'ehjlphe', '1': '4c4444e', '2': 'eh1248v', '3': 'u11611u',
+  '4': '26aiv22', '5': 'vggu11u', '6': 'e8guhhe', '7': 'v124888',
+  '8': 'ehhehhe', '9': 'ehhf12e',
+  'Б': 'vgguhhu', 'Г': 'vgggggg', 'Д': 'eaaaahv', 'Ж': 'llaeall',
+  'З': 'u11611u', 'И': 'hjlphhh', 'Й': 'ahjlphh', 'Л': '799999h',
+  'П': 'vhhhhhh', 'У': 'hhhf12s', 'Ф': '4ellle4', 'Ц': 'hhhhhv1',
+  'Ч': 'hhhf111', 'Ш': 'llllllv', 'Щ': 'lllllv1', 'Ъ': 'ogsiiis',
+  'Ы': 'hhlrrrl', 'Ь': 'ggguhhu', 'Э': 'uh17hhu', 'Ю': 'illtlli',
+  'Я': 'fhhf59h', 'Ё': 'avggugv',
+  '.': '00000cc', ',': '00000c8', '!': '4444404', '?': 'eh12404',
+  '-': '000v000', '+': '044v440', ':': '00c00c0', '/': '112488g',
+  '*': '0lavea0', '#': '0avava0', '…': '000000l',
+  '(': '2488842', ')': '8422248', '□': 'vhhhhhv',
+};
+const similarLetters = {
+  А: 'A', В: 'B', Е: 'E', К: 'K', М: 'M', Н: 'H', О: 'O',
+  Р: 'P', С: 'C', Т: 'T', Х: 'X',
+};
+
+function pixels(x, y, width, height, color = lcdInk) {
+  lcd.fillStyle = color;
+  lcd.fillRect(x, y, width, height);
+}
+
+function write(value, x, y, scale = 1, color = lcdInk) {
+  let offset = x;
+  for (const letter of String(value).toUpperCase()) {
+    const glyph = font[similarLetters[letter] || letter] || font['□'];
+    for (let row = 0; row < 7; row += 1) {
+      const tiles = Number.parseInt(glyph[row], 32);
+      for (let column = 0; column < 5; column += 1) {
+        if (tiles & (16 >> column)) pixels(offset + column * scale, y + row * scale, scale, scale, color);
+      }
+    }
+    offset += 6 * scale;
+  }
+}
+
+function center(value, y, scale = 1, color = lcdInk) {
+  const width = (Array.from(value.toUpperCase()).length * 6 - 1) * scale;
+  write(value, Math.floor((screen.width - width) / 2), y, scale, color);
+}
+
+function topLine(title) {
+  pixels(4, 9, 2, 2);
+  pixels(7, 7, 2, 4);
+  pixels(10, 5, 2, 6);
+  pixels(13, 3, 2, 8);
+  pixels(94, 4, 13, 7);
+  pixels(107, 6, 2, 3);
+  lcd.clearRect(95, 5, 11, 5);
+  pixels(96, 6, 8, 3);
+  center(title, 4);
+  pixels(4, 14, 104, 1, lcdGhost);
+}
+
+function readLocal(key, fallback) {
+  try {
+    return localStorage.getItem('nokia3310-' + key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveLocal(key, value) {
+  try {
+    localStorage.setItem('nokia3310-' + key, value);
+  } catch {
+    // The app still works when storage is disabled.
+  }
+}
+
+let best = Math.max(0, Number(readLocal('best', 0)) || 0);
+let soundOn = readLocal('sound', 'on') === 'on';
+
+function updateSound() {
+  soundButton.setAttribute('aria-pressed', String(soundOn));
+  soundLabel.textContent = soundOn ? 'Звук включён' : 'Звук выключен';
+  if (audioOutput) audioOutput.gain.setValueAtTime(soundOn ? 1 : 0, audioContext.currentTime);
+}
+
+const board = { columns: 24, rows: 11, x: 8, y: 17, tile: 4 };
+const directions = {
+  up: { x: 0, y: -1 }, down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 }, right: { x: 1, y: 0 },
+};
+const directionKeys = {
+  up: 'up', down: 'down', left: 'left', right: 'right',
+  2: 'up', 4: 'left', 6: 'right', 8: 'down',
+};
+let gameState = 'ready';
+let snake = [];
+let direction = directions.right;
+let nextDirection = null;
+let food = null;
+let score = 0;
+let snakeTimer = null;
+
+function drawSnake() {
+  if (gameState === 'ready') {
+    topLine('СЧЁТ 00');
+    center('ЗМЕЙКА', 22, 2);
+    pixels(28, 48, 12, 4);
+    pixels(36, 44, 4, 4);
+    pixels(36, 41, 16, 4);
+    pixels(48, 45, 4, 8);
+    pixels(52, 50, 16, 4);
+    pixels(66, 46, 8, 8);
+    lcd.clearRect(71, 48, 1, 1);
+    pixels(82, 46, 3, 7);
+    pixels(80, 48, 7, 3);
+    center('OK - СТАРТ', 62);
+    return;
+  }
+
+  topLine('СЧЁТ ' + String(score).padStart(2, '0'));
+  pixels(board.x - 1, board.y - 1, board.columns * board.tile + 2, board.rows * board.tile + 2, lcdGhost);
+  lcd.clearRect(board.x, board.y, board.columns * board.tile, board.rows * board.tile);
+  snake.forEach((part, index) => {
+    const x = board.x + part.x * board.tile;
+    const y = board.y + part.y * board.tile;
+    pixels(x, y, 4, 4, index ? lcdDim : lcdInk);
+    if (!index) lcd.clearRect(x + 2, y + 1, 1, 1);
+  });
+
+  if (food) {
+    const x = board.x + food.x * board.tile;
+    const y = board.y + food.y * board.tile;
+    pixels(x + 1, y, 2, 4);
+    pixels(x, y + 1, 4, 2);
+  }
+
+  if (gameState === 'running') {
+    center('РЕКОРД ' + best, 64, 1, lcdDim);
+    return;
+  }
+
+  const title = { paused: 'ПАУЗА', lost: 'КОНЕЦ ИГРЫ', won: 'ПОБЕДА' }[gameState];
+  lcd.clearRect(11, 28, 90, 23);
+  pixels(11, 28, 90, 1, lcdDim);
+  pixels(11, 50, 90, 1, lcdDim);
+  center(title, 32);
+  center(gameState === 'paused' ? 'OK - ДАЛЕЕ' : 'OK - ЗАНОВО', 42);
+  center('РЕКОРД ' + best, 64, 1, lcdDim);
+}
+
+function placeFood() {
+  const empty = [];
+  for (let y = 0; y < board.rows; y += 1) {
+    for (let x = 0; x < board.columns; x += 1) {
+      if (!snake.some(part => part.x === x && part.y === y)) empty.push({ x, y });
+    }
+  }
+  return empty[Math.floor(Math.random() * empty.length)] ?? null;
+}
+
+function stopSnakeTimer() {
+  window.clearInterval(snakeTimer);
+  snakeTimer = null;
+}
+
+function runSnake() {
+  gameState = 'running';
+  status.textContent = 'Игра началась. Управляйте стрелками или клавишами 2, 4, 6 и 8.';
+  snakeTimer = window.setInterval(stepSnake, 155);
+}
+
+function startSnake() {
+  stopSnakeTimer();
+  snake = [{ x: 9, y: 5 }, { x: 8, y: 5 }, { x: 7, y: 5 }, { x: 6, y: 5 }];
+  score = 0;
+  direction = directions.right;
+  nextDirection = null;
+  food = placeFood();
+  runSnake();
+}
+
+function finishSnake(result) {
+  stopSnakeTimer();
+  gameState = result;
+  status.textContent = (result === 'won' ? 'Победа.' : 'Игра окончена.') + ' Счёт ' + score + '. Рекорд ' + best + '.';
+  drawScreen();
+}
+
+function stepSnake() {
+  if (nextDirection) direction = nextDirection;
+  nextDirection = null;
+  const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+  const eating = head.x === food.x && head.y === food.y;
+  const body = eating ? snake : snake.slice(0, -1);
+
+  if (head.x < 0 || head.x >= board.columns || head.y < 0 || head.y >= board.rows ||
+      body.some(part => part.x === head.x && part.y === head.y)) {
+    finishSnake('lost');
+    return;
+  }
+
+  snake.unshift(head);
+  if (eating) {
+    score += 1;
+    if (score > best) {
+      best = score;
+      saveLocal('best', best);
+    }
+    food = placeFood();
+    if (!food) {
+      finishSnake('won');
+      return;
+    }
+  } else {
+    snake.pop();
+  }
+  drawScreen();
+}
+
+function turnSnake(key) {
+  const turn = directions[key];
+  if (gameState === 'running' && !nextDirection &&
+      turn.x !== -direction.x && turn.y !== -direction.y) {
+    nextDirection = turn;
+  }
+}
+
+const letterSets = {
+  ABC: { 2: 'ABC', 3: 'DEF', 4: 'GHI', 5: 'JKL', 6: 'MNO', 7: 'PQRS', 8: 'TUV', 9: 'WXYZ' },
+  АБВ: { 2: 'АБВГ', 3: 'ДЕЁЖЗ', 4: 'ИЙКЛ', 5: 'МНОП', 6: 'РСТУ', 7: 'ФХЦЧ', 8: 'ШЩЪЫ', 9: 'ЬЭЮЯ' },
+};
+const punctuation = { 1: '.,!?-1', '*': '+()/:*', 0: ' ' };
+let language = 'ABC';
+let recentTap = null;
+let smsSaved = false;
+message.value = readLocal('sms', '').slice(0, message.maxLength);
+messageCount.value = message.value.length + ' / ' + message.maxLength;
+
+function drawSms() {
+  topLine('SMS ' + language);
+  if (smsSaved) {
+    center('СОХРАНЕНО', 29, 1);
+    center('OK - ПРАВКА', 48, 1);
+    return;
+  }
+
+  const columns = 17;
+  const rows = 4;
+  const caret = message.selectionStart;
+  let caretRow = 0;
+  let caretColumn = 0;
+  let offset = 0;
+  const lines = [''];
+
+  for (const char of message.value) {
+    if (char === '\n') {
+      lines.push('');
+      offset += char.length;
+    } else {
+      if (Array.from(lines.at(-1)).length >= columns) lines.push('');
+      lines[lines.length - 1] += char.toUpperCase().length > 1 ? '□' : char;
+      offset += char.length;
+    }
+    if (offset <= caret) {
+      caretRow = lines.length - 1;
+      caretColumn = Array.from(lines.at(-1)).length;
+    }
+  }
+
+  const firstRow = Math.max(0, caretRow - rows + 1);
+  if (message.value) {
+    lines.slice(firstRow, firstRow + rows).forEach((line, index) => write(line, 5, 19 + index * 9));
+  } else {
+    write('ТЕКСТ SMS', 5, 19, 1, lcdDim);
+  }
+  pixels(5 + caretColumn * 6, 19 + (caretRow - firstRow) * 9, 1, 7);
+  pixels(4, 57, 104, 1, lcdGhost);
+  write('ГОТОВО', 5, 62);
+  const count = String(message.value.length) + '/160';
+  write(count, 108 - count.length * 6, 62, 1, lcdDim);
+}
+
+function updateMessage() {
+  smsSaved = false;
+  messageCount.value = message.value.length + ' / ' + message.maxLength;
+  saveLocal('sms', message.value);
+  if (mode === 'sms') drawScreen();
+}
+
+function editWithKey(key) {
+  const letters = letterSets[language][key] || punctuation[key];
+  if (!letters) return;
+  const now = performance.now();
+  const end = message.selectionEnd;
+  const cycling = letters.length > 1 && recentTap?.key === key && recentTap.end === end &&
+    message.selectionStart === end && now - recentTap.time < 900;
+  const start = cycling ? end - 1 : message.selectionStart;
+  if (message.value.length - (end - start) >= message.maxLength) return;
+
+  const index = cycling ? (recentTap.index + 1) % letters.length : 0;
+  message.setRangeText(letters[index], start, end, 'end');
+  recentTap = { key, index, end: start + 1, time: now };
+  updateMessage();
+}
+
+function clearCharacter() {
+  const end = message.selectionEnd;
+  let start = message.selectionStart;
+  if (start === end && start > 0) {
+    const previous = Array.from(message.value.slice(0, start)).at(-1);
+    start -= previous.length;
+  }
+  recentTap = null;
+  message.setRangeText('', start, end, 'end');
+  updateMessage();
+}
+
+const tune = [
+  [659.25, 1], [587.33, 1], [369.99, 2], [415.3, 2],
+  [554.37, 1], [493.88, 1], [293.66, 2], [329.63, 2],
+  [493.88, 1], [440, 1], [277.18, 2], [329.63, 2], [440, 4],
+];
+const beat = .137;
+const tuneLength = tune.reduce((length, note) => length + note[1] * beat, 0);
+let audioContext = null;
+let audioOutput = null;
+let playing = false;
+let ringStart = 0;
+let ringElapsed = 0;
+let frame = null;
+
+function drawRing() {
+  topLine('МЕЛОДИЯ');
+  center('NOKIA TUNE', 19);
+
+  let noteStart = 0;
+  tune.forEach(([frequency, length], index) => {
+    const duration = length * beat;
+    const active = playing && ringElapsed >= noteStart && ringElapsed < noteStart + duration;
+    const pulse = active ? 4 * (1 - (ringElapsed - noteStart) / duration) : 0;
+    const height = Math.round(5 + (frequency - 270) / 30 + pulse);
+    const color = active ? lcdInk : noteStart < ringElapsed ? lcdDim : lcdGhost;
+    const x = 6 + index * 8;
+    pixels(x, 47 - height, 5, height, color);
+    if (active) pixels(x - 1, 49, 7, 2, lcdInk);
+    noteStart += duration;
+  });
+
+  pixels(5, 54, 102, 2, lcdGhost);
+  pixels(5, 54, Math.floor(102 * ringElapsed / tuneLength), 2);
+  center(playing ? 'OK - СТОП' : 'OK - ПУСК', 62);
+}
+
+function playTuneAudio() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+
+  try {
+    audioContext ??= new Audio();
+    audioContext.resume().catch(() => {});
+    audioOutput = audioContext.createGain();
+    audioOutput.connect(audioContext.destination);
+    updateSound();
+
+    let noteTime = audioContext.currentTime + .025;
+    for (const [frequency, length] of tune) {
+      const oscillator = audioContext.createOscillator();
+      const envelope = audioContext.createGain();
+      const duration = length * beat;
+      oscillator.type = 'triangle';
+      oscillator.frequency.value = frequency;
+      envelope.gain.setValueAtTime(0, noteTime);
+      envelope.gain.linearRampToValueAtTime(.17, noteTime + .009);
+      envelope.gain.setValueAtTime(.14, noteTime + duration * .7);
+      envelope.gain.linearRampToValueAtTime(0, noteTime + duration * .94);
+      oscillator.connect(envelope);
+      envelope.connect(audioOutput);
+      oscillator.start(noteTime);
+      oscillator.stop(noteTime + duration);
+      noteTime += duration;
+    }
+  } catch {
+    // Keep the visualizer available if the audio device fails.
+  }
+}
+
+function updatePlayback(label) {
+  playIcon.textContent = playing ? '■' : '▶';
+  playLabel.textContent = playing ? 'Остановить' : 'Воспроизвести';
+  playStatus.textContent = label;
+}
+
+function stopTune(completed = false) {
+  window.cancelAnimationFrame(frame);
+  frame = null;
+  audioOutput?.disconnect();
+  audioOutput = null;
+  playing = false;
+  ringElapsed = completed ? tuneLength : 0;
+  updatePlayback('Nokia Tune');
+  if (mode === 'ring') drawScreen();
+}
+
+function animateTune(now) {
+  ringElapsed = Math.max(0, Math.min(tuneLength, (now - ringStart) / 1000));
+  if (ringElapsed >= tuneLength) {
+    stopTune(true);
+  } else {
+    drawScreen();
+    frame = window.requestAnimationFrame(animateTune);
+  }
+}
+
+function startTune() {
+  ringElapsed = 0;
+  ringStart = performance.now();
+  playing = true;
+  updatePlayback('Играет Nokia Tune');
+  playTuneAudio();
+  drawScreen();
+  frame = window.requestAnimationFrame(animateTune);
+}
+
+function drawMenu() {
+  topLine('МЕНЮ');
+  const options = ['ЗМЕЙКА', 'СООБЩЕНИЯ', 'РИНГТОН'];
+  options.forEach((option, index) => {
+    const y = 19 + index * 12;
+    if (index === menuIndex) pixels(4, y - 1, 104, 9, lcdGhost);
+    write(option, 12, y);
+  });
+  center('OK - ВЫБОР', 62);
+}
+
+function drawScreen() {
+  lcd.clearRect(0, 0, screen.width, screen.height);
+  if (mode === 'snake') drawSnake();
+  if (mode === 'sms') drawSms();
+  if (mode === 'ring') drawRing();
+  if (mode === 'menu') drawMenu();
+}
+
+function showMode(nextMode) {
+  if (mode === nextMode) return;
+  if (mode === 'snake') {
+    stopSnakeTimer();
+    gameState = 'ready';
+  }
+  if (mode === 'ring') stopTune();
+  if (mode === 'sms') {
+    recentTap = null;
+    smsSaved = false;
+  }
+
+  mode = nextMode;
+  if (mode !== 'menu') menuIndex = modes.indexOf(mode);
+  for (const button of modeButtons) {
+    const selected = button.dataset.mode === mode;
+    button.setAttribute('aria-pressed', String(selected));
+    document.querySelector('#' + button.dataset.mode + '-tools').hidden = !selected;
+  }
+  screen.classList.toggle('is-snake', mode === 'snake');
+  status.textContent = modeNames[mode] || 'Меню телефона. Выберите режим стрелками.';
+  drawScreen();
+}
+
+function handlePhoneKey(key) {
+  if (mode === 'menu') {
+    if (key === 'ok') showMode(modes[menuIndex]);
+    if (key === '1' || key === '2' || key === '3') showMode(modes[Number(key) - 1]);
+    if (key === 'up' || key === 'down') {
+      menuIndex = (menuIndex + (key === 'up' ? -1 : 1) + modes.length) % modes.length;
+      status.textContent = modeNames[modes[menuIndex]];
+      drawScreen();
+    }
+    return;
+  }
+
+  if (mode === 'snake') {
+    if (key === 'ok') {
+      if (gameState === 'running') {
+        stopSnakeTimer();
+        gameState = 'paused';
+        status.textContent = 'Пауза.';
+      } else if (gameState === 'paused') {
+        runSnake();
+      } else {
+        startSnake();
+      }
+    } else if (key === 'clear') {
+      if (gameState === 'ready') {
+        showMode('menu');
+      } else {
+        stopSnakeTimer();
+        gameState = 'ready';
+        status.textContent = 'Змейка. Нажмите OK для новой игры.';
+      }
+    } else if (directionKeys[key]) {
+      turnSnake(directionKeys[key]);
+    }
+  }
+
+  if (mode === 'sms') {
+    if (key === 'ok') {
+      smsSaved = !smsSaved;
+      recentTap = null;
+      status.textContent = smsSaved ? 'Черновик сохранён.' : 'Редактирование сообщения.';
+    } else if (key === 'clear') {
+      if (smsSaved || !message.value) showMode('menu');
+      else clearCharacter();
+    } else if (key === '#') {
+      language = language === 'ABC' ? 'АБВ' : 'ABC';
+      recentTap = null;
+      smsSaved = false;
+    } else if (key === 'up' || key === 'down') {
+      const position = Math.max(0, Math.min(message.value.length, message.selectionStart + (key === 'up' ? -17 : 17)));
+      message.setSelectionRange(position, position);
+      recentTap = null;
+    } else {
+      editWithKey(key);
+    }
+  }
+
+  if (mode === 'ring') {
+    if (key === 'ok') {
+      if (playing) stopTune();
+      else startTune();
+    } else if (key === 'clear') {
+      if (playing) stopTune();
+      else showMode('menu');
+    }
+  }
+
+  drawScreen();
+}
+
+for (const button of modeButtons) {
+  button.addEventListener('click', event => {
+    showMode(button.dataset.mode);
+    if (mode === 'sms' && !window.matchMedia('(pointer: coarse)').matches) {
+      message.focus({ preventScroll: true });
+    } else if (event.detail === 0) {
+      document.querySelector('[data-key="ok"]').focus({ preventScroll: true });
+    }
+  });
+}
+
+for (const button of phoneKeys) {
+  button.addEventListener('click', () => handlePhoneKey(button.dataset.key));
+}
+
+message.addEventListener('input', () => {
+  recentTap = null;
+  updateMessage();
+});
+
+message.addEventListener('select', () => {
+  if (mode === 'sms') drawScreen();
+});
+
+message.addEventListener('keyup', () => {
+  if (mode === 'sms') drawScreen();
+});
+
+message.addEventListener('click', drawScreen);
+
+soundButton.addEventListener('click', () => {
+  soundOn = !soundOn;
+  saveLocal('sound', soundOn ? 'on' : 'off');
+  updateSound();
+});
+
+playButton.addEventListener('click', () => handlePhoneKey('ok'));
+
+const keyboardKeys = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  w: 'up', s: 'down', a: 'left', d: 'right', Enter: 'ok', ' ': 'ok',
+  Backspace: 'clear', 0: '0', 1: '1', 2: '2', 3: '3', 4: '4', 5: '5',
+  6: '6', 7: '7', 8: '8', 9: '9', '*': '*', '#': '#',
+};
+
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+  if (event.key === 'Escape') {
+    if (mode !== 'menu') {
+      event.preventDefault();
+      showMode('menu');
+      document.querySelector('[data-key="ok"]').focus({ preventScroll: true });
+    }
+    return;
+  }
+  if (event.target === message) return;
+  const key = keyboardKeys[event.key] || keyboardKeys[event.key.toLowerCase()];
+  if (!key || (mode !== 'snake' && ['w', 'a', 's', 'd'].includes(event.key.toLowerCase()))) return;
+  if (key === 'ok' && event.target instanceof HTMLButtonElement && event.target.matches(':focus-visible')) return;
+  event.preventDefault();
+  if (event.repeat && (key === 'ok' || mode === 'sms' && key !== 'clear')) return;
+  handlePhoneKey(key);
+  const phoneKey = phoneKeys.find(button => button.dataset.key === key);
+  if (phoneKey) {
+    phoneKey.classList.add('is-pressed');
+    window.setTimeout(() => phoneKey.classList.remove('is-pressed'), 110);
+  }
+});
+
+let touchStart = null;
+screen.addEventListener('pointerdown', event => {
+  if (mode !== 'snake' || event.pointerType === 'mouse') return;
+  touchStart = { x: event.clientX, y: event.clientY };
+  screen.setPointerCapture(event.pointerId);
+});
+
+screen.addEventListener('pointerup', event => {
+  if (!touchStart) return;
+  const x = event.clientX - touchStart.x;
+  const y = event.clientY - touchStart.y;
+  touchStart = null;
+  if (Math.max(Math.abs(x), Math.abs(y)) < 10) return;
+  turnSnake(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up'));
+});
+
+screen.addEventListener('pointercancel', () => { touchStart = null; });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && mode === 'snake' && gameState === 'running') handlePhoneKey('ok');
+});
+
+screen.classList.toggle('is-snake', mode === 'snake');
+updateSound();
+drawScreen();
+
+</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true"><i></i></span>
+        <span>NOKIA <b>3310</b></span>
+      </div>
+      <button class="sound-button" id="sound" type="button" aria-pressed="true">
+        <span class="sound-icon" aria-hidden="true"></span>
+        <span id="sound-label">Звук включён</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="app">
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow"><span></span> РЕТРО-ЭМУЛЯТОР <i></i> 2000</p>
+      <h1 id="title">Легенда<br><em>снова в сети.</em></h1>
+      <p class="description">Тот самый Nokia 3310. Сыграйте в «Змейку»,<br class="desktop-break"> наберите SMS или послушайте Nokia Tune.</p>
+    </section>
+
+    <section class="controls" aria-label="Функции телефона">
+      <div class="mode-list">
+        <button class="mode-button" type="button" data-mode="snake" aria-pressed="true">
+          <span class="feature-icon snake-icon" aria-hidden="true"></span>
+          <span class="feature-text"><strong>Змейка</strong><small>Побейте свой рекорд</small></span>
+          <span class="feature-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="mode-button" type="button" data-mode="sms" aria-pressed="false">
+          <span class="feature-icon sms-icon" aria-hidden="true"></span>
+          <span class="feature-text"><strong>Сообщения</strong><small>Наберите SMS</small></span>
+          <span class="feature-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="mode-button" type="button" data-mode="ring" aria-pressed="false">
+          <span class="feature-icon ring-icon" aria-hidden="true">♪</span>
+          <span class="feature-text"><strong>Рингтон</strong><small>Послушайте Nokia Tune</small></span>
+          <span class="feature-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div class="mode-tools" id="snake-tools">
+        <div class="keyboard-hint">
+          <span>Управление</span>
+          <span class="key-group" aria-label="Стрелки для движения"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+          <kbd>Enter</kbd>
+        </div>
+        <p class="touch-hint">Движение: 2, 4, 6, 8 или свайп по экрану</p>
+      </div>
+
+      <div class="mode-tools sms-tools" id="sms-tools" hidden>
+        <label for="message">Текст сообщения</label>
+        <div class="sms-input">
+          <textarea id="message" rows="2" maxlength="160" placeholder="Напишите SMS…" spellcheck="false"></textarea>
+          <output id="message-count" for="message">0 / 160</output>
+        </div>
+        <p class="mode-note">0 — пробел, # — язык, C — удалить, OK — сохранить</p>
+      </div>
+
+      <div class="mode-tools ring-tools" id="ring-tools" hidden>
+        <button class="play-button" id="play" type="button"><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">Воспроизвести</span></button>
+        <span class="mode-note" id="play-status" aria-live="polite">Nokia Tune</span>
+      </div>
+    </section>
+
+    <section class="stage" aria-label="Виртуальный Nokia 3310">
+      <div class="stage-frame" aria-hidden="true"></div>
+      <div class="stage-ring" aria-hidden="true"></div>
+      <div class="phone">
+        <div class="power-key" aria-hidden="true"></div>
+        <div class="receiver" aria-hidden="true"></div>
+        <div class="face">
+          <div class="wordmark" aria-hidden="true">NOKIA</div>
+          <div class="screen-rim">
+            <div class="lcd">
+              <canvas id="screen" width="112" height="72" role="img" aria-label="Пиксельный экран Nokia 3310"></canvas>
+            </div>
+          </div>
+          <div class="soft-keys">
+            <button type="button" class="phone-key clear-key" data-key="clear" aria-label="Назад или удалить">C</button>
+            <button type="button" class="phone-key ok-key" data-key="ok" title="OK" aria-label="OK"><span></span></button>
+            <div class="rocker">
+              <button type="button" class="phone-key" data-key="up" aria-label="Вверх"><i></i></button>
+              <button type="button" class="phone-key" data-key="down" aria-label="Вниз"><i></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="keypad" aria-label="Клавиатура телефона">
+          <button type="button" class="phone-key number-key" data-key="1"><b>1</b><small>.,!</small></button>
+          <button type="button" class="phone-key number-key" data-key="2"><b>2</b><small>ABC</small></button>
+          <button type="button" class="phone-key number-key" data-key="3"><b>3</b><small>DEF</small></button>
+          <button type="button" class="phone-key number-key" data-key="4"><b>4</b><small>GHI</small></button>
+          <button type="button" class="phone-key number-key" data-key="5"><b>5</b><small>JKL</small></button>
+          <button type="button" class="phone-key number-key" data-key="6"><b>6</b><small>MNO</small></button>
+          <button type="button" class="phone-key number-key" data-key="7"><b>7</b><small>PQRS</small></button>
+          <button type="button" class="phone-key number-key" data-key="8"><b>8</b><small>TUV</small></button>
+          <button type="button" class="phone-key number-key" data-key="9"><b>9</b><small>WXYZ</small></button>
+          <button type="button" class="phone-key number-key symbol-key" data-key="*"><b>*</b><small>+</small></button>
+          <button type="button" class="phone-key number-key" data-key="0" aria-label="0, пробел"><b>0</b><small>␣</small></button>
+          <button type="button" class="phone-key number-key symbol-key" data-key="#" aria-label="Решётка, сменить язык"><b>#</b><small>⇄</small></button>
+        </div>
+        <div class="microphone" aria-hidden="true"></div>
+      </div>
+      <p class="stage-caption"><span></span> LCD <i></i> МОНОХРОМНЫЙ ДИСПЛЕЙ</p>
+    </section>
+
+    <p class="visually-hidden" id="screen-status" role="status"></p>
+  </main>
+</body>
+</html>

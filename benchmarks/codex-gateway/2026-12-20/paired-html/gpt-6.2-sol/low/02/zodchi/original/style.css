@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 18px; background: radial-gradient(ellipse at top, #41495a, #11151e 75%); color: #eef0f4; font-family: system-ui, sans-serif; }
+.phone { width: min(100%, 340px); padding: 24px clamp(14px, 6vw, 29px) 32px; border: 2px solid #687386; border-radius: 58px 58px 78px 78px / 40px 40px 60px 60px; background: linear-gradient(110deg, #253345, #475b73 45%, #202c3c); box-shadow: inset 0 0 0 6px #263447, 0 18px 35px #0009; }
+.speaker { width: 52px; height: 7px; border-radius: 12px; margin: 0 auto; background: repeating-linear-gradient(90deg, #111722 0 3px, #546476 3px 5px); }
+h1 { margin: 10px 0; font-size: 19px; text-align: center; letter-spacing: .22em; }
+.screen { min-height: 232px; padding: 10px; border: 7px solid #1e2935; border-radius: 17px; color: #263819; background: #b8c982; box-shadow: inset 0 2px 9px #46552c80; font: bold 13px monospace; }
+.status { display: flex; justify-content: space-between; gap: 5px; border-bottom: 1px solid; padding-bottom: 5px; }
+.screen p, .screen label { display: block; margin: 7px 0 4px; }
+canvas { display: block; width: 100%; height: 112px; image-rendering: pixelated; background: #aaba72; }
+textarea { display: block; width: 100%; height: 92px; resize: none; padding: 5px; background: #c6d498; color: inherit; border: 1px solid; font: inherit; }
+#count { display: block; margin-top: 5px; }
+button { cursor: pointer; font: inherit; touch-action: manipulation; }
+button:focus-visible, textarea:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.screen button { margin-top: 5px; border: 1px solid; background: transparent; color: inherit; padding: 3px 6px; }
+nav, .keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 12px; }
+nav button, .keys button { min-height: 42px; padding: 3px; border-radius: 14px; border: 1px solid #aeb8c3; color: #17212d; background: linear-gradient(#f3f5f8, #a5b1bf); box-shadow: 0 3px #162132; }
+nav button { font-size: 12px; }
+nav button[aria-pressed=true] { background: #a9c5e1; box-shadow: inset 0 0 0 2px #314e6b; }
+.keys button { font-size: 18px; font-weight: 700; }
+.keys small { display: block; font-size: 10px; }

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eeede5">
+  <title>Nokia 3310 — Ретротека</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="archive">
+        <span class="archive-mark" aria-hidden="true"><canvas width="16" height="16" data-icon="archive"></canvas></span>
+        <span>РЕТРОТЕКА</span>
+      </div>
+      <button class="sound" id="sound" type="button" aria-pressed="true">
+        <canvas width="16" height="16" data-icon="sound" aria-hidden="true"></canvas>
+        <span id="sound-label">Звук включён</span>
+      </button>
+    </header>
+
+    <main class="exhibit">
+      <section class="intro" aria-labelledby="title">
+        <div class="eyebrow"><span aria-hidden="true"></span> МОБИЛЬНАЯ КОЛЛЕКЦИЯ <b>/</b> 001</div>
+        <h1 id="title">Nokia 3310</h1>
+        <p class="description">Карманная классика из 2000-го. Нажимайте кнопки на корпусе или используйте клавиатуру.</p>
+
+        <div class="modes">
+          <h2>ВЫБРАТЬ РЕЖИМ</h2>
+          <div class="mode-list">
+            <button type="button" class="mode" data-mode="snake" aria-pressed="false">
+              <span class="mode-icon"><canvas width="16" height="16" data-icon="snake" aria-hidden="true"></canvas></span>
+              <span class="mode-text"><strong>Змейка</strong><small>Собирайте точки и бейте рекорды</small></span>
+              <span class="mode-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button type="button" class="mode" data-mode="sms" aria-pressed="false">
+              <span class="mode-icon"><canvas width="16" height="16" data-icon="sms" aria-hidden="true"></canvas></span>
+              <span class="mode-text"><strong>SMS</strong><small>Наберите текст повторными нажатиями</small></span>
+              <span class="mode-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button type="button" class="mode" data-mode="ring" aria-pressed="false">
+              <span class="mode-icon"><canvas width="16" height="16" data-icon="ring" aria-hidden="true"></canvas></span>
+              <span class="mode-text"><strong>Рингтон</strong><small>Послушайте классическую Nokia Tune</small></span>
+              <span class="mode-arrow" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="controls" class="controls" aria-label="Управление с клавиатуры">
+          <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><span>навигация</span>
+          <kbd>Enter</kbd><span>выбор</span><kbd>Esc</kbd><span>назад</span>
+        </div>
+      </section>
+
+      <section class="stage" aria-label="Интерактивный телефон Nokia 3310">
+        <div class="sight sight-tl" aria-hidden="true"></div><div class="sight sight-tr" aria-hidden="true"></div>
+        <div class="sight sight-bl" aria-hidden="true"></div><div class="sight sight-br" aria-hidden="true"></div>
+        <div class="annotation screen-note" aria-hidden="true"><strong>84 × 48 PX</strong><span>ЖК-ЭКРАН</span></div>
+        <div class="annotation keys-note" aria-hidden="true"><strong>MULTI-TAP</strong><span>КЛАВИАТУРА</span></div>
+        <div class="phone">
+          <button type="button" id="power" class="power" aria-label="Питание телефона" aria-pressed="true"></button>
+          <div class="face">
+            <div class="earpiece" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="bezel">
+              <div class="wordmark" aria-hidden="true">NOKIA</div>
+              <div class="glass">
+                <canvas width="84" height="48" id="lcd" aria-hidden="true"></canvas>
+              </div>
+            </div>
+            <div id="screen-status" class="sr-only" role="status" aria-live="polite"></div>
+            <div class="function-keys">
+              <button type="button" class="key clear-key" data-key="clear" aria-label="C — стереть или вернуться">C</button>
+              <button type="button" class="key select-key" data-key="select" aria-label="Выбрать"><i aria-hidden="true"></i></button>
+              <div class="rocker">
+                <button type="button" class="key up-key" data-key="up" aria-label="Вверх"><i aria-hidden="true"></i></button>
+                <button type="button" class="key down-key" data-key="down" aria-label="Вниз"><i aria-hidden="true"></i></button>
+              </div>
+            </div>
+            <div class="dial">
+              <button type="button" class="key number" data-key="1" aria-label="1, знаки препинания"><b>1</b><small>.,!</small></button>
+              <button type="button" class="key number" data-key="2" aria-label="2, АБВГ или ABC"><b>2</b><small>ABC</small></button>
+              <button type="button" class="key number" data-key="3" aria-label="3, ДЕЁЖЗ или DEF"><b>3</b><small>DEF</small></button>
+              <button type="button" class="key number" data-key="4" aria-label="4, ИЙКЛ или GHI"><b>4</b><small>GHI</small></button>
+              <button type="button" class="key number" data-key="5" aria-label="5, МНОП или JKL"><b>5</b><small>JKL</small></button>
+              <button type="button" class="key number" data-key="6" aria-label="6, РСТУ или MNO"><b>6</b><small>MNO</small></button>
+              <button type="button" class="key number" data-key="7" aria-label="7, ФХЦЧ или PQRS"><b>7</b><small>PQRS</small></button>
+              <button type="button" class="key number" data-key="8" aria-label="8, ШЩЪЫ или TUV"><b>8</b><small>TUV</small></button>
+              <button type="button" class="key number" data-key="9" aria-label="9, ЬЭЮЯ или WXYZ"><b>9</b><small>WXYZ</small></button>
+              <button type="button" class="key number" data-key="*" aria-label="Звёздочка, язык"><b>✱</b><small>+</small></button>
+              <button type="button" class="key number" data-key="0" aria-label="0, пробел"><b>0</b><small class="space-symbol" aria-hidden="true"></small></button>
+              <button type="button" class="key number" data-key="#" aria-label="Решётка, регистр"><b>#</b><small>↑</small></button>
+            </div>
+            <div class="microphone" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer"><span>АРХИВ ПОРТАТИВНОЙ ТЕХНИКИ</span><span>2000 <b>/</b> GSM 900 · 1800</span></footer>
+  </div>
+</body>
+</html>

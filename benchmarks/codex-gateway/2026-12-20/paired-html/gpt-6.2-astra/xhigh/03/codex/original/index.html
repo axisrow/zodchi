@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1017">
+  <title>Nokia 3310 · Signal Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap bar-inner">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Signal<span class="brand-light">Lab</span></div>
+    <div class="top-actions"><span class="online"><i></i> Система онлайн</span><span class="divider"></span><button class="sound" id="sound" aria-label="Выключить звук" title="Выключить звук"></button></div>
+  </div></header>
+  <main class="wrap">
+    <div class="intro"><div class="eyebrow"><span class="dash"></span>ЭМУЛЯТОР УСТРОЙСТВА</div>
+      <div class="title-row"><h1>Nokia 3310</h1><span class="year">2000</span></div>
+      <p>Легендарный телефон в вашем браузере.</p>
+    </div>
+    <div class="workspace">
+      <section class="stage" aria-label="Интерактивный телефон">
+        <div class="stage-head"><span class="stage-label"><i></i> ВИД СПЕРЕДИ</span><span>NHM-5NX</span></div>
+        <div class="studio"><div class="guides" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="handset" id="handset"><canvas id="phone" width="520" height="1064" aria-label="Nokia 3310"></canvas>
+            <div class="lcd" id="lcd"><canvas id="screen" width="112" height="68" aria-label="Пиксельный дисплей"></canvas></div>
+            <div id="keys"></div>
+          </div>
+        </div>
+        <div class="stage-foot"><span>Цвет корпуса</span><div class="colors" id="colors" aria-label="Цвет корпуса"></div><span class="color-name" id="color-name">Midnight Blue</span></div>
+      </section>
+      <aside class="sidebar">
+        <section aria-labelledby="apps-title"><h2 id="apps-title" class="section-title"><span class="grid-icon" aria-hidden="true"></span>Приложения</h2>
+          <div class="apps" id="apps">
+            <button class="app-card active" data-app="snake" aria-pressed="true"><span class="app-icon snake-icon"><canvas width="24" height="24" aria-hidden="true"></canvas></span><span class="app-text"><strong>Змейка</strong><small>Пиксельная аркада</small></span><span class="chevron"></span></button>
+            <button class="app-card" data-app="sms" aria-pressed="false"><span class="app-icon sms-icon"><canvas width="24" height="24" aria-hidden="true"></canvas></span><span class="app-text"><strong>Сообщения</strong><small>Редактор SMS</small></span><span class="chevron"></span></button>
+            <button class="app-card" data-app="ring" aria-pressed="false"><span class="app-icon ring-icon"><canvas width="24" height="24" aria-hidden="true"></canvas></span><span class="app-text"><strong>Рингтоны</strong><small>Визуализатор мелодий</small></span><span class="chevron"></span></button>
+          </div>
+        </section>
+        <section class="control-box"><h2 class="section-title" id="control-title"></h2><div id="controls"></div></section>
+      </aside>
+    </div>
+    <footer><span><b class="footer-bars">▂▄▆</b> GSM 900 / 1800</span><span>Signal Lab <i>/</i> v1.0</span></footer>
+    <div class="sr" id="announcement" role="status" aria-live="polite"></div>
+  </main>
+</body>
+</html>

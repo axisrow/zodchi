@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app" class="shell">
+    <header class="top"><a class="wordmark" href="#app"><span class="mark" aria-hidden="true">▥</span> RETRO<span class="accent">/</span>LAB</a><span class="edition">ИНТЕРАКТИВНЫЙ ЭКСПОНАТ <b>001</b></span></header>
+    <section class="intro" aria-labelledby="title"><div class="eyebrow"><span></span> КАРМАННАЯ КЛАССИКА</div><h1 id="title">Nokia <em>3310</em><span>.</span></h1><p>Монохромный экран, кнопки и три повода не выпускать телефон из рук.</p></section>
+    <div class="workbench">
+      <section class="stage" aria-label="Виртуальный телефон Nokia 3310">
+        <div class="stage-cap"><span>01 / УСТРОЙСТВО</span><span class="live"><i></i> В СЕТИ</span></div>
+        <div class="phone">
+          <div class="speaker" aria-hidden="true"></div><div class="brand">NOKIA</div>
+          <div class="bezel"><div class="lcd"><div class="status"><span>▂▄▆</span><b id="lcd-label">ЗМЕЙКА</b><span>▰</span></div><canvas id="snake" width="168" height="84" aria-label="Игровое поле Змейки"></canvas><div id="lcd-text" hidden></div><div id="visualizer" hidden aria-label="Визуализатор рингтона"></div><div class="lcd-foot"><span id="lcd-left">СЧЁТ 00</span><span id="lcd-right">РЕКОРД 00</span></div></div></div>
+          <div class="navkeys"><button class="rocker" type="button" data-key="clear" aria-label="Стереть или остановить">C</button><button class="select" type="button" data-key="ok" aria-label="Подтвердить">&#8212;</button><button class="rocker" type="button" data-key="mode" aria-label="Следующий режим">↕</button></div>
+          <div class="keypad" aria-label="Клавиатура телефона">
+            <button type="button" data-key="1">1<small>.,!</small></button><button type="button" data-key="2">2<small>АБВГ</small></button><button type="button" data-key="3">3<small>ДЕЁЖЗ</small></button>
+            <button type="button" data-key="4">4<small>ИЙКЛ</small></button><button type="button" data-key="5">5<small>МНОП</small></button><button type="button" data-key="6">6<small>РСТУ</small></button>
+            <button type="button" data-key="7">7<small>ФХЦЧ</small></button><button type="button" data-key="8">8<small>ШЩЪЫ</small></button><button type="button" data-key="9">9<small>ЬЭЮЯ</small></button>
+            <button type="button" data-key="*">*</button><button type="button" data-key="0">0<small>␣</small></button><button type="button" data-key="#">#</button>
+          </div>
+        </div>
+        <div class="stage-foot"><span>МОНОХРОМНЫЙ LCD</span><span>3310 / SIM.</span></div>
+      </section>
+      <section class="panel" aria-labelledby="panel-title">
+        <div class="panel-cap"><span>02 / УПРАВЛЕНИЕ</span><span>✦</span></div>
+        <h2 id="panel-title">Выберите режим</h2>
+        <div class="modes" role="group" aria-label="Режим телефона"><button type="button" data-mode="snake" aria-pressed="true"><span aria-hidden="true">▦</span> Змейка</button><button type="button" data-mode="sms" aria-pressed="false"><span aria-hidden="true">✉</span> SMS</button><button type="button" data-mode="ring" aria-pressed="false"><span aria-hidden="true">♫</span> Рингтон</button></div>
+        <div class="mode-card"><div class="mode-index" id="mode-index">01 / ИГРА</div><h3 id="mode-title">Змейка</h3><p id="mode-description">Собирайте точки и растите. Не врезайтесь в стены и собственный хвост.</p><div id="sms-editor" hidden><label for="message">Текст сообщения</label><textarea id="message" maxlength="160" rows="3" placeholder="Ваше сообщение"></textarea></div><div class="action-row"><button type="button" id="action" class="action">Начать игру <span aria-hidden="true">→</span></button><span id="feedback" role="status"></span></div></div>
+        <div class="hint" id="hint"><span><kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd></span><span>Стрелки или кнопки 2 / 4 / 8 / 6</span></div>
+      </section>
+    </div>
+    <footer><span>RETRO/LAB</span><span>НАЖИМАЙТЕ КНОПКИ. ВСПОМИНАЙТЕ.</span></footer>
+  </main>
+</body>
+</html>

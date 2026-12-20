@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <style>
+:root{color-scheme:dark;--bg:#0b111b;--panel:#111a27;--line:#253243;--text:#f1f3f0;--muted:#a1aec0;--lime:#d4f981;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace;--ink:#1d341b;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--text);background:var(--bg)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-width:0;background:radial-gradient(ellipse at 70% 33%,#19283a 0,transparent 55%),var(--bg);min-height:100vh}
+button,textarea{font:inherit}
+button{cursor:pointer;color:inherit;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+.icon{display:block;width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.frame{width:min(1190px,calc(100% - 96px));margin-inline:auto}
+.top{height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.identity{display:flex;gap:12px;align-items:center;font-family:var(--mono)}
+.mark{width:38px;height:38px;display:grid;place-items:center;color:var(--lime);background:#202d29;border:1px solid #3b4e38;border-radius:8px}
+.mark .icon{width:21px;height:21px}
+.identity strong{font-size:13px;letter-spacing:.07em;display:block}
+.identity small{display:block;margin-top:3px;color:var(--muted);font-size:9px;letter-spacing:.14em}
+.sound{display:flex;align-items:center;gap:9px;border:1px solid #364357;background:#121b28;border-radius:6px;padding:8px 11px;font:700 10px var(--mono);letter-spacing:.09em;color:var(--lime)}
+.sound[aria-pressed=false]{color:var(--muted)}
+.sound:hover{border-color:var(--lime)}
+.sound .icon{width:16px;height:16px}
+.hero{display:grid;grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr);align-items:center;min-height:576px;gap:16px}
+.intro{padding:18px 0 24px;position:relative;z-index:1}
+.eyebrow{display:flex;align-items:center;gap:11px;color:var(--lime);font:700 11px var(--mono);letter-spacing:.19em;margin:0}
+.eyebrow span{width:24px;height:1px;background:currentColor}
+h1{font-size:clamp(78px,8.5vw,124px);font-weight:900;line-height:.81;letter-spacing:-.088em;margin:25px 0 27px}
+h1 span{display:block;margin-top:.09em;color:var(--lime)}
+.lede{margin:0;color:#b9c4d2;font-size:clamp(15px,1.5vw,18px);line-height:1.6;max-width:385px}
+.actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:27px}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 16px;min-height:48px;min-width:185px;border:1px solid transparent;border-radius:7px;background:var(--lime);color:#182213;font-size:14px;font-weight:800;box-shadow:0 4px 20px #c7f97518;transition:background .15s,transform .15s}
+.primary:hover{background:#e5ffad;transform:translateY(-2px)}
+.primary:active{transform:translateY(1px)}
+.primary .icon{width:19px;height:19px;stroke-width:1.9}
+.hint{display:flex;align-items:center;gap:9px;font-family:var(--mono);color:var(--muted)}
+.hint small{font-size:9px;letter-spacing:.085em;white-space:nowrap}
+.keycaps{display:flex;gap:3px}
+kbd{display:grid;place-items:center;width:20px;height:21px;border:1px solid #374456;border-bottom-width:2px;border-radius:4px;color:#c2cedb;background:#141e2c;font:12px var(--mono)}
+.stage{position:relative;isolation:isolate;min-height:566px;display:grid;place-items:center}
+.stage::before{content:'';position:absolute;z-index:-2;inset:5% -2%;background-image:linear-gradient(#8baac214 1px,transparent 1px),linear-gradient(90deg,#8baac214 1px,transparent 1px);background-size:27px 27px;background-position:center;mask-image:radial-gradient(ellipse,#000 15%,transparent 73%)}
+.stage::after{content:'';position:absolute;z-index:-1;bottom:15px;left:50%;width:320px;max-width:100%;height:39px;border-radius:50%;transform:translateX(-50%);background:#02060a;filter:blur(19px);opacity:.85}
+.blueprint{position:absolute;z-index:-1;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100%,555px);color:#7291ae4a;pointer-events:none}
+.annotation{position:absolute;display:none;color:#91a5bd;font:9px/1.65 var(--mono);letter-spacing:.09em;white-space:nowrap}
+.annotation b,.annotation span{display:block}.annotation b{color:#c6d5e5;font-weight:700}
+.annotation::after{content:'';position:absolute;top:-7px;width:47px;height:5px;border-top:1px solid #6984a2}
+.annotation-left{left:4%;top:161px}.annotation-left::after{left:0;border-left:1px solid #6984a2}
+.annotation-right{right:4%;bottom:121px;text-align:right}.annotation-right::after{right:0;border-right:1px solid #6984a2}
+.phone{width:292px;height:520px;position:relative;isolation:isolate;border-radius:72px 72px 92px 92px / 64px 64px 77px 77px;background:linear-gradient(108deg,#243549 1%,#647b95 5%,#3d5672 10%,#293f59 39%,#2b4059 70%,#1d3148 91%,#111f31 100%);border:1px solid #6b8198;box-shadow:inset 0 4px 4px #a0b2c253,inset 0 -7px 8px #111c2c,0 27px 36px #020509a8,0 4px 9px #0a111b}
+.phone::before{content:'';position:absolute;z-index:-1;inset:8px 9px 10px;border:1px solid #a2b3c241;border-radius:65px 65px 82px 82px / 56px 56px 69px 69px;background:radial-gradient(ellipse at 46% 6%,#6a839e95,transparent 57%),linear-gradient(117deg,#536a87 0%,#3e5673 36%,#2b425e 77%,#293c55 100%);box-shadow:inset 0 2px 3px #a9bed75c,inset 0 -6px 12px #192a4090,0 0 3px #081424}
+.speaker,.mic{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center}.speaker{top:23px}.mic{bottom:22px;gap:3px}
+.speaker i,.mic i{width:5px;height:4px;border-radius:50%;background:#111c2c;box-shadow:0 1px 1px #8ca4be88,inset 0 1px 2px #050a10}
+.speaker i:nth-child(3){width:7px;height:5px}.mic i{width:3px;height:3px}
+.badge{position:absolute;top:39px;left:50%;transform:translateX(-50%);width:80px;text-align:center;padding:3px 0;background:linear-gradient(#25394f,#314761);border-radius:10px;box-shadow:inset 0 1px 2px #0b1826b0,0 1px 1px #92a7bd60;color:#f1f5f6;font-size:13px;line-height:16px;font-weight:900;letter-spacing:.16em;padding-left:.16em}
+.bezel{position:absolute;inset:73px 32px auto;height:169px;padding:12px;border-radius:24px 24px 30px 30px / 21px 21px 27px 27px;background:linear-gradient(150deg,#1d2c3c,#192838 62%,#263d55);border:1px solid #263747;box-shadow:0 1px 1px #8fa7bf75,inset 0 4px 7px #0e1b28,inset 2px -2px 8px #0f1926}
+.lcd{position:relative;display:flex;flex-direction:column;height:100%;overflow:hidden;border-radius:11px 11px 16px 16px;border:1px solid #152518;padding:5px 8px 4px;color:var(--ink);background:radial-gradient(ellipse at 54% 37%,#c9e78f,#a6c76e 72%,#8ca85b);box-shadow:inset 0 1px 8px #41572c7a,0 0 11px #d9ff7d32;font:700 10px var(--mono);color-scheme:light}
+.lcd::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#334b2215 0 1px,transparent 1px 3px);opacity:.42}
+.lcd-status{display:grid;grid-template-columns:18px 1fr 19px;align-items:center;gap:5px;text-align:center;min-height:17px;border-bottom:1px solid #3c552e70;letter-spacing:.09em}
+.lcd-status svg{display:block;width:100%;height:11px}
+.lcd-pane{position:relative;display:flex;flex:1;flex-direction:column;min-height:0}
+.lcd-line{display:flex;justify-content:space-between;gap:3px;white-space:nowrap;font-size:9px;min-height:15px;align-items:center}
+.pixel-area{position:relative;flex:1;min-height:0;background:#52773614;border:1px solid #4563333a}
+.pixels{display:block;width:100%;height:100%;image-rendering:pixelated}
+.lcd-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:4px 6px;max-width:100%;white-space:nowrap;color:#d4ebaa;background:#253c21;border:1px solid #d5eea1;font-size:10px;text-align:center}
+.lcd-footer{height:15px;text-align:center;margin-top:2px;line-height:14px;font-size:10px}
+#sms{resize:none;flex:1;min-height:0;width:100%;padding:4px 5px;border:1px solid #45633366;border-radius:0;background:#57753618;color:var(--ink);caret-color:var(--ink);font:700 12px/1.4 var(--mono)}
+#sms::placeholder{color:#36522d}
+#sms:focus-visible{outline:1px dashed #354c29;outline-offset:0}
+.sms-notice{top:auto;bottom:4px;transform:translateX(-50%)}.sms-notice:empty{display:none}
+.navigation{position:absolute;top:253px;left:35px;right:35px;height:63px;display:grid;grid-template-columns:46px 1fr 46px;align-items:center;gap:10px}
+.hardware,.rocker{border:1px solid #263749;background:linear-gradient(170deg,#aebdcb 0%,#889bb2 38%,#677e98 100%);box-shadow:inset 0 2px 1px #e2eaf29c,inset 0 -2px 2px #4156718c,0 3px 3px #162638b5;color:#14273b}
+.hardware:hover,.rocker button:hover{filter:brightness(1.13)}
+.hardware:active,.rocker button:active{filter:brightness(.93);box-shadow:inset 0 2px 4px #26384d8c}
+.clear{height:30px;border-radius:45% 35% 45% 48%;transform:rotate(10deg);font:800 13px var(--mono)}
+.navi{height:43px;border-radius:38% 38% 46% 46%;border-color:#253d59;background:linear-gradient(165deg,#b2c9de,#829bb8 62%,#6481a2)}
+.navi span{display:block;width:35px;height:4px;margin:auto;border-radius:8px;background:#1f5989;box-shadow:0 1px 0 #f1f9ff8c}
+.rocker{display:flex;flex-direction:column;overflow:hidden;height:39px;border-radius:36% 41% 47% 41%;transform:rotate(-9deg)}
+.rocker button{padding:0;flex:1;border:0;background:transparent;color:inherit;font-size:14px;line-height:1}
+.rocker button+button{border-top:1px solid #3e52694d}
+.rocker button:focus-visible{outline-offset:-3px}
+.dialpad{position:absolute;top:320px;left:37px;right:37px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 6px}
+.dial{height:35px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 3px;border-radius:43% 43% 41% 41% / 45% 45% 51% 51%;white-space:nowrap}
+.dial:nth-child(3n+1){transform:rotate(4deg)}.dial:nth-child(3n){transform:rotate(-4deg)}
+.dial b{font-size:16px;line-height:1;font-weight:800}.dial small{font:800 7px var(--mono);letter-spacing:-.04em}
+.modes{padding:2px 0 24px}
+.section-label{display:flex;align-items:center;gap:15px;color:var(--muted);margin-bottom:13px;font-family:var(--mono);letter-spacing:.14em}
+.section-label h2{margin:0;font:700 11px var(--mono);letter-spacing:inherit;color:#c8d1dc}.section-label>span{height:1px;background:var(--line);flex:1}.section-label small{font-size:10px;white-space:nowrap}
+.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mode{min-height:87px;width:100%;text-align:left;display:flex;align-items:center;gap:13px;padding:13px 15px;border-radius:9px;border:1px solid #2c394b;background:linear-gradient(135deg,#162131,#111925);transition:background .15s,border-color .15s}
+.mode:hover{border-color:#819675}.mode[aria-pressed=true]{border-color:#78965a;background:linear-gradient(135deg,#27352b,#182322 85%)}
+.mode-icon{display:grid;place-items:center;align-self:center;flex:none;width:43px;height:43px;border-radius:6px;border:1px solid #394a60;background:#1b293c;color:#b2c6e0}.mode[aria-pressed=true] .mode-icon{color:var(--lime);background:#313e2a;border-color:#516143}
+.mode-copy{display:grid;gap:4px;flex:1;min-width:0}.mode-copy strong{font-size:15px}.mode-copy small{color:var(--muted);font-size:12px;line-height:1.35}
+.mode-arrow{width:17px;height:17px;color:#8294a8}.mode[aria-pressed=true] .mode-arrow{color:var(--lime)}
+.foot{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;padding:15px 0 19px;color:#8f9db0;font:9px var(--mono);letter-spacing:.12em}
+@media (min-width:1100px){.annotation{display:block}}
+@media (max-width:1000px){.frame{width:calc(100% - 56px)}.mode{gap:9px;padding-inline:11px}.mode-arrow{display:none}}
+@media (max-width:760px){.frame{width:calc(100% - 32px)}.top{height:64px}.hero{grid-template-columns:minmax(0,1fr);gap:0}.intro{padding:36px 0 9px}.stage{min-height:556px}.mode-grid{gap:8px}.mode{min-height:93px}.mode-icon{width:33px;height:33px}.mode-icon .icon{width:19px;height:19px}}
+@media (max-width:520px){h1{font-size:clamp(67px,19vw,93px)}.actions{gap:12px}.mode-grid{grid-template-columns:1fr}.mode{min-height:66px;padding:9px 13px;gap:12px}.mode-arrow{display:block}.foot{font-size:8px;letter-spacing:.05em}}
+@media (max-width:325px){.frame{width:calc(100% - 24px)}.phone{width:272px}.bezel{left:24px;right:24px}.dialpad{left:29px;right:29px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+</style>
+  <script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const modes = ['snake', 'sms', 'ring'];
+const titles = {snake: 'ЗМЕЙКА', sms: 'НОВОЕ SMS', ring: 'РИНГТОН'};
+const clearLabels = {snake: 'Сбросить игру', sms: 'Удалить символ', ring: 'Остановить рингтон'};
+const buttons = [...document.querySelectorAll('[data-mode]')];
+const navi = document.querySelector('[data-control=navi]');
+const clear = document.querySelector('[data-control=clear]');
+const rocker = [...document.querySelectorAll('.rocker button')];
+let mode = 'snake';
+
+function load(key) {
+  try { return localStorage.getItem('3310-' + key); } catch { return null; }
+}
+function store(key, value) {
+  try { localStorage.setItem('3310-' + key, value); return true; } catch { return false; }
+}
+
+const cols = 22, rows = 11, cell = 8;
+const snakeCtx = $('snake').getContext('2d');
+const preview = [[14, 3], [13, 3], [12, 3], [11, 3], [10, 3], [10, 4], [10, 5], [10, 6], [10, 7], [9, 7], [8, 7], [7, 7], [6, 7], [5, 7], [4, 7], [4, 6], [4, 5], [4, 4], [4, 3], [4, 2], [5, 2], [6, 2], [7, 2]];
+const dirs = {up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0]};
+const numericDirs = {'2': 'up', '4': 'left', '6': 'right', '8': 'down'};
+const keyboardDirs = {ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyA: 'left', KeyS: 'down', KeyD: 'right'};
+const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+const snake = {state: 'ready', body: [], food: null, dir: dirs.right, queue: [], score: 0, best: Math.max(0, Number(load('best')) || 0), timer: null};
+const pad = n => String(n).padStart(2, '0');
+
+function paintSnake() {
+  const ctx = snakeCtx;
+  if (!ctx) return;
+  ctx.clearRect(0, 0, cols * cell, rows * cell);
+  ctx.fillStyle = '#4d66364a';
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) ctx.fillRect(x * cell + 4, y * cell + 4, 1, 1);
+  }
+  const body = snake.state === 'ready' ? preview : snake.body;
+  const food = snake.state === 'ready' ? [18, 3] : snake.food;
+  function square(x, y, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x * cell + 1, y * cell + 1, 6, 6);
+  }
+  body.forEach(([x, y], i) => {
+    square(x, y, i === 0 ? '#1d341b' : '#314e28');
+    const next = body[i + 1];
+    if (!next) return;
+    const [nx, ny] = next;
+    if (ny === y) ctx.fillRect(Math.min(x, nx) * cell + 7, y * cell + 2, 2, 4);
+    else ctx.fillRect(x * cell + 2, Math.min(y, ny) * cell + 7, 4, 2);
+  });
+  if (body.length) {
+    const [x, y] = body[0];
+    const [dx, dy] = snake.state === 'ready' ? dirs.right : snake.dir;
+    ctx.fillStyle = '#c9e78f';
+    ctx.fillRect(x * cell + 3 + dx * 2, y * cell + 3 + dy * 2, 2, 2);
+  }
+  if (food) {
+    const [x, y] = food.map(v => v * cell);
+    ctx.fillStyle = '#263d20';
+    ctx.fillRect(x + 2, y + 3, 5, 3);
+    ctx.fillRect(x + 3, y + 2, 3, 5);
+    ctx.fillRect(x + 5, y, 2, 1);
+  }
+}
+
+function snakeReadout() {
+  $('score').textContent = pad(snake.score);
+  $('best').textContent = pad(snake.best);
+  const status = {pause: 'ПАУЗА', lost: 'ИГРА ОКОНЧЕНА', win: 'ПОБЕДА'}[snake.state];
+  $('snake-state').textContent = status || '';
+  $('snake-state').hidden = !status;
+  paintSnake();
+}
+function placeFood() {
+  const free = [];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (!snake.body.some(([bx, by]) => bx === x && by === y)) free.push([x, y]);
+  }
+  return free.length ? free[Math.floor(Math.random() * free.length)] : null;
+}
+function stopSnake(state) {
+  clearInterval(snake.timer);
+  snake.timer = null;
+  snake.state = state;
+  snake.queue = [];
+  snakeReadout();
+  updateControls();
+}
+function tickSnake() {
+  if (snake.queue.length) snake.dir = snake.queue.shift();
+  const [x, y] = snake.body[0];
+  const next = [x + snake.dir[0], y + snake.dir[1]];
+  const [nx, ny] = next;
+  const eating = same(next, snake.food);
+  const collision = snake.body.some((p, i) => i < snake.body.length - (eating ? 0 : 1) && same(p, next));
+  if (nx < 0 || nx >= cols || ny < 0 || ny >= rows || collision) return stopSnake('lost');
+  snake.body.unshift(next);
+  if (eating) {
+    snake.score++;
+    if (snake.score > snake.best) {
+      snake.best = snake.score;
+      store('best', snake.best);
+    }
+    snake.food = placeFood();
+    if (!snake.food) return stopSnake('win');
+  } else snake.body.pop();
+  snakeReadout();
+}
+function toggleSnake() {
+  if (snake.state === 'run') return stopSnake('pause');
+  if (snake.state !== 'pause') {
+    snake.body = [[7, 5], [6, 5], [5, 5], [4, 5]];
+    snake.dir = dirs.right;
+    snake.queue = [];
+    snake.score = 0;
+    snake.food = [13, 5];
+  }
+  snake.state = 'run';
+  snake.timer = setInterval(tickSnake, 155);
+  snakeReadout();
+  updateControls();
+}
+function steer(which) {
+  if (snake.state !== 'run' || !dirs[which] || snake.queue.length >= 2) return;
+  const target = dirs[which];
+  const last = snake.queue[snake.queue.length - 1] || snake.dir;
+  if (target[0] * last[0] + target[1] * last[1] === 0) snake.queue.push(target);
+}
+
+const sms = $('sms');
+const groups = {'1': '.,!?-1', '2': 'АБВГ2', '3': 'ДЕЁЖЗ3', '4': 'ИЙКЛ4', '5': 'МНОП5', '6': 'РСТУ6', '7': 'ФХЦЧ7', '8': 'ШЩЪЫ8', '9': 'ЬЭЮЯ9', '*': '+*/=()'};
+let upper = true, tap = null, noticeTimer;
+sms.value = (load('draft') || '').slice(0, 160);
+function smsCount() { $('sms-count').textContent = sms.value.length + '/160'; }
+function dismissNotice() {
+  clearTimeout(noticeTimer);
+  $('sms-notice').textContent = '';
+}
+function smsFocus() { sms.focus({preventScroll: true}); }
+function writeSms(text, from, to) {
+  if (sms.value.length - (to - from) + text.length > sms.maxLength) return false;
+  sms.setRangeText(text, from, to, 'end');
+  smsCount();
+  return true;
+}
+function dialSms(key) {
+  smsFocus();
+  dismissNotice();
+  if (key === '#') {
+    tap = null;
+    upper = !upper;
+    $('sms-case').textContent = upper ? 'РЕГИСТР АБВ' : 'РЕГИСТР абв';
+    return;
+  }
+  const {selectionStart: start, selectionEnd: end} = sms;
+  if (key === '0') {
+    tap = null;
+    writeSms(' ', start, end);
+    return;
+  }
+  const group = groups[key];
+  if (!group) return;
+  const now = performance.now();
+  const cycle = tap && tap.key === key && now - tap.time < 850 && start === end && start === tap.at + 1;
+  const index = cycle ? (tap.index + 1) % group.length : 0;
+  const at = cycle ? tap.at : start;
+  const ch = upper ? group[index] : group[index].toLowerCase();
+  tap = writeSms(ch, at, end) ? {key, time: now, index, at} : null;
+}
+function eraseSms() {
+  smsFocus();
+  dismissNotice();
+  tap = null;
+  const {selectionStart: start, selectionEnd: end} = sms;
+  let from = start;
+  if (start === end && start > 0) {
+    const chars = Array.from(sms.value.slice(0, start));
+    from -= chars[chars.length - 1].length;
+  }
+  writeSms('', from, end);
+}
+function moveSms(delta) {
+  smsFocus();
+  tap = null;
+  const pos = (delta < 0 ? sms.selectionStart : sms.selectionEnd) + delta;
+  const clamped = Math.max(0, Math.min(sms.value.length, pos));
+  sms.setSelectionRange(clamped, clamped);
+}
+function saveSms() {
+  tap = null;
+  dismissNotice();
+  $('sms-notice').textContent = store('draft', sms.value) ? 'ЧЕРНОВИК СОХРАНЁН' : 'ЧЕРНОВИК В ПАМЯТИ';
+  noticeTimer = setTimeout(dismissNotice, 1600);
+}
+sms.addEventListener('input', () => { tap = null; dismissNotice(); smsCount(); });
+sms.addEventListener('keydown', () => { tap = null; });
+sms.addEventListener('pointerdown', () => { tap = null; });
+
+const melody = [[76, 1], [74, 1], [66, 2], [68, 2], [73, 1], [71, 1], [62, 2], [64, 2], [71, 1], [69, 1], [61, 2], [64, 2], [69, 4]];
+const beat = .147;
+let duration = 0;
+const notes = melody.map(([pitch, length]) => {
+  const note = {pitch, at: duration, length: length * beat};
+  duration += note.length;
+  return note;
+});
+const ringCtx = $('ring').getContext('2d');
+const bars = [2, 3, 2, 4, 6, 5, 7, 5, 8, 7, 6, 7, 4, 5, 3, 4, 2];
+let player = null, audio, master, level = 70, muted = load('muted') === '1';
+
+function paintRing(index = -1, phase = 0, progress = 0) {
+  const ctx = ringCtx;
+  if (!ctx) return;
+  ctx.clearRect(0, 0, 176, 88);
+  bars.forEach((base, i) => {
+    const height = index < 0 ? base : Math.max(1, Math.min(9, Math.round(base * (.55 + .45 * (1 - phase)) + 2 * Math.sin(i * 1.08 + index * 1.18 + phase * 7))));
+    for (let j = 0; j < 9; j++) {
+      ctx.fillStyle = j >= height ? '#49682e28' : j === height - 1 ? '#4b6c36' : '#294623';
+      ctx.fillRect(4 + i * 10, 73 - j * 8, 7, 6);
+    }
+  });
+  ctx.fillStyle = '#49682e50';
+  ctx.fillRect(4, 83, 167, 2);
+  ctx.fillStyle = '#294623';
+  ctx.fillRect(4, 83, Math.round(167 * progress), 2);
+}
+function gainValue() { return muted ? 0 : level / 100; }
+function updateGain() {
+  if (master) master.gain.setTargetAtTime(gainValue(), audio.currentTime, .02);
+  $('ring-level').textContent = 'ГРОМК. ' + level + '%';
+  $('sound').setAttribute('aria-pressed', String(!muted));
+  $('sound-label').textContent = muted ? 'ЗВУК ВЫКЛ' : 'ЗВУК ВКЛ';
+  $('sound-icon').setAttribute('href', muted ? '#i-muted' : '#i-sound');
+}
+function playTones(run) {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return;
+  try {
+    if (!audio) {
+      audio = new Context();
+      master = audio.createGain();
+      master.gain.value = gainValue();
+      master.connect(audio.destination);
+    }
+    audio.resume().catch(() => {});
+    run.audioStart = audio.currentTime + .04;
+    notes.forEach(note => {
+      const osc = audio.createOscillator();
+      const env = audio.createGain();
+      const start = run.audioStart + note.at;
+      const end = start + note.length * .91;
+      osc.type = 'triangle';
+      osc.frequency.value = 440 * 2 ** ((note.pitch - 69) / 12);
+      env.gain.setValueAtTime(0, start);
+      env.gain.linearRampToValueAtTime(.23, start + .008);
+      env.gain.setValueAtTime(.17, end - .035);
+      env.gain.linearRampToValueAtTime(0, end);
+      osc.connect(env);
+      env.connect(master);
+      osc.onended = () => { osc.disconnect(); env.disconnect(); };
+      osc.start(start);
+      osc.stop(end + .005);
+      run.voices.push(osc);
+    });
+  } catch { /* The display also works without audio. */ }
+}
+function stopRing() {
+  if (!player) return;
+  const run = player;
+  player = null;
+  cancelAnimationFrame(run.frame);
+  run.voices.forEach(osc => { try { osc.stop(); } catch { /* Already ended. */ } });
+  $('ring-note').textContent = 'НОТА — / ' + notes.length;
+  paintRing();
+  updateControls();
+}
+function toggleRing() {
+  if (player) return stopRing();
+  const run = {start: performance.now() + 40, audioStart: null, voices: [], frame: 0, note: -1};
+  player = run;
+  playTones(run);
+  updateControls();
+  function animate(now) {
+    if (player !== run) return;
+    const elapsed = Math.max(0, run.audioStart !== null && audio.state === 'running' ? audio.currentTime - run.audioStart : (now - run.start) / 1000);
+    if (elapsed >= duration) return stopRing();
+    let index = 0;
+    while (index + 1 < notes.length && elapsed >= notes[index + 1].at) index++;
+    if (index !== run.note) {
+      run.note = index;
+      $('ring-note').textContent = 'НОТА ' + pad(index + 1) + ' / ' + notes.length;
+    }
+    paintRing(index, (elapsed - notes[index].at) / notes[index].length, elapsed / duration);
+    run.frame = requestAnimationFrame(animate);
+  }
+  run.frame = requestAnimationFrame(animate);
+}
+function volumeStep(delta) {
+  level = Math.max(0, Math.min(100, level + delta));
+  updateGain();
+}
+$('sound').addEventListener('click', () => {
+  muted = !muted;
+  store('muted', muted ? '1' : '0');
+  updateGain();
+});
+
+function updateControls() {
+  const snakeCopy = {ready: ['Играть в Змейку', 'Старт', 'play'], run: ['Пауза', 'Пауза', 'pause'], pause: ['Продолжить игру', 'Дальше', 'play'], lost: ['Играть снова', 'Заново', 'play'], win: ['Играть снова', 'Заново', 'play']};
+  const [main, soft, icon] = mode === 'snake' ? snakeCopy[snake.state] : mode === 'sms' ? ['Написать SMS', 'Сохранить', 'sms'] : player ? ['Остановить рингтон', 'Стоп', 'stop'] : ['Включить рингтон', 'Играть', 'play'];
+  $('primary-label').textContent = main;
+  $('primary-icon').setAttribute('href', '#i-' + icon);
+  $('lcd-action').textContent = soft;
+  navi.setAttribute('aria-label', mode === 'sms' ? 'Сохранить черновик' : soft);
+  clear.setAttribute('aria-label', clearLabels[mode]);
+  const rockerLabels = mode === 'sms' ? ['Курсор влево', 'Курсор вправо'] : mode === 'ring' ? ['Громче', 'Тише'] : ['Вверх', 'Вниз'];
+  rocker.forEach((button, i) => button.setAttribute('aria-label', rockerLabels[i]));
+}
+function revealPhone() {
+  if (!window.matchMedia('(max-width: 760px)').matches) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('stage').scrollIntoView({block: 'center', behavior: reduce ? 'auto' : 'smooth'});
+}
+function selectMode(next) {
+  if (mode !== next) {
+    if (mode === 'snake' && snake.state === 'run') stopSnake('pause');
+    if (mode === 'ring') stopRing();
+    tap = null;
+    dismissNotice();
+    mode = next;
+  }
+  modes.forEach(name => {
+    $('pane-' + name).hidden = name !== mode;
+    $('hint-' + name).hidden = name !== mode;
+  });
+  buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+  $('lcd-title').textContent = titles[mode];
+  updateControls();
+}
+function phoneAction(control) {
+  if (control === 'navi') {
+    if (mode === 'snake') toggleSnake();
+    if (mode === 'sms') saveSms();
+    if (mode === 'ring') toggleRing();
+  } else if (control === 'clear') {
+    if (mode === 'snake') { snake.score = 0; stopSnake('ready'); }
+    if (mode === 'sms') eraseSms();
+    if (mode === 'ring') stopRing();
+  } else if (mode === 'snake') steer(control);
+  else if (mode === 'sms') moveSms(control === 'up' ? -1 : 1);
+  else volumeStep(control === 'up' ? 10 : -10);
+}
+buttons.forEach(button => button.addEventListener('click', () => {
+  selectMode(button.dataset.mode);
+  if (mode === 'sms') smsFocus();
+  revealPhone();
+}));
+$('primary').addEventListener('click', () => {
+  if (mode === 'sms') smsFocus();
+  else phoneAction('navi');
+  revealPhone();
+});
+document.querySelector('.phone').addEventListener('pointerdown', event => {
+  if (mode === 'sms' && document.activeElement === sms && event.target.closest('button')) event.preventDefault();
+});
+document.querySelector('.phone').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.dataset.control) phoneAction(button.dataset.control);
+  else if (mode === 'sms') dialSms(button.dataset.key);
+  else if (mode === 'snake') steer(numericDirs[button.dataset.key]);
+});
+document.addEventListener('keydown', event => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.target === sms) return;
+  const dir = keyboardDirs[event.code] || numericDirs[event.key];
+  if (mode === 'snake' && dir && snake.state === 'run') {
+    event.preventDefault();
+    steer(dir);
+  } else if (mode === 'ring' && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+    event.preventDefault();
+    volumeStep(event.key === 'ArrowUp' ? 10 : -10);
+  } else if (mode !== 'sms' && event.code === 'Space' && !event.target.closest('button')) {
+    event.preventDefault();
+    if (!event.repeat) phoneAction('navi');
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && snake.state === 'run') stopSnake('pause');
+  if (document.hidden) stopRing();
+});
+
+smsCount();
+updateGain();
+snakeReadout();
+paintRing();
+selectMode('snake');
+
+</script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="4"/><path d="M9 7h6v5H9zM9 15h.01m3 0h.01m3 0h.01M9 18h.01m3 0h.01m3 0h.01"/></symbol>
+    <symbol id="i-snake" viewBox="0 0 24 24"><path d="M4 20v-6h10V7h5M4 20h8M17 4l3 3-3 3"/><path d="M4 7h2M5 6v2"/></symbol>
+    <symbol id="i-sms" viewBox="0 0 24 24"><path d="M3 5h18v12H9l-5 4v-4H3zM7 9h10M7 13h7"/></symbol>
+    <symbol id="i-ring" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 10l4 4m0-4-4 4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 10 7-10 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></symbol>
+  </svg>
+  <div class="frame">
+    <header class="top">
+      <div class="identity"><span class="mark"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span><div><strong>NOKIA / 3310</strong><small>ЭМУЛЯТОР ТЕЛЕФОНА</small></div></div>
+      <button id="sound" class="sound" type="button" aria-label="Звук" aria-pressed="true"><svg class="icon" aria-hidden="true"><use id="sound-icon" href="#i-sound"/></svg><span id="sound-label">ЗВУК ВКЛ</span></button>
+    </header>
+    <main id="app">
+      <section class="hero" aria-labelledby="title">
+        <div class="intro">
+          <p class="eyebrow"><span></span> КАРМАННАЯ КЛАССИКА</p>
+          <h1 id="title">NOKIA <span>3310</span></h1>
+          <p class="lede">Зелёный экран, знакомые кнопки. Сыграйте в Змейку, наберите SMS или послушайте классический рингтон.</p>
+          <div class="actions">
+            <button type="button" id="primary" class="primary"><svg class="icon" aria-hidden="true"><use id="primary-icon" href="#i-play"/></svg><span id="primary-label">Играть в Змейку</span></button>
+            <div class="hint" id="hint-snake"><span class="keycaps"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><small>ДВИЖЕНИЕ</small></div>
+            <div class="hint" id="hint-sms" hidden><span class="keycaps"><kbd>0</kbd><kbd>#</kbd></span><small>ПРОБЕЛ / РЕГИСТР</small></div>
+            <div class="hint" id="hint-ring" hidden><span class="keycaps"><kbd>↑</kbd><kbd>↓</kbd></span><small>ГРОМКОСТЬ</small></div>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <svg class="blueprint" viewBox="0 0 560 560" fill="none" aria-hidden="true">
+            <circle cx="280" cy="280" r="236" stroke="currentColor" stroke-dasharray="2 7"/><circle cx="280" cy="280" r="207" stroke="currentColor"/><circle cx="280" cy="280" r="174" stroke="currentColor" opacity=".55"/>
+            <path d="M280 15v530M15 280h530" stroke="currentColor" stroke-dasharray="3 7" opacity=".75"/><path d="M274 44h12m-6-6v12m-6 472h12m-6-6v12M44 274v12m-6-6h12m466 0h12m-6-6v12" stroke="currentColor"/>
+          </svg>
+          <span class="annotation annotation-left" aria-hidden="true"><b>01 / ЭКРАН</b><span>МОНОХРОМНЫЙ LCD</span></span>
+          <span class="annotation annotation-right" aria-hidden="true"><b>02 / КЛАВИШИ</b><span>ЦИФРОВОЙ БЛОК</span></span>
+          <section class="phone" aria-label="Кнопки и экран Nokia 3310">
+            <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="badge" aria-hidden="true">NOKIA</div>
+            <div class="bezel">
+              <div class="lcd">
+                <div class="lcd-status"><svg viewBox="0 0 18 12" aria-hidden="true"><path fill="currentColor" d="M1 8h2v3H1zM5 6h2v5H5zM9 3h2v8H9zM13 1h2v10h-2z"/></svg><strong id="lcd-title">ЗМЕЙКА</strong><svg viewBox="0 0 19 12" aria-hidden="true"><path d="M1.5 2.5h14v7h-14z" fill="none" stroke="currentColor"/><path fill="currentColor" d="M16 4h2v4h-2zM3 4h3v4H3zM7 4h3v4H7zM11 4h3v4h-3z"/></svg></div>
+                <div class="lcd-pane" id="pane-snake">
+                  <div class="lcd-line"><span>СЧЁТ <b id="score">00</b></span><span>РЕКОРД <b id="best">00</b></span></div>
+                  <div class="pixel-area"><canvas id="snake" class="pixels" width="176" height="88" role="img" aria-label="Поле игры Змейка"></canvas><span class="lcd-overlay" id="snake-state" role="status" hidden></span></div>
+                </div>
+                <div class="lcd-pane" id="pane-sms" hidden>
+                  <div class="lcd-line"><span id="sms-case">РЕГИСТР АБВ</span><span id="sms-count">0/160</span></div>
+                  <textarea id="sms" aria-label="Текст SMS" maxlength="160" placeholder="Введите текст…" spellcheck="false"></textarea>
+                  <span class="lcd-overlay sms-notice" id="sms-notice" role="status"></span>
+                </div>
+                <div class="lcd-pane" id="pane-ring" hidden>
+                  <div class="lcd-line"><span id="ring-note">НОТА — / 13</span><span id="ring-level">ГРОМК. 70%</span></div>
+                  <div class="pixel-area"><canvas id="ring" class="pixels" width="176" height="88" role="img" aria-label="Визуализатор рингтона"></canvas></div>
+                </div>
+                <div class="lcd-footer" id="lcd-action">Старт</div>
+              </div>
+            </div>
+            <div class="navigation">
+              <button class="clear hardware" type="button" data-control="clear" aria-label="Сбросить игру">C</button>
+              <button class="navi hardware" type="button" data-control="navi" aria-label="Старт"><span></span></button>
+              <div class="rocker"><button type="button" data-control="up" aria-label="Вверх">▴</button><button type="button" data-control="down" aria-label="Вниз">▾</button></div>
+            </div>
+            <div class="dialpad" aria-label="Цифровые клавиши">
+              <button class="dial hardware" type="button" data-key="1"><b>1</b><small>.,!</small></button>
+              <button class="dial hardware" type="button" data-key="2"><b>2</b><small>АБВГ</small></button>
+              <button class="dial hardware" type="button" data-key="3"><b>3</b><small>ДЕЖЗ</small></button>
+              <button class="dial hardware" type="button" data-key="4"><b>4</b><small>ИЙКЛ</small></button>
+              <button class="dial hardware" type="button" data-key="5"><b>5</b><small>МНОП</small></button>
+              <button class="dial hardware" type="button" data-key="6"><b>6</b><small>РСТУ</small></button>
+              <button class="dial hardware" type="button" data-key="7"><b>7</b><small>ФХЦЧ</small></button>
+              <button class="dial hardware" type="button" data-key="8"><b>8</b><small>ШЩЪЫ</small></button>
+              <button class="dial hardware" type="button" data-key="9"><b>9</b><small>ЬЭЮЯ</small></button>
+              <button class="dial hardware" type="button" data-key="*"><b>*</b><small>+ / =</small></button>
+              <button class="dial hardware" type="button" data-key="0"><b>0</b><small>␣</small></button>
+              <button class="dial hardware" type="button" data-key="#"><b>#</b><small>Аа</small></button>
+            </div>
+            <div class="mic" aria-hidden="true"><i></i><i></i><i></i></div>
+          </section>
+        </div>
+      </section>
+      <section class="modes" aria-labelledby="modes-title">
+        <div class="section-label"><h2 id="modes-title">ВЫБЕРИТЕ РЕЖИМ</h2><span></span><small>01 — 03</small></div>
+        <div class="mode-grid">
+          <button type="button" class="mode" data-mode="snake" aria-pressed="true"><span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-snake"/></svg></span><span class="mode-copy"><strong>Змейка</strong><small>Собирайте точки и бейте рекорд</small></span><svg class="icon mode-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button type="button" class="mode" data-mode="sms" aria-pressed="false"><span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-sms"/></svg></span><span class="mode-copy"><strong>SMS</strong><small>Набирайте и сохраняйте черновик</small></span><svg class="icon mode-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button type="button" class="mode" data-mode="ring" aria-pressed="false"><span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-ring"/></svg></span><span class="mode-copy"><strong>Рингтон</strong><small>Смотрите, как звучит мелодия</small></span><svg class="icon mode-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </section>
+    </main>
+    <footer class="foot"><span>NOKIA / 3310</span><span>КЛАВИАТУРА ИЛИ КНОПКИ ТЕЛЕФОНА</span></footer>
+  </div>
+</body>
+</html>

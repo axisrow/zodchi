@@ -1,0 +1,36 @@
+{
+  "files_sha256": {
+    "index.html": "83c6054954d4c6619cfafc0ab1b85d49f9992f1826ed081bc00ddc70a6287cd0",
+    "style.css": "df867096643b495bb23bca7219016fd3aeda8e83d26492abcd8b63797e82a13e",
+    "app.js": "aba14e7c4801711f8b5ad745b10b4ddadc88719faac734538489e241ab7eaab7"
+  },
+  "levels_checked": [
+    "initial_load",
+    "mobile_layout"
+  ],
+  "interactive_checks": "not yet verified",
+  "desktop": {
+    "status": 200,
+    "overflow_px": 0,
+    "controls": 24,
+    "files_served": [
+      "app.js",
+      "index.html",
+      "style.css"
+    ],
+    "page_error_count": 0,
+    "external_request_count": 0
+  },
+  "mobile": {
+    "status": 200,
+    "overflow_px": 0,
+    "controls": 24,
+    "files_served": [
+      "app.js",
+      "index.html",
+      "style.css"
+    ],
+    "page_error_count": 0,
+    "external_request_count": 0
+  }
+}

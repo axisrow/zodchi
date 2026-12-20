@@ -1,0 +1,602 @@
+{
+  "complete": true,
+  "models": {
+    "gpt-6.2-astra": {
+      "low": {
+        "codex": {
+          "delivered_mean_token_components": {
+            "cached_input": 47487.3,
+            "uncached_input": 4712,
+            "output": 2871.3
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 55070.7,
+            "ci95": [
+              53766,
+              56375
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 55070.7,
+            "ci95": [
+              53766,
+              56375
+            ]
+          }
+        },
+        "zodchi": {
+          "delivered_mean_token_components": {
+            "cached_input": 0,
+            "uncached_input": 5141,
+            "output": 2981.7
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 8122.7,
+            "ci95": [
+              7426,
+              8820
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 8122.7,
+            "ci95": [
+              7426,
+              8820
+            ]
+          }
+        }
+      },
+      "medium": {
+        "codex": {
+          "delivered_mean_token_components": {
+            "cached_input": 42426.7,
+            "uncached_input": 11104.3,
+            "output": 4234
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 57765,
+            "ci95": [
+              56346,
+              59184
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 57765,
+            "ci95": [
+              56346,
+              59184
+            ]
+          }
+        },
+        "zodchi": {
+          "delivered_mean_token_components": {
+            "cached_input": 0,
+            "uncached_input": 5171,
+            "output": 3385.3
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 8556.3,
+            "ci95": [
+              8398,
+              8714
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 8556.3,
+            "ci95": [
+              8398,
+              8714
+            ]
+          }
+        }
+      },
+      "high": {
+        "codex": {
+          "delivered_mean_token_components": {
+            "cached_input": 90784.7,
+            "uncached_input": 9692,
+            "output": 7516.7
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 107993.3,
+            "ci95": [
+              79514,
+              136472
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 107993.3,
+            "ci95": [
+              79514,
+              136472
+            ]
+          }
+        },
+        "zodchi": {
+          "delivered_mean_token_components": {
+            "cached_input": 1109.3,
+            "uncached_input": 4037.3,
+            "output": 5851
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 2,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 10997.7,
+            "ci95": [
+              9144,
+              12851
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 10997.7,
+            "ci95": [
+              9144,
+              12851
+            ]
+          }
+        }
+      },
+      "xhigh": {
+        "codex": {
+          "delivered_mean_token_components": {
+            "cached_input": 248764,
+            "uncached_input": 21845,
+            "output": 18315.3
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 288924.3,
+            "ci95": [
+              45326,
+              532522
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 288924.3,
+            "ci95": [
+              45326,
+              532522
+            ]
+          }
+        },
+        "zodchi": {
+          "delivered_mean_token_components": {
+            "cached_input": 0,
+            "uncached_input": 5151.7,
+            "output": 10495
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 15646.7,
+            "ci95": [
+              13244,
+              18049
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 15646.7,
+            "ci95": [
+              13244,
+              18049
+            ]
+          }
+        }
+      },
+      "max": {
+        "codex": {
+          "delivered_mean_token_components": {
+            "cached_input": 1896453.7,
+            "uncached_input": 83422.3,
+            "output": 73765.7
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 2053641.7,
+            "ci95": [
+              1626897,
+              2480387
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 2053641.7,
+            "ci95": [
+              1626897,
+              2480387
+            ]
+          }
+        },
+        "zodchi": {
+          "delivered_mean_token_components": {
+            "cached_input": 18243,
+            "uncached_input": 13426,
+            "output": 43973.3
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 75642.3,
+            "ci95": [
+              -44827,
+              196112
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 75642.3,
+            "ci95": [
+              -44827,
+              196112
+            ]
+          }
+        }
+      }
+    },
+    "gpt-6.2-sol": {
+      "low": {
+        "codex": {
+          "delivered_mean_token_components": {
+            "cached_input": 55289.7,
+            "uncached_input": 8415.3,
+            "output": 6252.7
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 69957.7,
+            "ci95": [
+              42648,
+              97268
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 69957.7,
+            "ci95": [
+              42648,
+              97268
+            ]
+          }
+        },
+        "zodchi": {
+          "delivered_mean_token_components": {
+            "cached_input": 0,
+            "uncached_input": 5152.3,
+            "output": 4324.3
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 9476.7,
+            "ci95": [
+              8257,
+              10696
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 9476.7,
+            "ci95": [
+              8257,
+              10696
+            ]
+          }
+        }
+      },
+      "medium": {
+        "codex": {
+          "delivered_mean_token_components": {
+            "cached_input": 112136.3,
+            "uncached_input": 17794,
+            "output": 12042
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 2,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 141972.3,
+            "ci95": [
+              45301,
+              238644
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 141972.3,
+            "ci95": [
+              45301,
+              238644
+            ]
+          }
+        },
+        "zodchi": {
+          "delivered_mean_token_components": {
+            "cached_input": 1024,
+            "uncached_input": 4121.7,
+            "output": 7423.3
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 12569,
+            "ci95": [
+              11233,
+              13905
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 12569,
+            "ci95": [
+              11233,
+              13905
+            ]
+          }
+        }
+      },
+      "high": {
+        "codex": {
+          "delivered_mean_token_components": {
+            "cached_input": 304533.7,
+            "uncached_input": 28775.3,
+            "output": 24572.7
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 357881.7,
+            "ci95": [
+              7128,
+              708635
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 357881.7,
+            "ci95": [
+              7128,
+              708635
+            ]
+          }
+        },
+        "zodchi": {
+          "delivered_mean_token_components": {
+            "cached_input": 1721.7,
+            "uncached_input": 6366.3,
+            "output": 14007.7
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 22095.7,
+            "ci95": [
+              7947,
+              36244
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 22095.7,
+            "ci95": [
+              7947,
+              36244
+            ]
+          }
+        }
+      },
+      "xhigh": {
+        "codex": {
+          "delivered_mean_token_components": {
+            "cached_input": 225100.7,
+            "uncached_input": 36391.7,
+            "output": 26701.3
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 288193.7,
+            "ci95": [
+              154331,
+              422057
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 288193.7,
+            "ci95": [
+              154331,
+              422057
+            ]
+          }
+        },
+        "zodchi": {
+          "delivered_mean_token_components": {
+            "cached_input": 1723.3,
+            "uncached_input": 6584.3,
+            "output": 18404.7
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 26712.3,
+            "ci95": [
+              11878,
+              41547
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 26712.3,
+            "ci95": [
+              11878,
+              41547
+            ]
+          }
+        }
+      },
+      "max": {
+        "codex": {
+          "delivered_mean_token_components": {
+            "cached_input": 986638.3,
+            "uncached_input": 73569,
+            "output": 54682.7
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 1114890,
+            "ci95": [
+              -108855,
+              2338635
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 1114890,
+            "ci95": [
+              -108855,
+              2338635
+            ]
+          }
+        },
+        "zodchi": {
+          "delivered_mean_token_components": {
+            "cached_input": 0,
+            "uncached_input": 5170.7,
+            "output": 40206
+          },
+          "recorded": 3,
+          "delivered": 3,
+          "visual_smoke_pass": 3,
+          "delivered_token_summary": {
+            "n": 3,
+            "mean": 45376.7,
+            "ci95": [
+              42914,
+              47839
+            ]
+          },
+          "all_metered_attempts_token_summary": {
+            "n": 3,
+            "mean": 45376.7,
+            "ci95": [
+              42914,
+              47839
+            ]
+          }
+        }
+      }
+    }
+  },
+  "quota": {
+    "codex": [
+      {
+        "model": "combined",
+        "before": {
+          "used": 5.0,
+          "reset": 1798322342,
+          "observed_epoch": 1797762223,
+          "at": "2026-12-20T10:24:23.555462+00:00"
+        },
+        "after": {
+          "used": 12.0,
+          "reset": 1798322342,
+          "observed_epoch": 1797764083,
+          "at": "2026-12-20T10:54:45.264144+00:00"
+        }
+      }
+    ],
+    "zodchi": [
+      {
+        "model": "gpt-6.2-astra",
+        "before": {
+          "used": 12.0,
+          "reset": 1798322342,
+          "observed_epoch": 1797764331,
+          "at": "2026-12-20T10:59:25.028721+00:00"
+        },
+        "after": {
+          "used": 13.0,
+          "reset": 1798322342,
+          "observed_epoch": 1797766003,
+          "at": "2026-12-20T11:26:45.641746+00:00"
+        }
+      },
+      {
+        "model": "gpt-6.2-sol",
+        "before": {
+          "used": 13.0,
+          "reset": 1798322342,
+          "observed_epoch": 1797766003,
+          "at": "2026-12-20T11:26:45.643976+00:00"
+        },
+        "after": {
+          "used": 14.0,
+          "reset": 1798322342,
+          "observed_epoch": 1797768922,
+          "at": "2026-12-20T12:15:23.726554+00:00"
+        }
+      }
+    ]
+  },
+  "prompt_scope": "Byte-identical task and baseline; the harness preambles differ.",
+  "notes": "Token totals include cached input, not twice. Exploratory Student t 95% intervals at n=3. Quota is rounded shared account usage, not per-run cost. Smoke checks initial load and layout, not functional acceptance."
+}

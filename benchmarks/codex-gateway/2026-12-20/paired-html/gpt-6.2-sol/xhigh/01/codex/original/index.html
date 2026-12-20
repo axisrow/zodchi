@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101622">
+  <title>Nokia 3310 — ретро-эмулятор</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true"><i></i></span>
+        <span>NOKIA <b>3310</b></span>
+      </div>
+      <button class="sound-button" id="sound" type="button" aria-pressed="true">
+        <span class="sound-icon" aria-hidden="true"></span>
+        <span id="sound-label">Звук включён</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="app">
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow"><span></span> РЕТРО-ЭМУЛЯТОР <i></i> 2000</p>
+      <h1 id="title">Легенда<br><em>снова в сети.</em></h1>
+      <p class="description">Тот самый Nokia 3310. Сыграйте в «Змейку»,<br class="desktop-break"> наберите SMS или послушайте Nokia Tune.</p>
+    </section>
+
+    <section class="controls" aria-label="Функции телефона">
+      <div class="mode-list">
+        <button class="mode-button" type="button" data-mode="snake" aria-pressed="true">
+          <span class="feature-icon snake-icon" aria-hidden="true"></span>
+          <span class="feature-text"><strong>Змейка</strong><small>Побейте свой рекорд</small></span>
+          <span class="feature-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="mode-button" type="button" data-mode="sms" aria-pressed="false">
+          <span class="feature-icon sms-icon" aria-hidden="true"></span>
+          <span class="feature-text"><strong>Сообщения</strong><small>Наберите SMS</small></span>
+          <span class="feature-arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="mode-button" type="button" data-mode="ring" aria-pressed="false">
+          <span class="feature-icon ring-icon" aria-hidden="true">♪</span>
+          <span class="feature-text"><strong>Рингтон</strong><small>Послушайте Nokia Tune</small></span>
+          <span class="feature-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div class="mode-tools" id="snake-tools">
+        <div class="keyboard-hint">
+          <span>Управление</span>
+          <span class="key-group" aria-label="Стрелки для движения"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+          <kbd>Enter</kbd>
+        </div>
+        <p class="touch-hint">Движение: 2, 4, 6, 8 или свайп по экрану</p>
+      </div>
+
+      <div class="mode-tools sms-tools" id="sms-tools" hidden>
+        <label for="message">Текст сообщения</label>
+        <div class="sms-input">
+          <textarea id="message" rows="2" maxlength="160" placeholder="Напишите SMS…" spellcheck="false"></textarea>
+          <output id="message-count" for="message">0 / 160</output>
+        </div>
+        <p class="mode-note">0 — пробел, # — язык, C — удалить, OK — сохранить</p>
+      </div>
+
+      <div class="mode-tools ring-tools" id="ring-tools" hidden>
+        <button class="play-button" id="play" type="button"><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">Воспроизвести</span></button>
+        <span class="mode-note" id="play-status" aria-live="polite">Nokia Tune</span>
+      </div>
+    </section>
+
+    <section class="stage" aria-label="Виртуальный Nokia 3310">
+      <div class="stage-frame" aria-hidden="true"></div>
+      <div class="stage-ring" aria-hidden="true"></div>
+      <div class="phone">
+        <div class="power-key" aria-hidden="true"></div>
+        <div class="receiver" aria-hidden="true"></div>
+        <div class="face">
+          <div class="wordmark" aria-hidden="true">NOKIA</div>
+          <div class="screen-rim">
+            <div class="lcd">
+              <canvas id="screen" width="112" height="72" role="img" aria-label="Пиксельный экран Nokia 3310"></canvas>
+            </div>
+          </div>
+          <div class="soft-keys">
+            <button type="button" class="phone-key clear-key" data-key="clear" aria-label="Назад или удалить">C</button>
+            <button type="button" class="phone-key ok-key" data-key="ok" title="OK" aria-label="OK"><span></span></button>
+            <div class="rocker">
+              <button type="button" class="phone-key" data-key="up" aria-label="Вверх"><i></i></button>
+              <button type="button" class="phone-key" data-key="down" aria-label="Вниз"><i></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="keypad" aria-label="Клавиатура телефона">
+          <button type="button" class="phone-key number-key" data-key="1"><b>1</b><small>.,!</small></button>
+          <button type="button" class="phone-key number-key" data-key="2"><b>2</b><small>ABC</small></button>
+          <button type="button" class="phone-key number-key" data-key="3"><b>3</b><small>DEF</small></button>
+          <button type="button" class="phone-key number-key" data-key="4"><b>4</b><small>GHI</small></button>
+          <button type="button" class="phone-key number-key" data-key="5"><b>5</b><small>JKL</small></button>
+          <button type="button" class="phone-key number-key" data-key="6"><b>6</b><small>MNO</small></button>
+          <button type="button" class="phone-key number-key" data-key="7"><b>7</b><small>PQRS</small></button>
+          <button type="button" class="phone-key number-key" data-key="8"><b>8</b><small>TUV</small></button>
+          <button type="button" class="phone-key number-key" data-key="9"><b>9</b><small>WXYZ</small></button>
+          <button type="button" class="phone-key number-key symbol-key" data-key="*"><b>*</b><small>+</small></button>
+          <button type="button" class="phone-key number-key" data-key="0" aria-label="0, пробел"><b>0</b><small>␣</small></button>
+          <button type="button" class="phone-key number-key symbol-key" data-key="#" aria-label="Решётка, сменить язык"><b>#</b><small>⇄</small></button>
+        </div>
+        <div class="microphone" aria-hidden="true"></div>
+      </div>
+      <p class="stage-caption"><span></span> LCD <i></i> МОНОХРОМНЫЙ ДИСПЛЕЙ</p>
+    </section>
+
+    <p class="visually-hidden" id="screen-status" role="status"></p>
+  </main>
+</body>
+</html>

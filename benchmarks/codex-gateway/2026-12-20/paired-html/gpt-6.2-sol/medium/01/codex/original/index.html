@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141613">
+  <title>Nokia 3310 — Карманная классика</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="wordmark" href="./" aria-label="Nokia 3310, главная"><span class="logo-icon" aria-hidden="true"></span>NOKIA<span class="wordmark-model">3310</span></a>
+      <span class="top-caption">ИНТЕРАКТИВНЫЙ ЭМУЛЯТОР</span>
+      <span class="online"><i></i> В СЕТИ</span>
+    </div>
+  </header>
+
+  <main class="layout" id="app">
+    <section class="hero" aria-label="Nokia 3310">
+      <div class="intro">
+        <p class="eyebrow"><span></span> КАРМАННАЯ КЛАССИКА <b>/</b> 2000</p>
+        <h1>NOKIA <em>3310</em></h1>
+        <p class="lead">Тот самый телефон.</p>
+        <p class="description">Монохромный экран, знакомые кнопки и три повода вернуться в 2000-й. Телефон уже включён.</p>
+        <div class="specs">
+          <div><strong>84 × 48</strong><span>ПИКСЕЛЕЙ</span></div>
+          <div><strong>133 г</strong><span>ВЕС</span></div>
+          <div><strong>2000</strong><span>ГОД ВЫПУСКА</span></div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="stage-grid" aria-hidden="true"></div>
+        <div class="stage-label"><span></span> МОДЕЛЬ 3310</div>
+        <div class="stage-index" aria-hidden="true">01 / 03</div>
+        <div class="phone" aria-label="Управление телефоном">
+          <div class="speaker" aria-hidden="true"></div>
+          <div class="bezel">
+            <div class="phone-brand" aria-hidden="true">NOKIA</div>
+            <div class="display">
+              <canvas id="lcd" width="84" height="48" aria-hidden="true"></canvas>
+              <div id="sms-editor" hidden>
+                <label for="message">SMS <span id="counter">0/160</span></label>
+                <textarea id="message" maxlength="160" placeholder="Введите сообщение…" spellcheck="false"></textarea>
+                <div id="sms-status">OK: готово</div>
+              </div>
+            </div>
+            <div class="soft-keys">
+              <button type="button" class="soft cancel" data-key="clear" aria-label="Удалить символ или вернуться">C</button>
+              <button type="button" class="soft okay" data-key="ok" aria-label="ОК"><span></span></button>
+              <div class="rocker">
+                <button type="button" data-key="up" aria-label="Вверх">▲</button>
+                <button type="button" data-key="down" aria-label="Вниз">▼</button>
+              </div>
+            </div>
+          </div>
+          <div class="keypad" aria-label="Цифровые клавиши">
+            <button type="button" data-key="1"><b>1</b><small>.,!</small></button>
+            <button type="button" data-key="2"><b>2</b><small>АБВГ</small></button>
+            <button type="button" data-key="3"><b>3</b><small>ДЕЖЗ</small></button>
+            <button type="button" data-key="4"><b>4</b><small>ИЙКЛ</small></button>
+            <button type="button" data-key="5"><b>5</b><small>МНОП</small></button>
+            <button type="button" data-key="6"><b>6</b><small>РСТУ</small></button>
+            <button type="button" data-key="7"><b>7</b><small>ФХЦЧ</small></button>
+            <button type="button" data-key="8"><b>8</b><small>ШЩЪЫ</small></button>
+            <button type="button" data-key="9"><b>9</b><small>ЬЭЮЯ</small></button>
+            <button type="button" data-key="*"><b>*</b><small>+</small></button>
+            <button type="button" data-key="0"><b>0</b><small>␣</small></button>
+            <button type="button" data-key="#"><b>#</b><small>↑</small></button>
+          </div>
+          <div class="mic" aria-hidden="true"></div>
+        </div>
+        <p class="stage-hint" id="hint"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd><span>или клавиши 2 · 4 · 6 · 8</span></p>
+      </div>
+    </section>
+
+    <section class="modes" aria-labelledby="modes-title">
+      <div class="section-title"><h2 id="modes-title">РЕЖИМЫ ТЕЛЕФОНА</h2><span></span></div>
+      <div class="mode-grid">
+        <button type="button" class="mode" data-mode="snake" aria-pressed="true">
+          <span class="mode-icon snake-icon" aria-hidden="true"></span>
+          <span class="mode-text"><strong>Змейка</strong><small>Собирайте точки и растите</small></span><span class="mode-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button type="button" class="mode" data-mode="sms" aria-pressed="false">
+          <span class="mode-icon sms-icon" aria-hidden="true"></span>
+          <span class="mode-text"><strong>SMS</strong><small>Наберите сообщение</small></span><span class="mode-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button type="button" class="mode" data-mode="tone" aria-pressed="false">
+          <span class="mode-icon tone-icon" aria-hidden="true"></span>
+          <span class="mode-text"><strong>Рингтон</strong><small>Послушайте Nokia Tune</small></span><span class="mode-arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </section>
+    <footer><span>NOKIA 3310 <i></i> 2000</span><span>СДЕЛАНО ДЛЯ НОСТАЛЬГИИ</span></footer>
+    <p id="announcement" class="sr-only" aria-live="polite"></p>
+  </main>
+</body>
+</html>

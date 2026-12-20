@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app" class="phone" aria-label="Nokia 3310">
+    <div class="speaker" aria-hidden="true"></div>
+    <h1>NOKIA</h1>
+    <div class="screen">
+      <div class="status"><span>▂▄▆ NOKIA 3310</span><span>▰▰▰</span></div>
+      <section id="snake" aria-label="Змейка">
+        <p>ЗМЕЙКА · СЧЁТ <output id="score">0</output></p>
+        <canvas id="board" width="120" height="70" aria-label="Игровое поле"></canvas>
+        <button id="start">Начать игру</button>
+      </section>
+      <section id="sms" aria-label="SMS" hidden>
+        <label for="draft">НОВОЕ SMS</label>
+        <textarea id="draft" rows="3" maxlength="160" placeholder="Введите текст или используйте клавиши"></textarea>
+        <output id="count">0 / 160</output>
+        <button id="erase">Стереть символ</button>
+      </section>
+      <section id="ring" aria-label="Рингтон" hidden>
+        <p>NOKIA TUNE</p>
+        <canvas id="wave" width="120" height="70" aria-label="Визуализатор мелодии"></canvas>
+        <button id="play" aria-pressed="false">Играть</button>
+      </section>
+    </div>
+    <nav aria-label="Режимы телефона">
+      <button data-mode="snake" aria-pressed="true">Змейка</button>
+      <button data-mode="sms" aria-pressed="false">SMS</button>
+      <button data-mode="ring" aria-pressed="false">Звонок</button>
+    </nav>
+    <div class="keys" aria-label="Клавиатура телефона">
+      <button data-key="1">1 <small>.,!</small></button>
+      <button data-key="2">2 <small>АБВГ ↑</small></button>
+      <button data-key="3">3 <small>ДЕЁЖЗ</small></button>
+      <button data-key="4">4 <small>ИЙКЛ ←</small></button>
+      <button data-key="5">5 <small>МНОП</small></button>
+      <button data-key="6">6 <small>РСТУ →</small></button>
+      <button data-key="7">7 <small>ФХЦЧ</small></button>
+      <button data-key="8">8 <small>ШЩЪЫ ↓</small></button>
+      <button data-key="9">9 <small>ЬЭЮЯ</small></button>
+      <button data-key="*" aria-label="Звёздочка, вставить символ">*</button>
+      <button data-key="0">0 <small>пробел</small></button>
+      <button data-key="#" aria-label="Решётка, вставить символ">#</button>
+    </div>
+  </main>
+</body>
+</html>

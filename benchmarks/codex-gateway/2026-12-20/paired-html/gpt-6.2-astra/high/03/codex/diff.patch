@@ -1,0 +1,187 @@
+diff --git a/app.js b/app.js
+index 7be2f5f..f536fdc 100644
+--- a/app.js
++++ b/app.js
+@@ -1 +1,132 @@
+-// app
++'use strict';
++const $ = s => document.querySelector(s);
++const pixelSnake = '<path fill="currentColor" d="M1 15h5v5h13V8h17v9h9v-6h10v10H32V12h-9v12H2v-5H1z"/><path fill="#a9bd7a" d="M49 13h2v2h-2z"/>';
++const icons = [
++  '<path fill="currentColor" d="M2 5h10v4H6v5h13v-4h5v8H2zM16 3h7v5h-7z"/>',
++  '<path fill="none" stroke="currentColor" stroke-width="2" d="M2 5h21v15H2zM3 6l9.5 8L22 6"/>',
++  '<path fill="currentColor" d="M1 10h3v6H1zm5-5h3v16H6zm6 3h3v10h-3zm6-6h3v22h-3zm5 8h2v5h-2z"/>'
++];
++const modes = [['Змейка','Классическая игра'],['SMS','Редактор сообщений'],['Рингтон','Визуализатор мелодии']];
++let mode=0;
++const display=$('#display'), label=$('#softlabel');
++$('#modes').innerHTML=modes.map(([title,desc],i)=>'<button class="mode" data-mode="'+i+'"><span class="tile"><svg aria-hidden="true" viewBox="0 0 26 26">'+icons[i]+'</svg></span><span><strong>'+title+'</strong><small>'+desc+'</small></span><span class="arrow">↗</span></button>').join('');
++const keypad=['1','2','3','4','5','6','7','8','9','*','0','#'];
++const letters=['','abc','def','ghi','jkl','mno','pqrs','tuv','wxyz','','␣',''];
++$('#keys').innerHTML=keypad.map((k,i)=>'<button data-key="'+k+'">'+k+'<small>'+letters[i]+'</small></button>').join('');
++function clock(){ $('#time').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); }
++clock();setInterval(clock,10000);
++
++let state='ready',body=[],direction=[1,0],turn=direction,food=[],timer;
++function placeFood(){
++  const free=[];
++  for(let y=0;y<12;y++)for(let x=0;x<32;x++)if(!body.some(p=>p[0]===x&&p[1]===y))free.push([x,y]);
++  food=free[Math.floor(Math.random()*free.length)];
++}
++function drawSnake(){
++  const ctx=$('canvas').getContext('2d');
++  ctx.clearRect(0,0,160,60);ctx.fillStyle='#324927';
++  body.forEach(([x,y])=>ctx.fillRect(x*5,y*5,4,4));
++  if(food){ctx.fillRect(food[0]*5+1,food[1]*5,2,4);ctx.fillRect(food[0]*5,food[1]*5+1,4,2);}
++  label.textContent='Ⅱ Пауза · '+(body.length-4);
++}
++function tick(){
++  direction=turn;
++  const x=body[0][0]+direction[0],y=body[0][1]+direction[1],eat=x===food[0]&&y===food[1];
++  if(x<0||y<0||x>=32||y>=12||body.slice(0,eat?body.length:-1).some(p=>p[0]===x&&p[1]===y)){
++    state='over';clearInterval(timer);snakeView();return;
++  }
++  body.unshift([x,y]);if(eat)placeFood();else body.pop();
++  if(!food){state='won';clearInterval(timer);snakeView();}else drawSnake();
++}
++function snakeView(){
++  if(state==='running'){display.innerHTML='<canvas aria-label="Игровое поле" width="160" height="60"></canvas>';drawSnake();return;}
++  if(state==='ready'){display.innerHTML='<svg class="snake-icon" viewBox="0 0 58 26">'+pixelSnake+'</svg><strong>Змейка</strong>';label.textContent='▶ Играть';}
++  else {display.innerHTML='<strong>'+({paused:'Пауза',over:'Игра окончена',won:'Победа!'})[state]+'</strong><span class="mini">Счёт: '+(body.length-4)+'</span>';label.textContent=state==='paused'?'▶ Продолжить':'▶ Ещё раз';}
++}
++function toggleSnake(){
++  clearInterval(timer);
++  if(state==='running')state='paused';
++  else {if(state!=='paused'){body=[[8,6],[7,6],[6,6],[5,6]];direction=turn=[1,0];placeFood();}state='running';timer=setInterval(tick,230);}
++  snakeView();
++}
++let draft='';
++try{draft=(localStorage.getItem('pocket-sms')||'').slice(0,160);}catch{}
++let previous='',tapTime=0,tapIndex=0,afterTap=-1,notice=false,latin=false;
++function save(){try{localStorage.setItem('pocket-sms',draft);}catch{}}
++function smsLabel(){label.textContent='Сохранить · '+draft.length+'/160';}
++function smsView(){
++  display.innerHTML='<span class="mini">SMS · '+(latin?'ABC':'АБВ')+'</span><textarea aria-label="Текст SMS" maxlength="160" placeholder="Введите текст…"></textarea>';
++  const field=$('textarea');field.value=draft;
++  field.oninput=()=>{draft=field.value;previous='';save();smsLabel();};
++  field.onclick=()=>previous='';smsLabel();notice=false;
++}
++const groups=[' ','.,!?1','абвг2','деёжз3','ийкл4','мноп5','рсту6','фхцч7','шщъы8','ьэюя9'];
++function smsKey(k){
++  if(notice)smsView();
++  const field=$('textarea');
++  if(k==='ok'){save();display.innerHTML='<strong>Сохранено</strong><span class="mini">Черновик SMS</span>';label.textContent='Редактировать';notice=true;previous='';return;}
++  if(k==='#'){latin=!latin;smsView();previous='';return;}
++  let start=field.selectionStart,end=field.selectionEnd,value='';
++  if(k==='clear'){if(start===end)start=Math.max(0,start-1);previous='';}
++  else if(k==='up'||k==='down'){field.focus();field.setSelectionRange(k==='up'?0:draft.length,k==='up'?0:draft.length);previous='';return;}
++  else{
++    const chars=k==='*'?'+-:;*':latin&&Number(k)>1?letters[Number(k)-1]+k:groups[Number(k)];
++    if(!chars)return;
++    const now=Date.now(),cycle=k===previous&&now-tapTime<1000&&start===end&&end===afterTap;
++    if(cycle){start--;tapIndex=(tapIndex+1)%chars.length;}else tapIndex=0;
++    value=chars[tapIndex];if(draft.length-(end-start)>=160)return;
++    previous=k;tapTime=now;afterTap=start+1;
++  }
++  field.setRangeText(value,start,end,'end');draft=field.value;save();smsLabel();
++}
++// The opening phrase from Tárrega's Gran Vals.
++const melody=[[76,1],[74,1],[66,2],[68,2],[73,1],[71,1],[62,2],[64,2],[71,1],[69,1],[61,2],[64,2],[69,4]];
++let audio,osc,ringTimer,note=0,playing=false,tempo=145;
++function ringView(){
++  display.innerHTML='<span class="mini">Gran Vals</span><canvas class="wave" width="150" height="30" aria-label="Визуализатор мелодии"></canvas>';
++  const ctx=$('canvas').getContext('2d');ctx.fillStyle='#344a27';
++  for(let i=0;i<30;i++){const h=playing?3+Math.round(24*Math.abs(Math.sin(i*.32+note*.8)*Math.cos(i*.12-note*.6))):2+(i%4)*2;ctx.fillRect(i*5,(30-h)/2,3,h);}
++  label.textContent=playing?'■ Стоп':'▶ Слушать';
++}
++function stopRing(){clearTimeout(ringTimer);if(osc){try{osc.stop();}catch{}osc=null;}playing=false;}
++function playNote(){
++  if(note===melody.length){stopRing();ringView();return;}
++  const [pitch,beats]=melody[note],duration=beats*tempo/1000;
++  if(audio){osc=audio.createOscillator();const gain=audio.createGain(),now=audio.currentTime;
++    osc.type='square';osc.frequency.value=440*2**((pitch-69)/12);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.045,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration*.93);
++    osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(now+duration);}
++  ringView();note++;ringTimer=setTimeout(playNote,duration*1000);
++}
++function select(i){
++  if(state==='running'){clearInterval(timer);state='paused';}
++  stopRing();mode=i;previous='';
++  document.querySelectorAll('.mode').forEach((el,j)=>{el.classList.toggle('selected',j===i);el.setAttribute('aria-pressed',j===i);});
++  $('.hint p').innerHTML=[
++    'Enter — игра или пауза. Стрелки — движение.<br>На телефоне используйте клавиши 2, 4, 6 и 8.',
++    'Пишите с клавиатуры или повторно нажимайте цифры.<br># — смена языка, C — удалить символ.',
++    'Enter — воспроизвести или остановить.<br>Клавиши ▲ и ▼ меняют темп мелодии.'
++  ][i];
++  [snakeView,smsView,ringView][i]();
++}
++function key(k){
++  if(mode===1){if(notice&&k==='ok'){smsView();return;}smsKey(k);return;}
++  if(mode===0){
++    if(k==='ok'||k==='5'){toggleSnake();return;}
++    if(k==='clear'){clearInterval(timer);state=state==='running'?'paused':'ready';snakeView();return;}
++    const next={up:[0,-1],down:[0,1],2:[0,-1],8:[0,1],4:[-1,0],6:[1,0]}[k];
++    if(next&&state==='running'&&next[0]*direction[0]+next[1]*direction[1]!==-1)turn=next;
++  }else if(k==='ok'||k==='5'){
++    if(playing){stopRing();ringView();}else{
++      try{audio=audio||new AudioContext();audio.resume().catch(()=>{});}catch{}
++      playing=true;note=0;playNote();}
++  }else if(k==='clear'){stopRing();ringView();}else if(k==='up'||k==='down'){tempo=Math.max(75,Math.min(260,tempo+(k==='up'?-15:15)));label.textContent='Темп: '+Math.round(15000/tempo)+' BPM';}
++}
++document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mode!==undefined){select(+b.dataset.mode);if(mode===1)$('textarea').focus({preventScroll:true});else $('.ok').focus({preventScroll:true});}else key(b.dataset.key);});
++document.addEventListener('keydown',e=>{
++  if(e.ctrlKey||e.altKey||e.metaKey)return;
++  if(mode===1&&e.target.tagName==='TEXTAREA'&&e.key!=='Escape')return;
++  if(e.target.closest('button')&&(e.key==='Enter'||e.key===' ')&&e.target.matches(':focus-visible'))return;
++  const mapped={Enter:'ok',' ':'ok',Escape:'clear',Backspace:'clear',ArrowLeft:'4',ArrowRight:'6',ArrowUp:'up',ArrowDown:'down'}[e.key]||(keypad.includes(e.key)?e.key:null);
++  if(mapped){e.preventDefault();key(mapped);}else if(mode===1&&e.key.length===1){if(notice)smsView();const f=$('textarea');f.focus();f.setSelectionRange(f.value.length,f.value.length);}
++});
++select(0);
+diff --git a/index.html b/index.html
+index 2a4929f..b39c7c2 100644
+--- a/index.html
++++ b/index.html
+@@ -1,13 +1,24 @@
+ <!doctype html>
+ <html lang="ru">
+ <head>
+-  <meta charset="utf-8">
+-  <meta name="viewport" content="width=device-width, initial-scale=1">
+-  <title>Nokia 3310</title>
+-  <link rel="stylesheet" href="style.css">
+-  <script defer src="app.js"></script>
++<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Pocket Lab — Nokia 3310</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+ </head>
+ <body>
+-  <main id="app"></main>
+-</body>
+-</html>
++<header><div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path fill="currentColor" d="M3 3h20v4h5v17h-5v5H3zm5 5v10h15V8zm0 14v3h4v-3zm7 0v3h4v-3z"/></svg>Pocket Lab<span class="brand-sep"></span><small>DEVICE EMULATOR</small></div><div class="online"><i></i> Система онлайн</div></header>
++<main><section class="info"><div class="eyebrow"><b></b> КОЛЛЕКЦИЯ УСТРОЙСТВ <em>/ 001</em></div><h1>Nokia <span>3310</span></h1><p class="intro">Легендарный телефон в вашем браузере.</p>
++<h2>ФУНКЦИИ УСТРОЙСТВА</h2><nav id="modes"></nav>
++<div class="hint"><span class="keyboard">⌨</span><p>Используйте кнопки телефона<br>или клавиатуру компьютера.</p></div></section>
++<section class="stage" aria-label="Интерактивный телефон"><div class="stage-label"><i></i> DEVICE VIEW</div><div class="cross tr">+</div><div class="cross bl">+</div><div class="stage-id">FIG. 01</div>
++<div class="phone"><svg class="shell" viewBox="0 0 260 532" preserveAspectRatio="none" aria-hidden="true"><defs>
++<linearGradient id="body"><stop stop-color="#161b33"/><stop offset=".04" stop-color="#5a617d"/><stop offset=".09" stop-color="#3d435f"/><stop offset=".35" stop-color="#40445f"/><stop offset=".75" stop-color="#33374f"/><stop offset=".94" stop-color="#252a42"/><stop offset=".98" stop-color="#14182b"/><stop offset="1" stop-color="#555b73"/></linearGradient>
++<linearGradient id="silver" x2=".8" y2="1"><stop stop-color="#f0f0eb"/><stop offset=".28" stop-color="#bdbfbe"/><stop offset=".55" stop-color="#8f9497"/><stop offset=".82" stop-color="#cfd0c8"/><stop offset="1" stop-color="#7a7f85"/></linearGradient>
++<linearGradient id="glass" x2=".6" y2="1"><stop stop-color="#383e55"/><stop offset=".3" stop-color="#262b41"/><stop offset="1" stop-color="#191d2e"/></linearGradient></defs>
++<path d="M48 9Q130 -4 212 9Q244 14 249 57Q265 166 248 275Q239 337 242 400Q245 477 226 504Q210 530 132 530Q55 530 34 510Q12 494 17 403Q21 338 11 275Q-4 162 10 57Q14 18 48 9Z" fill="url(#body)" stroke="#676c82" stroke-width="2"/>
++<path d="M26 94Q31 72 56 68Q130 59 205 68Q231 73 234 95Q247 164 232 232Q225 256 211 272Q196 291 174 297Q123 320 66 293Q35 280 26 244Q11 175 26 94Z" fill="url(#silver)" stroke="#22273a" stroke-width="2"/>
++<path d="M36 97Q38 80 61 78Q131 71 200 78Q220 81 223 97Q235 153 222 214Q219 231 204 237Q130 256 55 237Q38 231 35 214Q24 155 36 97Z" fill="url(#glass)" stroke="#616574" stroke-width="2"/>
++</svg><div class="ear"><b></b><b></b><b></b><b></b><b></b></div><div class="logo">NOKIA</div>
++<div class="lcd"><div class="lcdbar"><span class="signal">▂▄▆█</span><span id="time">12:00</span><i class="battery"></i></div><div id="display"></div><div id="softlabel"></div></div>
++<button class="navkey ok" data-key="ok" aria-label="Выбрать"><i></i></button><button class="navkey clear" data-key="clear" aria-label="Назад или удалить">C</button><div class="rocker"><button data-key="up" aria-label="Вверх">▲</button><button data-key="down" aria-label="Вниз">▼</button></div><div id="keys"></div></div></section></main>
++<footer><span>POCKET LAB <b>/</b> NOKIA 3310</span><span>ЭМУЛЯТОР УСТРОЙСТВА <b>•</b> V1.0</span></footer>
++</body></html>
+diff --git a/style.css b/style.css
+index f1dd30b..65f12b2 100644
+--- a/style.css
++++ b/style.css
+@@ -1 +1,6 @@
+-/* styles */
++:root{color-scheme:dark;--lime:#c0f577;--muted:#9295a6;--line:#30323f;--mono:'SFMono-Regular',Consolas,'Courier New',monospace}*{box-sizing:border-box}body{margin:0;background:#11121a;color:#f3f3f7;font-family:Arial,Helvetica,sans-serif}button{font:inherit;cursor:pointer}button:focus-visible,textarea:focus-visible{outline:2px solid #a7d96c;outline-offset:3px}header,footer{max-width:1512px;margin:auto;padding:0 6vw;display:flex;align-items:center;justify-content:space-between}header{height:80px;border-bottom:1px solid var(--line);background:#13141d}.brand{display:flex;align-items:center;gap:11px;font-size:23px;font-weight:750;letter-spacing:-1px}.brand svg{color:var(--lime)}.brand small,.online,.eyebrow,h2,.stage-label,.stage-id,footer{font-family:var(--mono)}.brand small{font-size:10px;font-weight:500;letter-spacing:1.6px;color:#9194a3}.brand-sep{width:1px;height:20px;background:#353743;margin:0 6px}.online{display:flex;align-items:center;gap:10px;color:#b8bdba;font-size:11px}.online i,.stage-label i{width:6px;height:6px;background:var(--lime);display:inline-block;border-radius:50%;box-shadow:0 0 9px #c0f57744}
++main{width:min(1190px,88%);margin:38px auto;display:grid;grid-template-columns:1fr 1.12fr;gap:8%;align-items:center}.info{padding:18px 0}.eyebrow,h2{font-size:10px;letter-spacing:1.75px;font-weight:600}.eyebrow{display:flex;align-items:center;gap:10px;color:var(--lime)}.eyebrow b{width:22px;height:2px;background:var(--lime)}.eyebrow em{font-style:normal;color:#949889;letter-spacing:1px}h1{font-size:clamp(54px,5.6vw,84px);letter-spacing:-.07em;margin:19px 0 10px;line-height:1.06}h1 span{color:var(--lime)}.intro{color:#aaacbb;font-size:16px;line-height:1.6;margin:0}h2{color:#868b9d;margin:42px 0 16px}nav{display:grid;gap:10px}.mode{position:relative;text-align:left;background:#1a1b26;border:1px solid #303240;border-radius:10px;display:flex;align-items:center;gap:17px;padding:17px 19px;color:#eff0f5;min-height:80px}.mode:hover{background:#242531}.mode.selected{border-color:#869d56;background:linear-gradient(115deg,#272d24,#20251f)}.tile{background:#272936;color:#b4b6c8;width:43px;height:43px;display:grid;place-items:center;border-radius:8px}.tile svg{width:25px;height:25px}.selected .tile{color:var(--lime);background:#39442d}.mode strong{display:block;font-size:18px;margin-bottom:5px}.mode small{display:block;color:#9da1af;font-size:13px}.arrow{margin-left:auto;color:#777b8f;font-size:20px}.selected .arrow{color:var(--lime)}.hint{display:flex;gap:12px;align-items:center;color:#8f93a5;margin-top:22px}.keyboard{font-size:23px}.hint p{font-size:12px;line-height:1.5;margin:0}.stage{position:relative;min-height:610px;display:grid;place-items:center;border:1px solid #2e303d;border-radius:15px;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#31344777,transparent 65%),radial-gradient(#393b4a 1px,transparent 1px),#171923;background-size:auto,16px 16px,auto}.stage-label,.stage-id,.cross{position:absolute;font-size:10px;color:#878b9d;letter-spacing:1.2px}.stage-label{left:21px;top:20px;display:flex;align-items:center;gap:8px}.stage-label i{border-radius:0;width:5px;height:5px;background:#8f94aa}.cross{font:19px var(--mono);color:#54586a}.tr{right:18px;top:14px}.bl{left:19px;bottom:15px}.stage-id{bottom:20px;right:21px}
++.phone{position:relative;width:252px;height:516px;filter:drop-shadow(7px 17px 12px #080911a8);user-select:none}.shell{width:100%;height:100%;position:absolute}.ear{position:absolute;top:6.4%;left:34%;width:32%;display:flex;gap:4px;justify-content:center}.ear b{width:7px;height:16px;border-radius:4px;background:#13172b;box-shadow:inset 1px 2px 2px #090b17,1px 1px 1px #686e83}.ear b:first-child,.ear b:last-child{height:12px;margin-top:2px}.logo{position:absolute;top:15.5%;width:100%;text-align:center;font:bold 20px/1 Arial;letter-spacing:.7px;transform:scaleX(1.13);color:#e5e6e9}.lcd{position:absolute;left:15.4%;width:69.2%;top:20.9%;height:20.6%;background-color:#a9bd7a;background-image:repeating-linear-gradient(0deg,#465c2e0e 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#465c2e12 0 1px,transparent 1px 3px);border:3px solid #161c21;border-radius:5px;box-shadow:0 0 0 2px #515564,inset 2px 3px 6px #46533570;color:#293d20;padding:4px 6px;display:flex;flex-direction:column;font-family:var(--mono);overflow:hidden}.lcdbar{display:flex;align-items:center;justify-content:space-between;font:bold 10px var(--mono);height:12px}.signal{font-size:9px;letter-spacing:1px}.battery{width:18px;height:8px;border:1px solid;background:repeating-linear-gradient(90deg,#344528 0 4px,transparent 4px 5px);position:relative}.battery:after{content:'';position:absolute;right:-3px;top:1px;background:currentColor;width:2px;height:4px}#display{min-height:0;flex:1;display:grid;align-content:center;justify-items:center;position:relative;width:100%}#display strong{font:bold 19px/1.1 var(--mono);letter-spacing:-1.3px}#softlabel{text-align:center;border-top:1px solid #374b2a66;font:bold 11px/14px var(--mono)}canvas{width:100%;height:100%;position:absolute;image-rendering:pixelated}.snake-icon{width:59px;height:28px}.navkey,.rocker,#keys button{border:1px solid #222636;color:#272b43;background:linear-gradient(168deg,#f3f3ef,#bec2c5 64%,#8c929a);box-shadow:inset 1px 2px 2px #fff9,inset -1px -2px 2px #4f546791,0 2px 3px #101321}.navkey{position:absolute}.ok{top:47.7%;left:34%;width:32%;height:5.1%;border-radius:30% 30% 50% 50%}.ok i{display:block;margin:auto;width:31px;height:4px;background:#366197;border-radius:50%}.clear{top:51%;left:13%;width:19%;height:5%;border-radius:45%;transform:rotate(24deg);font:bold italic 17px Arial}.rocker{position:absolute;top:49.6%;right:12%;width:19%;height:7.5%;transform:rotate(-26deg);border-radius:45%;overflow:hidden;display:grid}.rocker button{color:#434960;border:0;background:transparent;font-size:11px;line-height:12px}.phone button:active{filter:brightness(.82)}#keys{position:absolute;top:60%;left:12%;width:76%;height:33%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:10px 8px}#keys button{padding:0;border-radius:48% 43% 47% 37%;font:bold italic 19px Arial;display:flex;align-items:center;justify-content:center;gap:2px}#keys small{font:700 8px Arial}#keys button:nth-child(3n+1){transform:rotate(10deg)}#keys button:nth-child(3n){transform:rotate(-10deg)}#keys button:nth-child(3n+2){transform:translateY(4px)}footer{min-height:62px;border-top:1px solid var(--line);font-size:9px;letter-spacing:1.6px;color:#848898}footer b{margin:0 6px;color:#646879}textarea{width:100%;height:44px;background:transparent;border:0;resize:none;color:inherit;font:bold 12px var(--mono);outline:0}.mini{font:bold 10px var(--mono)}#display .wave{height:30px;position:relative}#display .score{position:absolute;top:0;right:0;font:9px var(--mono)}
++@media(min-height:850px) and (min-width:801px){main{margin:5vh auto}.stage{min-height:min(72vh,730px)}.phone{width:280px;height:573px}}
++@media(max-width:850px){main{gap:4%;width:92%}.mode{padding:14px;gap:10px}.stage{min-height:575px}header,footer{padding:0 4%}}
++@media(max-width:680px){header{height:62px}.brand small,.brand-sep{display:none}main{grid-template-columns:1fr;margin:23px auto;gap:18px}.info{padding:0}.intro{font-size:14px}h1{margin:12px 0 5px}h2{margin:18px 0 10px}nav{grid-template-columns:repeat(3,1fr);gap:6px}.mode{justify-content:center;flex-direction:column;gap:6px;padding:9px 3px;min-height:60px}.mode strong{font-size:14px;margin:0}.mode small,.arrow,.hint{display:none}.tile{height:28px;width:33px}.tile svg{width:22px}.stage{min-height:565px}footer{font-size:8px;letter-spacing:.6px}}

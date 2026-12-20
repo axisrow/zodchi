@@ -1,0 +1,816 @@
+diff --git a/app.js b/app.js
+index 7be2f5f..f39c968 100644
+--- a/app.js
++++ b/app.js
+@@ -1 +1,510 @@
+-// app
++'use strict';
++
++const $ = id => document.getElementById(id);
++const tabs = [...document.querySelectorAll('.tab')];
++const modes = { snake: ['01', 'Змейка'], sms: ['02', 'SMS'], ring: ['03', 'Рингтон'] };
++let mode = 'snake';
++
++function readLocal(key) {
++  try { return localStorage.getItem(key) || ''; } catch { return ''; }
++}
++function writeLocal(key, value) {
++  try { localStorage.setItem(key, value); return true; } catch { return false; }
++}
++function setStatus(id, text, state) {
++  const el = $(id);
++  if (el.textContent !== text) el.textContent = text;
++  el.dataset.state = state;
++}
++function actionIcon(id, name) { $(id).setAttribute('href', '#i-' + name); }
++
++// A 5×7 bitmap alphabet. Each pair of hex digits is one row of pixels.
++const glyphs = {
++  A:'0e11111f111111', B:'1e11111e11111e', C:'0e11101010110e', D:'1e11111111111e', E:'1f10101e10101f', F:'1f10101e101010', G:'0e11101711110f', H:'1111111f111111', I:'0e04040404040e', J:'0702020212120c', K:'11121418141211', L:'1010101010101f', M:'111b1515111111', N:'11191513111111', O:'0e11111111110e', P:'1e11111e101010', Q:'0e11111115120d', R:'1e11111e141211', S:'0f10100e01011e', T:'1f040404040404', U:'1111111111110e', V:'11111111110a04', W:'1111111515150a', X:'11110a040a1111', Y:'11110a04040404', Z:'1f01020408101f',
++  'Б':'1f10101e11111e', 'Г':'1f101010101010', 'Д':'0e0a0a0a121f11', 'Ё':'0a001f101e101f', 'Ж':'1515150e151515', 'З':'1e01010601011e', 'И':'11111315191111', 'Й':'0a041113151911', 'Л':'07090909090911', 'П':'1f111111111111', 'У':'1111110f01011e', 'Ф':'040e1515150e04', 'Ц':'12121212121f01', 'Ч':'1111110f010101', 'Ш':'1515151515151f', 'Щ':'15151515151f01', 'Ъ':'1810101e11111e', 'Ы':'1111111d15151d', 'Ь':'1010101e11111e', 'Э':'1e01010701011e', 'Ю':'1215151d151512', 'Я':'0f11110f050911',
++  '0':'0e11131519110e', '1':'040c040404040e', '2':'0e11010204081f', '3':'1e01010601011e', '4':'02060a121f0202', '5':'1f10101e01011e', '6':'0608101e11110e', '7':'1f010204080808', '8':'0e11110e11110e', '9':'0e11110f01020c',
++  '.':'00000000000c0c', ',':'000000000c0c08', ':':'000c0c000c0c00', '!':'04040404040004', '?':'0e110102040004', '-':'0000001f000000', '+':'0004041f040400', '/':'01010204081010', '*':'00150e1f0e1500', '#':'0a0a1f0a1f0a0a', '@':'0e11171517100e'
++};
++const aliases = { 'А':'A', 'В':'B', 'Е':'E', 'К':'K', 'М':'M', 'Н':'H', 'О':'O', 'Р':'P', 'С':'C', 'Т':'T', 'Х':'X' };
++const lcd = $('lcd-screen').getContext('2d');
++const INK = '#26371e';
++const GLASS = '#b2c67b';
++const BAND = '#a7ba6d';
++const GRID = '#9eb36a';
++
++function pixelText(text, x, y, color = INK) {
++  lcd.fillStyle = color;
++  for (const ch of text) {
++    if (ch !== ' ') {
++      const upper = ch.toUpperCase();
++      const glyph = glyphs[aliases[upper] || upper] || glyphs['?'];
++      for (let row = 0; row < 7; row++) {
++        const bits = parseInt(glyph.slice(row * 2, row * 2 + 2), 16);
++        for (let col = 0; col < 5; col++) {
++          if (bits & (16 >> col)) lcd.fillRect(x + col, y + row, 1, 1);
++        }
++      }
++    }
++    x += 6;
++  }
++}
++function lcdHeader(title, number) {
++  lcd.fillStyle = BAND;
++  lcd.fillRect(0, 0, 84, 9);
++  lcd.fillStyle = INK;
++  for (let i = 0; i < 3; i++) lcd.fillRect(1 + i * 3, 5 - i * 2, 2, 2 + i * 2);
++  pixelText(title, 13, 1);
++  if (number !== undefined) {
++    pixelText(number, 66, 1);
++  } else {
++    lcd.fillRect(72, 2, 9, 6);
++    lcd.fillRect(81, 4, 2, 2);
++    lcd.fillStyle = GLASS;
++    lcd.fillRect(73, 3, 7, 4);
++    lcd.fillStyle = INK;
++    lcd.fillRect(74, 4, 5, 2);
++  }
++}
++function paintLCD() {
++  if (!lcd) return;
++  lcd.fillStyle = GLASS;
++  lcd.fillRect(0, 0, 84, 48);
++  if (mode === 'snake') paintSnake();
++  else if (mode === 'sms') paintSms();
++  else paintTone();
++}
++
++const COLS = 20;
++const ROWS = 9;
++const START = [[10,3],[9,3],[8,3],[7,3],[7,4],[7,5],[7,6],[6,6],[5,6],[4,6]];
++const directions = { ArrowUp: [0,-1], ArrowDown: [0,1], ArrowLeft: [-1,0], ArrowRight: [1,0] };
++const digitDirections = { '2':'ArrowUp', '4':'ArrowLeft', '6':'ArrowRight', '8':'ArrowDown' };
++const letterDirections = { w:'ArrowUp', a:'ArrowLeft', s:'ArrowDown', d:'ArrowRight' };
++const gameLabels = {
++  ready: ['Готова', 'Начать игру', 'play'],
++  playing: ['В игре', 'Пауза', 'pause'],
++  paused: ['Пауза', 'Продолжить', 'play'],
++  over: ['Игра окончена', 'Играть снова', 'play'],
++  won: ['Победа', 'Играть снова', 'play']
++};
++let trail, fruit, vector, queuedVector, points, gameState, gameTimer;
++let record = Math.max(0, Math.min(COLS * ROWS, parseInt(readLocal('nokia3310.record'), 10) || 0));
++const scoreText = score => String(score).padStart(3, '0');
++
++function resetGame() {
++  clearTimeout(gameTimer);
++  trail = START.map(cell => [...cell]);
++  fruit = [15, 3];
++  vector = directions.ArrowRight;
++  queuedVector = null;
++  points = 0;
++  gameState = 'ready';
++}
++function syncGame() {
++  const [status, action, icon] = gameLabels[gameState];
++  setStatus('game-status', status, gameState);
++  $('snake-action').textContent = action;
++  actionIcon('snake-icon', icon);
++  $('score').textContent = scoreText(points);
++  $('record').textContent = scoreText(record);
++  if (mode === 'snake') paintLCD();
++}
++function paintSnake() {
++  lcdHeader('ЗМЕЙКА', scoreText(points));
++  lcd.fillStyle = GRID;
++  lcd.fillRect(0, 9, 84, 1);
++  for (let y = 0; y < ROWS; y++) {
++    for (let x = 0; x < COLS; x++) lcd.fillRect(3 + 4 * x, 12 + 4 * y, 1, 1);
++  }
++  lcd.fillStyle = INK;
++  for (const [x, y] of trail) lcd.fillRect(2 + 4 * x, 11 + 4 * y, 4, 4);
++  if (fruit) {
++    const [x, y] = fruit;
++    lcd.fillRect(4 + 4 * x, 11 + 4 * y, 1, 1);
++    lcd.fillRect(2 + 4 * x, 12 + 4 * y, 4, 2);
++    lcd.fillRect(3 + 4 * x, 14 + 4 * y, 2, 1);
++  }
++  lcd.fillStyle = GLASS;
++  lcd.fillRect(3 + 4 * trail[0][0] + (vector[0] > 0 ? 1 : 0), 12 + 4 * trail[0][1] + (vector[1] > 0 ? 1 : 0), 1, 1);
++  const message = { paused:'ПАУЗА', over:'ФИНИШ', won:'ПОБЕДА' }[gameState];
++  if (message) {
++    const width = message.length * 6 + 7;
++    const x = Math.floor((84 - width) / 2);
++    lcd.fillStyle = INK;
++    lcd.fillRect(x, 21, width, 15);
++    lcd.fillStyle = GLASS;
++    lcd.fillRect(x + 1, 22, width - 2, 13);
++    pixelText(message, x + 4, 25);
++  }
++}
++function placeFruit() {
++  const empty = [];
++  for (let y = 0; y < ROWS; y++) {
++    for (let x = 0; x < COLS; x++) {
++      if (!trail.some(([sx, sy]) => x === sx && y === sy)) empty.push([x, y]);
++    }
++  }
++  return empty.length ? empty[Math.floor(Math.random() * empty.length)] : null;
++}
++function queueTick() { gameTimer = setTimeout(tickSnake, Math.max(95, 235 - points * 8)); }
++function tickSnake() {
++  if (gameState !== 'playing') return;
++  vector = queuedVector || vector;
++  queuedVector = null;
++  const x = trail[0][0] + vector[0];
++  const y = trail[0][1] + vector[1];
++  const eating = fruit && x === fruit[0] && y === fruit[1];
++  const occupied = eating ? trail : trail.slice(0, -1);
++  if (x < 0 || y < 0 || x >= COLS || y >= ROWS || occupied.some(([sx, sy]) => x === sx && y === sy)) {
++    gameState = 'over';
++    syncGame();
++    return;
++  }
++  trail.unshift([x, y]);
++  if (eating) {
++    points++;
++    if (points > record) {
++      record = points;
++      writeLocal('nokia3310.record', String(record));
++    }
++    fruit = placeFruit();
++    if (!fruit) gameState = 'won';
++    syncGame();
++  } else {
++    trail.pop();
++    paintLCD();
++  }
++  if (gameState === 'playing') queueTick();
++}
++function pauseGame() {
++  if (gameState !== 'playing') return;
++  clearTimeout(gameTimer);
++  queuedVector = null;
++  gameState = 'paused';
++  syncGame();
++}
++function toggleGame() {
++  if (gameState === 'playing') { pauseGame(); return; }
++  if (gameState !== 'paused') resetGame();
++  gameState = 'playing';
++  syncGame();
++  queueTick();
++}
++function steer(key) {
++  const next = directions[key];
++  if (!next || gameState !== 'playing' || queuedVector) return;
++  if (next === vector || (next[0] + vector[0] === 0 && next[1] + vector[1] === 0)) return;
++  queuedVector = next;
++}
++
++const sms = $('sms-text');
++const tapLetters = { '1':'.,?!1', '2':'абвг2', '3':'деёжз3', '4':'ийкл4', '5':'мноп5', '6':'рсту6', '7':'фхцч7', '8':'шщъы8', '9':'ьэюя9', '0':' 0', '*':'@+-*' };
++const draftKey = 'nokia3310.draft';
++sms.value = readLocal(draftKey).slice(0, sms.maxLength);
++sms.setSelectionRange(sms.value.length, sms.value.length);
++let savedDraft = !!sms.value;
++let caps = false;
++let pendingTap = null;
++
++function syncSms() {
++  $('sms-count').textContent = sms.value.length + ' / ' + sms.maxLength;
++  $('sms-save').disabled = !sms.value.trim();
++  $('sms-clear').disabled = !sms.value;
++  $('sms-case').textContent = caps ? 'АБВ' : 'абв';
++  setStatus('sms-status', savedDraft ? 'Сохранено' : 'Черновик', savedDraft ? 'saved' : 'ready');
++  if (mode === 'sms') paintLCD();
++}
++function paintSms() {
++  lcdHeader(savedDraft ? 'СОХРАНЕНО' : 'SMS');
++  lcd.fillStyle = BAND;
++  for (let y = 20; y < 48; y += 9) lcd.fillRect(3, y, 78, 1);
++  if (!sms.value) {
++    pixelText('НАБЕРИТЕ', 3, 12, '#5e7543');
++    pixelText('ТЕКСТ', 3, 21, '#5e7543');
++    return;
++  }
++  const rows = [[]];
++  for (const ch of sms.value) {
++    if (ch === '\n') { rows.push([]); continue; }
++    if (rows[rows.length - 1].length === 13) rows.push([]);
++    rows[rows.length - 1].push(ch);
++  }
++  rows.slice(-4).forEach((row, i) => pixelText(row.join(''), 3, 12 + i * 9));
++}
++function editedSms() {
++  savedDraft = false;
++  $('sms-feedback').textContent = '';
++  syncSms();
++}
++function typeOnPhone(key) {
++  if (key === '#') { caps = !caps; pendingTap = null; syncSms(); return; }
++  const letters = tapLetters[key];
++  if (!letters) return;
++  const from = sms.selectionStart;
++  const to = sms.selectionEnd;
++  const now = performance.now();
++  const repeat = pendingTap && pendingTap.key === key && pendingTap.end === from && from === to && now - pendingTap.time < 900;
++  const start = repeat ? pendingTap.start : from;
++  const index = repeat ? (pendingTap.index + 1) % letters.length : 0;
++  const glyph = caps ? letters[index].toUpperCase() : letters[index];
++  if (sms.value.length - (to - start) + glyph.length > sms.maxLength) return;
++  sms.setRangeText(glyph, start, to, 'end');
++  pendingTap = { key, index, start, end: sms.selectionEnd, time: now };
++  editedSms();
++}
++function eraseOnPhone() {
++  pendingTap = null;
++  let start = sms.selectionStart;
++  const end = sms.selectionEnd;
++  if (start === end && start > 0) {
++    const previous = Array.from(sms.value.slice(0, start)).pop();
++    start -= previous.length;
++  }
++  if (start === end) return;
++  sms.setRangeText('', start, end, 'end');
++  editedSms();
++}
++function saveSms() {
++  if (!sms.value.trim()) return;
++  pendingTap = null;
++  const stored = writeLocal(draftKey, sms.value);
++  savedDraft = true;
++  $('sms-feedback').textContent = stored ? 'Черновик сохранён на этом устройстве.' : 'Черновик сохранён до закрытия страницы.';
++  syncSms();
++}
++
++// Monophonic ringtone sequence: MIDI pitch and duration in beats.
++const melody = [[76,1],[74,1],[66,2],[68,2],[73,1],[71,1],[62,2],[64,2],[71,1],[69,1],[61,2],[64,2],[69,4]];
++const beat = .17;
++const noteTimes = [];
++const tuneLength = melody.reduce((time, [, beats]) => { noteTimes.push(time); return time + beats * beat; }, 0);
++const bars = melody.map(([pitch]) => {
++  const bar = document.createElement('span');
++  bar.className = 'note-bar';
++  bar.style.setProperty('--pitch', (26 + (pitch - 61) * 4.5) + '%');
++  $('note-bars').append(bar);
++  return bar;
++});
++let audioContext, toneFrame;
++let voices = [];
++let toneState = 'idle';
++let toneTicket = 0;
++let toneIndex = -1;
++let toneRatio = 0;
++
++function paintTone() {
++  lcdHeader('МЕЛОДИЯ');
++  melody.forEach(([pitch], i) => {
++    const height = 7 + Math.round((pitch - 61) * 1.12);
++    lcd.fillStyle = i === toneIndex ? INK : i < toneIndex ? '#526c36' : '#7b9450';
++    lcd.fillRect(4 + i * 6, 39 - height, 4, height);
++    if (i === toneIndex) lcd.fillRect(5 + i * 6, 40, 2, 1);
++  });
++  lcd.fillStyle = GRID;
++  lcd.fillRect(3, 44, 78, 2);
++  lcd.fillStyle = INK;
++  lcd.fillRect(3, 44, Math.floor(78 * toneRatio), 2);
++}
++function toneVisual(index, ratio) {
++  if (index !== toneIndex) {
++    toneIndex = index;
++    bars.forEach((bar, i) => {
++      bar.classList.toggle('is-current', i === index);
++      bar.classList.toggle('is-passed', i < index);
++    });
++    $('tone-counter').textContent = String(Math.min(index + 1, melody.length)).padStart(2, '0') + ' / ' + melody.length;
++  }
++  toneRatio = ratio;
++  $('tone-progress').style.transform = 'scaleX(' + ratio + ')';
++  if (mode === 'ring') paintLCD();
++}
++function syncTone() {
++  const busy = toneState !== 'idle';
++  setStatus('tone-status', toneState === 'loading' ? 'Подготовка' : busy ? 'Звучит' : 'Готов', toneState);
++  $('tone-action').textContent = busy ? 'Остановить' : 'Воспроизвести';
++  actionIcon('tone-icon', busy ? 'stop' : 'play');
++}
++function stopTone(completed = false) {
++  toneTicket++;
++  cancelAnimationFrame(toneFrame);
++  for (const [osc, amp] of voices) {
++    try { osc.stop(); } catch { /* already stopped */ }
++    osc.disconnect();
++    amp.disconnect();
++  }
++  voices = [];
++  toneState = 'idle';
++  syncTone();
++  toneVisual(completed ? melody.length : -1, completed ? 1 : 0);
++}
++function scheduleMelody(context, start) {
++  melody.forEach(([pitch, beats], i) => {
++    const osc = context.createOscillator();
++    const amp = context.createGain();
++    const at = start + noteTimes[i];
++    const off = at + beats * beat * .88;
++    osc.type = 'square';
++    osc.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
++    amp.gain.setValueAtTime(.0001, at);
++    amp.gain.linearRampToValueAtTime(.075, at + .009);
++    amp.gain.exponentialRampToValueAtTime(.037, off - .022);
++    amp.gain.exponentialRampToValueAtTime(.0001, off);
++    osc.connect(amp).connect(context.destination);
++    voices.push([osc, amp]);
++    osc.start(at);
++    osc.stop(off);
++  });
++}
++async function toggleTone() {
++  if (toneState !== 'idle') { stopTone(); return; }
++  const ticket = ++toneTicket;
++  toneState = 'loading';
++  syncTone();
++  toneVisual(-1, 0);
++  const Audio = window.AudioContext || window.webkitAudioContext;
++  let context;
++  try {
++    if (Audio) {
++      audioContext ||= new Audio();
++      await audioContext.resume();
++      if (audioContext.state === 'running') context = audioContext;
++    }
++  } catch { /* The visual sequence still works without audio. */ }
++  if (ticket !== toneTicket || mode !== 'ring') return;
++  let clock = () => performance.now() / 1000;
++  let start;
++  if (context) {
++    try {
++      start = context.currentTime + .035;
++      scheduleMelody(context, start);
++      clock = () => context.currentTime;
++    } catch {
++      for (const [osc, amp] of voices) { osc.disconnect(); amp.disconnect(); }
++      voices = [];
++      context = undefined;
++    }
++  }
++  if (!context) start = clock();
++  $('tone-hint').textContent = context ? 'Монофония · 13 нот' : 'Звук недоступен. Ноты показаны без звука.';
++  toneState = 'playing';
++  syncTone();
++  function frame() {
++    if (ticket !== toneTicket) return;
++    const elapsed = clock() - start;
++    if (elapsed >= tuneLength) { stopTone(true); return; }
++    let index = -1;
++    while (index + 1 < noteTimes.length && noteTimes[index + 1] <= elapsed) index++;
++    toneVisual(index, Math.max(0, elapsed / tuneLength));
++    toneFrame = requestAnimationFrame(frame);
++  }
++  frame();
++}
++
++function selectMode(next) {
++  if (next !== mode) {
++    if (mode === 'snake') pauseGame();
++    if (mode === 'ring') stopTone();
++    pendingTap = null;
++    mode = next;
++  }
++  for (const tab of tabs) {
++    const active = tab.dataset.mode === mode;
++    tab.setAttribute('aria-selected', String(active));
++    tab.tabIndex = active ? 0 : -1;
++    $(tab.getAttribute('aria-controls')).hidden = !active;
++  }
++  $('mode-index').textContent = modes[mode][0];
++  $('lcd-mode').textContent = modes[mode][1];
++  paintLCD();
++}
++function activate() {
++  if (mode === 'snake') toggleGame();
++  else if (mode === 'sms') saveSms();
++  else toggleTone();
++}
++function back() {
++  if (mode === 'sms') eraseOnPhone();
++  else if (mode === 'ring') stopTone();
++  else if (gameState === 'playing') pauseGame();
++  else { resetGame(); syncGame(); }
++}
++for (const tab of tabs) {
++  tab.addEventListener('click', () => selectMode(tab.dataset.mode));
++  tab.addEventListener('keydown', event => {
++    const current = tabs.indexOf(tab);
++    let next;
++    if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
++    else if (event.key === 'ArrowLeft') next = (current + tabs.length - 1) % tabs.length;
++    else if (event.key === 'Home') next = 0;
++    else if (event.key === 'End') next = tabs.length - 1;
++    else return;
++    event.preventDefault();
++    selectMode(tabs[next].dataset.mode);
++    tabs[next].focus();
++  });
++}
++for (const button of document.querySelectorAll('[data-dir]')) {
++  button.addEventListener('click', () => {
++    if (mode === 'snake') steer(button.dataset.dir);
++    else if (mode === 'sms') {
++      pendingTap = null;
++      const pos = button.dataset.dir === 'ArrowUp' ? Math.max(0, sms.selectionStart - 1) : Math.min(sms.value.length, sms.selectionEnd + 1);
++      sms.setSelectionRange(pos, pos);
++    }
++  });
++}
++for (const button of document.querySelectorAll('[data-key]')) {
++  button.addEventListener('click', () => {
++    const key = button.dataset.key;
++    if (mode === 'snake') steer(digitDirections[key]);
++    else if (mode === 'sms') typeOnPhone(key);
++  });
++}
++$('phone-ok').addEventListener('click', activate);
++$('phone-clear').addEventListener('click', back);
++$('snake-toggle').addEventListener('click', toggleGame);
++$('tone-toggle').addEventListener('click', toggleTone);
++$('sms-save').addEventListener('click', saveSms);
++$('sms-clear').addEventListener('click', () => {
++  sms.value = '';
++  pendingTap = null;
++  writeLocal(draftKey, '');
++  editedSms();
++  sms.focus();
++});
++sms.addEventListener('input', () => { pendingTap = null; editedSms(); });
++sms.addEventListener('pointerdown', () => { pendingTap = null; });
++document.addEventListener('keydown', event => {
++  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
++  const target = event.target instanceof Element ? event.target : null;
++  if (target?.closest('input, textarea, select, [contenteditable]')) return;
++  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
++  if (mode === 'snake' && gameState === 'playing' && !target?.closest('.tab')) {
++    const dir = letterDirections[key] || digitDirections[key] || key;
++    if (directions[dir]) { event.preventDefault(); if (!event.repeat) steer(dir); return; }
++  }
++  if (mode === 'sms' && (tapLetters[key] || key === '#' || key === 'Backspace')) {
++    event.preventDefault();
++    if (!event.repeat) { if (key === 'Backspace') eraseOnPhone(); else typeOnPhone(key); }
++    return;
++  }
++  if (key === 'Escape') {
++    if (mode === 'snake') pauseGame();
++    if (mode === 'ring' && toneState !== 'idle') stopTone();
++  }
++  if ((key === 'Enter' || (key === ' ' && mode === 'snake')) && !target?.closest('button, a')) {
++    event.preventDefault();
++    if (!event.repeat) activate();
++  }
++});
++document.addEventListener('visibilitychange', () => {
++  if (document.hidden) {
++    pauseGame();
++    if (toneState !== 'idle') stopTone();
++  }
++});
++resetGame();
++syncGame();
++syncSms();
++syncTone();
++selectMode('snake');
+diff --git a/index.html b/index.html
+index 2a4929f..49636c9 100644
+--- a/index.html
++++ b/index.html
+@@ -8,6 +8,120 @@
+   <script defer src="app.js"></script>
+ </head>
+ <body>
+-  <main id="app"></main>
++  <svg class='symbols' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'>
++    <symbol id='i-phone' viewBox='0 0 24 24'><path d='M8 2h8l3 3v14l-3 3H8l-3-3V5zM8 6h8v6H8zM9 16h.01m3 0h.01m3 0h.01m-6 3h.01m3 0h.01m3 0h.01'/></symbol>
++    <symbol id='i-panel' viewBox='0 0 24 24'><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 9h18m-11 0v11M6 6.5h.01m3 0h.01'/></symbol>
++    <symbol id='i-snake' viewBox='0 0 24 24'><path d='M3 19h9v-5H5V5h14v6h-4V8m4-3h2m-2 6h2'/></symbol>
++    <symbol id='i-mail' viewBox='0 0 24 24'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='m4 7 8 6 8-6'/></symbol>
++    <symbol id='i-wave' viewBox='0 0 24 24'><path d='M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4'/></symbol>
++    <symbol id='i-target' viewBox='0 0 24 24'><rect x='5' y='5' width='14' height='14' rx='2'/><path d='M12 2v5m0 10v5M2 12h5m10 0h5m-10 0h.01'/></symbol>
++    <symbol id='i-trophy' viewBox='0 0 24 24'><path d='M8 4h8v7a4 4 0 0 1-8 0zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 3v5m-4 0h8'/></symbol>
++    <symbol id='i-play' viewBox='0 0 24 24'><path d='m8 4 12 8-12 8z' fill='currentColor' stroke='none'/></symbol>
++    <symbol id='i-pause' viewBox='0 0 24 24'><path d='M8 5v14m8-14v14' stroke-width='3'/></symbol>
++    <symbol id='i-stop' viewBox='0 0 24 24'><rect x='6' y='6' width='12' height='12' rx='1' fill='currentColor' stroke='none'/></symbol>
++    <symbol id='i-save' viewBox='0 0 24 24'><path d='M5 4h12l3 3v13H4V4zm3 0v6h8V4m1 16v-6H7v6'/></symbol>
++  </svg>
++  <header class='topbar'>
++    <div class='wrap topbar-inner'>
++      <div class='identity'><span class='identity-mark'><svg class='icon' aria-hidden='true'><use href='#i-phone'></use></svg></span><span>Ретротерминал</span></div>
++      <div class='system-status'><span class='led' aria-hidden='true'></span> Устройство включено</div>
++    </div>
++  </header>
++  <main id='app' class='wrap'>
++    <section class='hero' aria-labelledby='page-title'>
++      <div><p class='kicker'>Интерактивный эмулятор</p><h1 id='page-title'>Nokia <span>3310</span></h1></div>
++      <p class='hero-copy'>Карманная классика с рабочими клавишами. Сыграйте в Змейку, наберите SMS или включите знакомую мелодию.</p>
++    </section>
++    <div class='workspace'>
++      <section class='stage' aria-label='Виртуальный телефон Nokia 3310'>
++        <div class='stage-top' aria-hidden='true'><span><span class='tiny-square'></span> Устройство</span><span>Вид спереди</span></div>
++        <div class='guides' aria-hidden='true'></div>
++        <div class='orbits' aria-hidden='true'></div>
++        <div class='callout callout-screen' aria-hidden='true'><span>01 / LCD</span><small>84 × 48 PX</small></div>
++        <div class='callout callout-keys' aria-hidden='true'><span>02 / Клавиши</span><small>0–9 / * #</small></div>
++        <div class='phone'>
++          <svg class='phone-art' viewBox='0 0 276 550' aria-hidden='true'>
++            <defs>
++              <linearGradient id='shell-edge' x1='0%' y1='0%' x2='100%' y2='65%'><stop stop-color='#637899'/><stop offset='.22' stop-color='#2d405e'/><stop offset='.62' stop-color='#16263c'/><stop offset='.83' stop-color='#344666'/><stop offset='1' stop-color='#121b2c'/></linearGradient>
++              <linearGradient id='shell-front' x1='15%' y1='0%' x2='85%' y2='100%'><stop stop-color='#56739a'/><stop offset='.29' stop-color='#3b557d'/><stop offset='.76' stop-color='#2d4366'/><stop offset='1' stop-color='#1b2b47'/></linearGradient>
++              <linearGradient id='faceplate' x1='12%' y1='0%' x2='78%' y2='100%'><stop stop-color='#e0e7eb'/><stop offset='.36' stop-color='#aebdcc'/><stop offset='.74' stop-color='#8295ac'/><stop offset='1' stop-color='#a8bacd'/></linearGradient>
++              <linearGradient id='key-well' x2='0%' y2='100%'><stop stop-color='#283d60'/><stop offset='1' stop-color='#243752'/></linearGradient>
++            </defs>
++            <path d='M79 12C111 6 165 6 197 12C236 17 258 37 265 76C272 111 269 153 261 219C256 273 258 330 262 387C267 448 251 486 235 510C210 539 179 542 138 544C97 542 66 539 41 510C25 486 9 448 14 387C18 330 20 273 15 219C7 153 4 111 11 76C18 37 40 17 79 12Z' fill='url(#shell-edge)' stroke='#0b1321' stroke-width='3'/>
++            <path d='M81 22Q138 11 195 22C231 28 248 47 254 79C260 113 255 163 249 221C243 280 247 350 250 392C254 445 240 484 224 501C201 525 176 530 138 532C100 530 75 525 52 501C36 484 22 445 26 392C29 350 33 280 27 221C21 163 16 113 22 79C28 47 45 28 81 22Z' fill='url(#shell-front)' stroke='#5d7598' stroke-opacity='.65' stroke-width='1.5'/>
++            <path d='M34 61C25 91 26 120 30 157M245 65C252 93 251 124 248 155M32 425C33 461 48 495 72 507M244 427C243 461 228 494 205 509' fill='none' stroke='#a2bbd4' stroke-opacity='.24' stroke-width='2' stroke-linecap='round'/>
++            <path d='M59 81Q138 72 217 81C234 84 241 96 240 115L233 194C231 219 221 239 202 250Q138 285 74 250C55 239 45 219 43 194L36 115C35 96 42 84 59 81Z' fill='url(#faceplate)' stroke='#192940' stroke-width='2'/>
++            <path d='M43 101C46 90 52 86 63 84Q138 76 213 84C224 86 230 90 233 101' fill='none' stroke='#f0f6f7' stroke-opacity='.72' stroke-linecap='round'/>
++            <path d='M49 283C66 275 99 278 138 278C177 278 210 275 227 283C242 311 243 447 226 484C217 504 177 507 138 507C99 507 59 504 50 484C33 447 34 311 49 283Z' fill='url(#key-well)' stroke='#6983a9' stroke-opacity='.38'/>
++            <rect x='113' y='35' width='50' height='8' rx='4' fill='#253a57' stroke='#7791b1' stroke-opacity='.56'/>
++            <path d='M119 39h5m6 0h5m6 0h5m6 0h5' stroke='#101d31' stroke-width='2.6' stroke-linecap='round'/>
++            <ellipse cx='138' cy='518' rx='3.7' ry='2.5' fill='#132034' stroke='#546c8e'/>
++          </svg>
++          <span class='phone-brand' aria-hidden='true'>NOKIA</span>
++          <div class='lcd-frame'><div class='lcd-glass'><canvas id='lcd-screen' width='84' height='48' role='img' aria-label='Монохромный пиксельный экран Nokia 3310'></canvas></div></div>
++          <div class='softkeys' role='group' aria-label='Клавиши управления телефоном'>
++            <button type='button' id='phone-clear' class='soft-key clear-key' aria-label='C — назад или удалить символ'>C</button>
++            <button type='button' id='phone-ok' class='soft-key ok-key' aria-label='OK — выполнить действие'>OK</button>
++            <div class='rocker'><button type='button' class='soft-key' data-dir='ArrowUp' aria-label='Вверх'>▴</button><button type='button' class='soft-key' data-dir='ArrowDown' aria-label='Вниз'>▾</button></div>
++          </div>
++          <div class='keypad' role='group' aria-label='Цифровые клавиши телефона'>
++            <button type='button' class='number-key' data-key='1'><b>1</b><small>.,?!</small></button>
++            <button type='button' class='number-key' data-key='2'><b>2</b><small>АБВГ</small></button>
++            <button type='button' class='number-key' data-key='3'><b>3</b><small>ДЕЁЖЗ</small></button>
++            <button type='button' class='number-key' data-key='4'><b>4</b><small>ИЙКЛ</small></button>
++            <button type='button' class='number-key' data-key='5'><b>5</b><small>МНОП</small></button>
++            <button type='button' class='number-key' data-key='6'><b>6</b><small>РСТУ</small></button>
++            <button type='button' class='number-key' data-key='7'><b>7</b><small>ФХЦЧ</small></button>
++            <button type='button' class='number-key' data-key='8'><b>8</b><small>ШЩЪЫ</small></button>
++            <button type='button' class='number-key' data-key='9'><b>9</b><small>ЬЭЮЯ</small></button>
++            <button type='button' class='number-key' data-key='*' aria-label='Звёздочка — символы'><b>*</b><small>+−</small></button>
++            <button type='button' class='number-key' data-key='0' aria-label='0 — пробел'><b>0</b><small>␣</small></button>
++            <button type='button' class='number-key' data-key='#' aria-label='Решётка — сменить регистр'><b>#</b><small>Аа</small></button>
++          </div>
++        </div>
++        <div class='stage-bottom'><span><span class='led' aria-hidden='true'></span> LCD активен</span><span>Режим / <b id='lcd-mode'>Змейка</b></span></div>
++      </section>
++      <section class='console' aria-labelledby='console-title'>
++        <header class='console-head'><div><svg class='icon' aria-hidden='true'><use href='#i-panel'></use></svg><h2 id='console-title'>Панель управления</h2></div><span class='mode-count' aria-hidden='true'><b id='mode-index'>01</b> / 03</span></header>
++        <div class='tabs' role='tablist' aria-label='Режимы телефона'>
++          <button type='button' class='tab' id='tab-snake' role='tab' aria-selected='true' aria-controls='panel-snake' data-mode='snake'><svg class='icon' aria-hidden='true'><use href='#i-snake'></use></svg>Змейка</button>
++          <button type='button' class='tab' id='tab-sms' role='tab' aria-selected='false' aria-controls='panel-sms' tabindex='-1' data-mode='sms'><svg class='icon' aria-hidden='true'><use href='#i-mail'></use></svg>SMS</button>
++          <button type='button' class='tab' id='tab-ring' role='tab' aria-selected='false' aria-controls='panel-ring' tabindex='-1' data-mode='ring'><svg class='icon' aria-hidden='true'><use href='#i-wave'></use></svg>Рингтон</button>
++        </div>
++        <section class='panel' id='panel-snake' role='tabpanel' aria-labelledby='tab-snake'>
++          <div class='panel-meta'><span class='eyebrow'>01 / Игра</span><span class='status' id='game-status' role='status'>Готова</span></div>
++          <h3>Змейка</h3>
++          <p class='description'>Собирайте яблоки и растите. Не врезайтесь в стены и собственный хвост.</p>
++          <div class='stats'>
++            <div class='metric'><span>Счёт</span><svg class='icon' aria-hidden='true'><use href='#i-target'></use></svg><strong id='score'>000</strong></div>
++            <div class='metric'><span>Рекорд</span><svg class='icon' aria-hidden='true'><use href='#i-trophy'></use></svg><strong id='record'>000</strong></div>
++          </div>
++          <button type='button' class='primary' id='snake-toggle'><svg class='icon' aria-hidden='true'><use id='snake-icon' href='#i-play'></use></svg><span id='snake-action'>Начать игру</span><kbd aria-hidden='true'>↵</kbd></button>
++          <div class='panel-bottom'><div class='tip'>
++            <div class='direction-keys' role='group' aria-label='Направление движения'><button type='button' data-dir='ArrowLeft' aria-label='Влево'>←</button><button type='button' data-dir='ArrowUp' aria-label='Вверх'>↑</button><button type='button' data-dir='ArrowDown' aria-label='Вниз'>↓</button><button type='button' data-dir='ArrowRight' aria-label='Вправо'>→</button></div>
++            <p>Стрелки или <b>2 / 4 / 6 / 8</b> на корпусе</p>
++          </div></div>
++        </section>
++        <section class='panel' id='panel-sms' role='tabpanel' aria-labelledby='tab-sms' hidden>
++          <div class='panel-meta'><span class='eyebrow'>02 / Сообщение</span><span class='status' id='sms-status'>Черновик</span></div>
++          <h3>Новое SMS</h3>
++          <p class='description'>Печатайте здесь или нажимайте одну и ту же цифру на телефоне, чтобы перебрать её буквы.</p>
++          <div class='sms-editor'><div class='editor-head'><label for='sms-text'>Текст сообщения</label><span id='sms-count'>0 / 160</span></div><textarea id='sms-text' maxlength='160' rows='3' placeholder='Напишите сообщение…' aria-describedby='sms-help'></textarea></div>
++          <div class='sms-actions'><button type='button' class='primary' id='sms-save' disabled><svg class='icon' aria-hidden='true'><use href='#i-save'></use></svg>Сохранить черновик</button><button type='button' class='secondary' id='sms-clear' disabled>Очистить</button></div>
++          <p class='feedback' id='sms-feedback' role='status'></p>
++          <div class='panel-bottom'><div class='tip' id='sms-help'><kbd>#</kbd><p>Регистр: <b id='sms-case'>абв</b></p><kbd>C</kbd><p>Удалить символ</p></div></div>
++        </section>
++        <section class='panel' id='panel-ring' role='tabpanel' aria-labelledby='tab-ring' hidden>
++          <div class='panel-meta'><span class='eyebrow'>03 / Звук</span><span class='status' id='tone-status'>Готов</span></div>
++          <h3>Nokia Tune</h3>
++          <p class='description'>Включите классический рингтон. Полосы показывают высоту нот, а подсветка отмечает текущую.</p>
++          <div class='visualizer' aria-hidden='true'><div class='viz-head'><span>Последовательность нот</span><span id='tone-counter'>00 / 13</span></div><div class='note-bars' id='note-bars'></div><div class='viz-track'><span id='tone-progress'></span></div></div>
++          <button type='button' class='primary' id='tone-toggle'><svg class='icon' aria-hidden='true'><use id='tone-icon' href='#i-play'></use></svg><span id='tone-action'>Воспроизвести</span><kbd aria-hidden='true'>↵</kbd></button>
++          <div class='panel-bottom'><div class='tip'><svg class='icon' aria-hidden='true'><use href='#i-wave'></use></svg><p id='tone-hint' role='status'>Монофония · 13 нот</p></div></div>
++        </section>
++      </section>
++    </div>
++  </main>
++  <footer class='wrap page-footer'><span>Nokia 3310 <i>/</i> Эмулятор</span><span>Управление с клавиатуры и кнопками телефона</span></footer>
+ </body>
+ </html>
+diff --git a/style.css b/style.css
+index f1dd30b..18c5966 100644
+--- a/style.css
++++ b/style.css
+@@ -1 +1,168 @@
+-/* styles */
++:root {
++  color-scheme: dark;
++  --bg: #0c1016;
++  --surface: #141a23;
++  --line: #293443;
++  --text: #edf2f6;
++  --muted: #a4b0bf;
++  --dim: #8290a3;
++  --acid: #d3fa82;
++  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
++}
++*, *::before, *::after { box-sizing: border-box; }
++[hidden] { display: none !important; }
++body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 30% 0%, #171f2b 0, transparent 54rem), var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
++button, textarea { font: inherit; }
++button { cursor: pointer; touch-action: manipulation; }
++button:disabled { cursor: default; }
++button:focus-visible, textarea:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
++.symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
++.icon { width: 19px; height: 19px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
++.wrap { width: min(1264px, calc(100% - 88px)); margin-inline: auto; }
++.topbar { background: #10151de8; border-bottom: 1px solid #27313f; }
++.topbar-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
++.identity { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 720; letter-spacing: -.025em; }
++.identity-mark { width: 34px; height: 34px; display: grid; place-items: center; color: var(--acid); border: 1px solid #48593d; border-radius: 8px; background: #253026; }
++.identity-mark .icon { width: 19px; height: 19px; }
++.system-status, .kicker, .stage-top, .stage-bottom, .callout, .eyebrow, .status, .mode-count, .metric > span, .editor-head, .viz-head, .page-footer { font-family: var(--mono); text-transform: uppercase; letter-spacing: .1em; }
++.system-status { display: flex; align-items: center; gap: 8px; color: #b6c3b4; font-size: 10px; }
++.led { display: inline-block; flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--acid); box-shadow: 0 0 9px #bceb6880; }
++.hero { display: flex; align-items: end; justify-content: space-between; gap: 28px; padding: 29px 0 28px; }
++.kicker { display: flex; align-items: center; gap: 10px; color: #a7bd96; margin: 0; font-size: 11px; }
++.kicker::before { content: ''; width: 18px; height: 1px; background: var(--acid); }
++.hero h1 { margin: 8px 0 0; font-size: clamp(54px, 7vw, 86px); letter-spacing: -.08em; line-height: .96; font-weight: 790; white-space: nowrap; }
++.hero h1 span { color: var(--acid); }
++.hero-copy { max-width: 345px; margin: 0 0 3px; padding-left: 16px; border-left: 1px solid #596b4b; color: var(--muted); line-height: 1.6; text-wrap: pretty; }
++.workspace { display: grid; grid-template-columns: minmax(0, 1.19fr) minmax(0, 1fr); gap: 18px; }
++.stage, .console { border: 1px solid var(--line); border-radius: 16px; min-width: 0; }
++.stage { min-height: 560px; position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, #233147 0, #151e2b 48%, #101620 82%); }
++.stage::before { content: ''; position: absolute; z-index: -1; inset: 0; background-image: linear-gradient(90deg, #9fb6da10 1px, transparent 1px), linear-gradient(#9fb6da10 1px, transparent 1px); background-size: 28px 28px; background-position: center; mask-image: radial-gradient(ellipse at center, #000 32%, transparent 94%); }
++.stage-top, .stage-bottom { position: absolute; z-index: 2; left: 18px; right: 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--dim); font-size: 10px; pointer-events: none; }
++.stage-top { top: 15px; }
++.stage-bottom { bottom: 15px; }
++.stage-top span:first-child, .stage-bottom span:first-child { display: flex; align-items: center; gap: 8px; }
++.stage-top span:first-child, .stage-bottom b { color: #c0cbda; }
++.stage-bottom b { font-weight: 500; }
++.tiny-square { width: 7px; height: 7px; border: 1px solid #aebfa3; }
++.guides { position: absolute; inset: 43px 16px; pointer-events: none; --guide: #647d9a6b; background: linear-gradient(var(--guide), var(--guide)) top left / 15px 1px, linear-gradient(var(--guide), var(--guide)) top left / 1px 15px, linear-gradient(var(--guide), var(--guide)) top right / 15px 1px, linear-gradient(var(--guide), var(--guide)) top right / 1px 15px, linear-gradient(var(--guide), var(--guide)) bottom left / 15px 1px, linear-gradient(var(--guide), var(--guide)) bottom left / 1px 15px, linear-gradient(var(--guide), var(--guide)) bottom right / 15px 1px, linear-gradient(var(--guide), var(--guide)) bottom right / 1px 15px; background-repeat: no-repeat; }
++.orbits { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
++.orbits::before, .orbits::after { content: ''; grid-area: 1 / 1; width: min(76%, 430px); aspect-ratio: 1; border-radius: 50%; border: 1px dashed #829ab32e; }
++.orbits::after { width: min(65%, 351px); border-style: solid; border-color: #829ab322; }
++.callout { position: absolute; z-index: 2; color: #bfcbdb; font-size: 10px; line-height: 1.65; white-space: nowrap; pointer-events: none; }
++.callout small { display: block; font-size: 9px; color: #8598ae; }
++.callout::after { content: ''; position: absolute; top: 8px; width: 39px; height: 7px; border-top: 1px solid #7187a3a6; }
++.callout-screen { top: 28%; right: calc(50% + 155px); text-align: right; }
++.callout-screen::after { left: calc(100% + 8px); border-right: 1px solid #7187a3a6; }
++.callout-keys { top: 67%; left: calc(50% + 154px); }
++.callout-keys::after { right: calc(100% + 8px); border-left: 1px solid #7187a3a6; }
++.phone { position: relative; z-index: 1; width: min(248px, 74%); aspect-ratio: 276 / 550; container-type: inline-size; }
++.phone-art { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 21px 20px #0009) drop-shadow(6px 4px 5px #0007); }
++.phone-brand { position: absolute; top: 9.25%; left: 0; right: 0; text-align: center; color: #f0f4fc; font: 900 7.6cqw/1 Arial, sans-serif; letter-spacing: .095em; text-shadow: 0 1px 2px #14253f; }
++.lcd-frame { position: absolute; top: 16.6%; left: 15%; width: 70%; padding: 3.1cqw; background: linear-gradient(#192431, #334154); border: 1px solid #121b26; border-radius: 12px; box-shadow: 0 1px 0 #e7eef1a6, inset 0 2px 5px #050a11; }
++.lcd-glass { position: relative; overflow: hidden; border-radius: 3px; box-shadow: 0 0 7px #c5dd7e59; }
++.lcd-glass::after { content: ''; position: absolute; pointer-events: none; inset: 0; background: linear-gradient(165deg, #fff2 0%, transparent 42%, #18241219 100%); box-shadow: inset 0 1px 4px #28371350; }
++#lcd-screen { display: block; width: 100%; height: auto; aspect-ratio: 84 / 48; background: #b1c576; image-rendering: pixelated; }
++.softkeys { position: absolute; top: 40.35%; left: 17%; right: 17%; height: 6.2%; display: grid; grid-template-columns: 1fr 1.65fr 1fr; align-items: center; gap: 2cqw; }
++.soft-key { display: grid; place-items: center; height: 76%; padding: 0; border: 1px solid #243b5a; border-radius: 10px; color: #edf4ff; background: linear-gradient(#6581a6, #334d72); box-shadow: 0 2px 1px #344359a6, inset 0 1px 0 #c6d6ef5c; font: 700 4.1cqw/1 system-ui, sans-serif; }
++.ok-key { height: 100%; border-radius: 45% 45% 35% 35% / 39% 39% 50% 50%; color: #e2f5b2; background: linear-gradient(#5576a1, #263d61); }
++.rocker { height: 98%; display: grid; grid-template-rows: 1fr 1fr; gap: 1px; }
++.rocker .soft-key { height: 100%; min-height: 0; border-radius: 6px; }
++.keypad { position: absolute; top: 52.3%; bottom: 9.6%; left: 16.1%; right: 16.1%; display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 2.55cqw 2.4cqw; }
++.number-key { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .25cqw; min-width: 0; padding: 0; border: 1px solid #253951; border-radius: 33% 33% 30% 30% / 45% 45% 45% 45%; background: linear-gradient(171deg, #c2d0de 0%, #a4b7ce 46%, #7d95b3 85%, #7088a9); color: #182b44; box-shadow: 0 2px 1px #111c2cba, inset 0 1px 0 #f1f7ff99; }
++.number-key:nth-child(3n+1) { border-radius: 40% 24% 26% 40% / 48% 36% 38% 48%; rotate: 4deg; }
++.number-key:nth-child(3n) { border-radius: 24% 40% 40% 26% / 36% 48% 48% 38%; rotate: -4deg; }
++.number-key b { font: 800 6.1cqw/1 system-ui, sans-serif; }
++.number-key small { font: 700 2.85cqw/1.15 system-ui, sans-serif; letter-spacing: .03em; }
++.phone button:hover { filter: brightness(1.11); }
++.phone button:active { translate: 0 1px; filter: brightness(.9); box-shadow: inset 0 2px 4px #142238a8; }
++.console { display: flex; flex-direction: column; background: var(--surface); }
++.console-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 55px; padding: 0 23px; border-bottom: 1px solid var(--line); }
++.console-head > div { display: flex; align-items: center; gap: 9px; }
++.console-head .icon { color: #9cacc1; }
++.console-head h2 { margin: 0; font-size: 15px; font-weight: 680; }
++.mode-count { font-size: 11px; color: var(--dim); white-space: nowrap; }
++.mode-count b { color: var(--acid); font-weight: 500; }
++.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 16px 23px 0; padding: 5px; background: #0e141c; border: 1px solid #26313e; border-radius: 10px; }
++.tab { display: flex; justify-content: center; align-items: center; gap: 8px; min-width: 0; min-height: 39px; padding: 4px 7px; background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--muted); font-size: 13px; font-weight: 650; transition: background .15s, color .15s; }
++.tab .icon { width: 17px; height: 17px; }
++.tab:hover { background: #1b2532; color: var(--text); }
++.tab[aria-selected='true'] { background: #263228; border-color: #46583a; color: var(--acid); }
++.panel { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 23px 23px 19px; }
++.panel-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
++.eyebrow { color: #99abbe; font-size: 10px; }
++.status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 7px; border: 1px solid #39483a; border-radius: 5px; background: #222e27; color: #bcd4a4; font-size: 9px; white-space: nowrap; }
++.status::before { content: ''; width: 4px; height: 4px; background: currentColor; border-radius: 50%; }
++.status[data-state='playing'], .status[data-state='saved'] { color: var(--acid); }
++.status[data-state='over'] { color: #ffd2a2; background: #342921; border-color: #614936; }
++.panel h3 { margin: 11px 0 6px; font-size: clamp(34px, 4vw, 47px); letter-spacing: -.065em; line-height: 1.05; font-weight: 760; }
++.description { max-width: 43ch; margin: 0; color: var(--muted); line-height: 1.55; text-wrap: pretty; }
++.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
++.metric { position: relative; min-height: 86px; padding: 11px 14px; border: 1px solid #303d4d; border-radius: 9px; background: linear-gradient(135deg, #202a37, #19212c); }
++.metric > span { display: block; color: var(--muted); font-size: 10px; }
++.metric .icon { position: absolute; top: 12px; right: 13px; width: 17px; height: 17px; color: #93a2b4; }
++.metric strong { display: block; margin-top: 6px; color: #e0e8f1; font: 600 31px/1 var(--mono); letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
++.metric:first-child strong { color: var(--acid); }
++.primary, .secondary { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; margin-top: 16px; padding: 8px 14px; border: 1px solid transparent; border-radius: 8px; font-size: 14px; font-weight: 750; transition: background .15s; }
++.primary { justify-content: flex-start; background: var(--acid); color: #182212; }
++.primary:hover:not(:disabled) { background: #e1ffa9; }
++.primary:active:not(:disabled) { background: #badd72; }
++.primary:disabled { background: #303e2a; border-color: #43523c; color: #acbc9a; }
++.secondary { background: #202a36; border-color: #354456; color: var(--text); }
++.secondary:hover:not(:disabled) { background: #2a3848; }
++.secondary:disabled { opacity: .56; }
++.primary kbd { margin-left: auto; border-color: #283c1652; color: #223419; background: #25381812; }
++.panel-bottom { margin-top: auto; padding-top: 19px; }
++.tip { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; min-height: 42px; padding-top: 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
++.tip p { margin: 0; }
++.tip p b { color: #d7e1eb; font-weight: 600; }
++.tip > .icon { color: #b8cb9c; }
++.direction-keys { display: flex; gap: 4px; }
++.direction-keys button, kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 4px; border: 1px solid #374556; border-radius: 5px; color: #d7e2ee; background: #202a37; font: 600 13px/1 var(--mono); }
++.direction-keys button:hover { color: var(--acid); border-color: #6f855a; }
++.sms-editor, .visualizer { margin-top: 16px; padding: 11px 12px; border: 1px solid #334052; border-radius: 9px; background: #10161f; }
++.editor-head, .viz-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 10px; }
++#sms-count, #tone-counter { color: #bdcfad; white-space: nowrap; }
++textarea { display: block; width: 100%; min-height: 62px; max-height: 175px; margin-top: 8px; padding: 0 2px; background: transparent; border: 0; border-radius: 2px; resize: vertical; color: var(--text); font-size: 14px; }
++textarea::placeholder { color: #8393a8; }
++.sms-actions { display: flex; gap: 8px; }
++.sms-actions .primary { flex: 1; }
++.feedback { margin: 6px 0 0; color: #becfa9; font-size: 12px; }
++.feedback:empty { display: none; }
++.visualizer { padding-bottom: 12px; }
++.note-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: clamp(4px, .7vw, 10px); height: 62px; margin-top: 8px; background: repeating-linear-gradient(to top, #3c52644d 0 1px, transparent 1px 15px); }
++.note-bar { flex: 1; height: var(--pitch); background: linear-gradient(#789461, #3d523b); border: 1px solid #8eaa6b5c; border-radius: 4px 4px 1px 1px; transition: background .12s, box-shadow .12s; }
++.note-bar.is-passed { background: linear-gradient(#a7c77c, #5c774d); }
++.note-bar.is-current { background: var(--acid); border-color: #e4ffa8; box-shadow: 0 0 12px #c6fb6677; }
++.viz-track { height: 2px; margin-top: 7px; background: #303f4b; overflow: hidden; }
++#tone-progress { display: block; height: 100%; background: var(--acid); transform: scaleX(0); transform-origin: left center; }
++.page-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px 16px; margin-top: 17px; padding: 11px 0 18px; border-top: 1px solid var(--line); color: var(--dim); font-size: 10px; }
++.page-footer i { color: #9aad8b; font-style: normal; }
++@media (max-width: 1100px) and (min-width: 881px), (max-width: 560px) { .callout { display: none; } }
++@media (max-width: 880px) {
++  .wrap { width: min(640px, calc(100% - 40px)); }
++  .workspace { grid-template-columns: 1fr; }
++  .hero { align-items: start; flex-direction: column; gap: 14px; padding: 24px 0; }
++  .hero h1 { font-size: clamp(54px, 11vw, 78px); }
++  .hero-copy { max-width: 48ch; font-size: 14px; }
++  .stage { min-height: 525px; }
++  .phone { width: min(230px, 74%); }
++  .console { min-height: 500px; }
++}
++@media (max-width: 480px) {
++  .wrap { width: calc(100% - 28px); }
++  .topbar-inner { min-height: 53px; }
++  .identity { gap: 7px; font-size: 13px; }
++  .identity-mark { width: 29px; height: 29px; }
++  .system-status { font-size: 8px; gap: 5px; }
++  .hero h1 { font-size: clamp(46px, 12.5vw, 61px); }
++  .stage { min-height: 474px; }
++  .phone { width: min(210px, 74%); }
++  .stage-top, .stage-bottom { left: 13px; right: 13px; font-size: 9px; }
++  .console-head { padding-inline: 14px; }
++  .tabs { margin-inline: 14px; }
++  .tab { gap: 4px; padding-inline: 3px; font-size: 12px; }
++  .panel { padding-inline: 14px; }
++  .sms-actions { gap: 6px; }
++  .sms-actions button { padding-inline: 9px; font-size: 12px; }
++}
++@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

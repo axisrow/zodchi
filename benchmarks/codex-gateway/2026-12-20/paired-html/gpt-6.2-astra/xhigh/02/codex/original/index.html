@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <title>Nokia 3310 · Signal Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner">
+      <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><path fill="currentColor" d="M1 22h6v9H1zm8-7h6v16H9zm8-7h6v23h-6zm8-7h6v30h-6z"/></svg>Signal Lab</div>
+      <span class="brand-caption">Музей мобильной связи</span>
+      <button class="sound" id="sound" type="button" aria-pressed="true"><span id="sound-icon"></span><span id="sound-label">Звук включён</span></button>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><div class="eyebrow"><i></i> Архив устройств <b>/</b> 001</div><h1>Nokia 3310</h1></div>
+      <div class="specs"><div><small>Год выпуска</small><span>2000</span></div><div><small>Дисплей</small><span>84 × 48 px</span></div></div>
+    </div>
+    <div class="workspace">
+      <section class="stage" aria-label="Интерактивная модель телефона">
+        <span class="stage-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 8h4M8 6v4" stroke="currentColor"/></svg>Вид спереди</span>
+        <span class="model-id">NHM-5NX</span>
+        <div id="phone"></div>
+        <div class="finish"><span class="finish-name"><i></i><span id="finish-name">Classic Blue</span></span><div class="swatches" aria-label="Цвет корпуса"><button class="swatch blue selected" data-color="blue" aria-label="Синий корпус" aria-pressed="true"></button><button class="swatch gray" data-color="gray" aria-label="Серый корпус" aria-pressed="false"></button><button class="swatch red" data-color="red" aria-label="Красный корпус" aria-pressed="false"></button></div></div>
+      </section>
+      <section class="panel" aria-label="Панель эмулятора">
+        <h2>Режимы</h2>
+        <div id="modes" class="modes"></div>
+        <div id="detail" class="detail"></div>
+      </section>
+    </div>
+    <footer><span><i></i> Эмулятор готов</span><span>Signal Lab <b>/</b> Серия 001</span></footer>
+  </main>
+</body>
+</html>

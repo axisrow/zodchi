@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class='symbol-bank' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'><defs>
+    <symbol id='i-snake' viewBox='0 0 24 24'><path fill='currentColor' d='M1 15h3v3h5V7h3V4h7v3h3v6h-7V9h-3v10H9v2H3v-3H1z'/><path fill='var(--icon-eye,white)' d='M17 7h2v2h-2z'/></symbol>
+    <symbol id='i-mail' viewBox='0 0 24 24'><path fill='currentColor' fill-rule='evenodd' d='M2 4h20v16H2zm3 3v1h2v2h3v2h4v-2h3V8h2V7h-3v2h-3v2h-2V9H8V7zm0 4v6h14v-6h-2v2h-3v2h-4v-2H7v-2z'/></symbol>
+    <symbol id='i-music' viewBox='0 0 24 24'><path fill='currentColor' d='M8 5h5V4h5V3h3v15h-2v2h-5v-2h-1v-3h2v-1h3V8l-7 2v10H9v2H4v-1H2v-4h2v-1h4z'/></symbol>
+    <symbol id='i-speaker' viewBox='0 0 24 24'><g fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14'/></g></symbol>
+    <symbol id='i-mute' viewBox='0 0 24 24'><g fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6'/></g></symbol>
+    <symbol id='i-play' viewBox='0 0 24 24'><path fill='currentColor' d='M6 4.5a1 1 0 0 1 1.5-.8L20 11.2a1 1 0 0 1 0 1.6L7.5 20.3a1 1 0 0 1-1.5-.8z'/></symbol>
+    <symbol id='i-pause' viewBox='0 0 24 24'><path fill='currentColor' d='M5 4h5v16H5zm9 0h5v16h-5z'/></symbol>
+    <symbol id='i-reset' viewBox='0 0 24 24'><path d='M4 10a8.2 8.2 0 1 1 1.5 7M4 4v6h6' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'/></symbol>
+    <symbol id='i-apple' viewBox='0 0 16 16'><path fill='currentColor' d='M8 1h2v2H8zm2 2h3v2H9v1h3v1h2v5h-1v2h-2v1H9v-1H7v1H5v-1H3v-2H2V7h2V6h3V4h1V2h2z'/></symbol>
+    <symbol id='i-cup' viewBox='0 0 16 16'><path fill='currentColor' fill-rule='evenodd' d='M4 1h8v2h3v5h-2v2h-3v1H9v2h3v2H4v-2h3v-2H6v-1H3V8H1V3h3zm-1 4v2h1V5zm9 0v2h1V5z'/></symbol>
+    <symbol id='i-keys' viewBox='0 0 24 24'><g fill='none' stroke='currentColor' stroke-width='1.7'><rect x='1.5' y='5' width='21' height='14' rx='2'/><path d='M5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2m-11 3h8'/></g></symbol>
+    <symbol id='i-arrow' viewBox='0 0 24 24'><path d='M6 18 18 6M6 6h12v12' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></symbol>
+    <symbol id='i-send' viewBox='0 0 24 24'><path d='m3 4 18 8-18 8 3-7 8-1-8-1z' fill='currentColor'/></symbol>
+    <symbol id='i-trash' viewBox='0 0 24 24'><g fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7m4-7v7'/></g></symbol>
+    <symbol id='i-loop' viewBox='0 0 24 24'><path d='M3 11V8a2 2 0 0 1 2-2h14m-3-3 3 3-3 3m5 4v3a2 2 0 0 1-2 2H5m3-3-3 3 3 3' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></symbol>
+  </defs></svg>
+  <header class='masthead'><div class='wrap mast-inner'>
+    <div class='brand' aria-label='Nokia Device Lab'><svg class='brand-mark' viewBox='0 0 28 28' aria-hidden='true'><path fill='currentColor' d='M0 0h8v8H0zm10 0h8v8h-8zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8zM0 20h8v8H0z'/></svg><span class='wordmark'>NOKIA</span><span class='brand-rule'></span><span class='lab-name'>DEVICE LAB</span></div>
+    <div class='mast-actions'><span class='system-status'><i></i>Система готова</span><button class='sound-button' id='sound' aria-pressed='true' title='Переключить звук'><svg class='icon'><use id='sound-icon' href='#i-speaker'/></svg><span id='sound-label'>Звук вкл.</span></button></div>
+  </div></header>
+  <main id='app' class='wrap'>
+    <section class='intro' aria-labelledby='page-title'><div><p class='kicker'><span class='dash'></span>ИНТЕРАКТИВНЫЙ ЭМУЛЯТОР</p><h1 id='page-title'>Nokia 3310<span class='title-pixel' aria-hidden='true'></span></h1><p class='lead'>Змейка, SMS и тот самый рингтон. Классика в ваших руках.</p></div><div class='serial' aria-hidden='true'><div class='barcode'></div><span>МОДЕЛЬ / NK–3310</span></div></section>
+    <div class='workbench'>
+      <section class='device-stage' aria-label='Интерактивная модель Nokia 3310'>
+        <div class='stage-top'><span><i class='finder' aria-hidden='true'></i>ВИД УСТРОЙСТВА</span><span class='figure'>FIG. 01</span></div>
+        <svg class='blueprint' viewBox='0 0 480 560' preserveAspectRatio='none' aria-hidden='true'><g fill='none' stroke='currentColor' stroke-width='.9'><path opacity='.45' d='M24 89h12m-6-6v12m414-6h12m-6-6v12M24 464h12m-6-6v12m414-6h12m-6-6v12'/><path stroke-dasharray='3 6' opacity='.18' d='M240 48v470M22 281h436'/><path opacity='.65' d='M313 199h28l23-23h62M54 383h45l28-28h29'/><circle cx='313' cy='199' r='2.5'/><circle cx='156' cy='355' r='2.5'/></g><g fill='currentColor' font-family='monospace' font-size='9' letter-spacing='1.4' opacity='.82'><text x='370' y='169'>LCD</text><text x='54' y='377'>KEYPAD</text></g></svg>
+        <div class='phone' id='phone'><svg id='handset' viewBox='0 0 240 520' xmlns='http://www.w3.org/2000/svg' aria-label='Клавиатура телефона'></svg><div class='hand-glass'><canvas id='hand-lcd' width='104' height='60' aria-label='Пиксельный экран телефона'></canvas></div></div>
+        <div class='stage-bottom'><span class='stage-live'><i></i>Кнопки активны</span><span class='plate'>FRONT VIEW <b>+</b></span></div>
+      </section>
+      <section class='console' aria-label='Приложения телефона'>
+        <div class='tabs' role='tablist' aria-label='Выбрать приложение'>
+          <button class='tab' id='tab-snake' data-mode='snake' role='tab' aria-selected='true' aria-controls='module'><svg class='tab-icon' aria-hidden='true'><use href='#i-snake'/></svg><span class='tab-index'>01</span><span>Змейка</span></button>
+          <button class='tab' id='tab-sms' data-mode='sms' role='tab' aria-selected='false' aria-controls='module' tabindex='-1'><svg class='tab-icon' aria-hidden='true'><use href='#i-mail'/></svg><span class='tab-index'>02</span><span>SMS</span></button>
+          <button class='tab' id='tab-ring' data-mode='ring' role='tab' aria-selected='false' aria-controls='module' tabindex='-1'><svg class='tab-icon' aria-hidden='true'><use href='#i-music'/></svg><span class='tab-index'>03</span><span>Рингтон</span></button>
+        </div>
+        <div class='app-frame' id='module' role='tabpanel' aria-labelledby='tab-snake'>
+          <div class='module-content'>
+            <div class='eyeline'><span class='module-tag'><i></i>ПРИЛОЖЕНИЕ <b id='module-no'>/ 01</b></span><span class='state' id='state'><i></i><span id='state-label'>Ожидание</span></span></div>
+            <h2 id='module-title'>Змейка</h2><p class='description' id='module-desc'>Собирайте яблоки, не задевая стены и собственный хвост.</p>
+            <div class='mode-pane' id='pane-snake'>
+              <div class='lcd'><div class='lcd-strip'><span><svg class='icon'><use href='#i-apple'/></svg>СЧЁТ <b id='score'>000</b></span><span><svg class='icon'><use href='#i-cup'/></svg>РЕКОРД <b id='best'>000</b></span></div><canvas class='screen-area' id='game' width='200' height='56' aria-label='Игровое поле Змейки'></canvas></div>
+              <div class='control-row'><button class='primary' id='play'><svg class='icon'><use id='play-icon' href='#i-play'/></svg><span id='play-label'>Начать игру</span></button><button class='square' id='reset' title='Сбросить игру' aria-label='Сбросить игру'><svg class='icon'><use href='#i-reset'/></svg></button><div class='directions' role='group' aria-label='Направление змейки'><button data-dir='left' title='Влево' aria-label='Влево'>←</button><button data-dir='up' title='Вверх' aria-label='Вверх'>↑</button><button data-dir='down' title='Вниз' aria-label='Вниз'>↓</button><button data-dir='right' title='Вправо' aria-label='Вправо'>→</button></div></div>
+            </div>
+            <div class='mode-pane' id='pane-sms' hidden>
+              <div class='lcd'><div class='lcd-strip'><span><svg class='icon'><use href='#i-mail'/></svg>НОВОЕ SMS</span><span id='sms-count'>0 / 160</span></div><div class='sms-area screen-area'><textarea id='sms-text' maxlength='160' placeholder='Введите сообщение…' aria-label='Текст SMS'></textarea><span class='input-mode' id='input-mode'>abc</span></div></div>
+              <div class='control-row'><button class='primary' id='send-sms'><svg class='icon'><use href='#i-send'/></svg>Отправить</button><button class='square' id='clear-sms' title='Очистить черновик' aria-label='Очистить черновик'><svg class='icon'><use href='#i-trash'/></svg></button><button class='secondary-text' id='open-outbox'>Исходящие <span id='outbox-count'>0</span></button></div>
+            </div>
+            <div class='mode-pane' id='pane-ring' hidden>
+              <div class='lcd'><div class='lcd-strip'><span><svg class='icon'><use href='#i-music'/></svg>NOKIA TUNE</span><span><b id='tone-time'>0:00</b> / <b id='tone-total'>0:05</b></span></div><div class='tone-area screen-area'><canvas id='wave' width='200' height='42' aria-label='Визуализатор мелодии'></canvas><input id='scrub' type='range' min='0' max='5' step='0.01' value='0' aria-label='Позиция в мелодии'></div></div>
+              <div class='control-row'><button class='primary' id='play-tone'><svg class='icon'><use id='tone-icon' href='#i-play'/></svg><span id='tone-label'>Слушать</span></button><button class='square' id='reset-tone' title='Вернуться к началу' aria-label='Вернуться к началу'><svg class='icon'><use href='#i-reset'/></svg></button><button class='secondary-text' aria-pressed='false' id='loop-tone'><svg class='icon'><use href='#i-loop'/></svg>Повтор</button></div>
+            </div>
+          </div>
+          <div class='panel-foot'><span><svg class='icon'><use href='#i-keys'/></svg><span id='key-hint'>Пробел — старт и пауза</span></span><button id='open-help'>Управление <svg class='icon'><use href='#i-arrow'/></svg></button></div>
+        </div>
+      </section>
+    </div>
+    <footer class='page-foot'><span><b>+</b> NOKIA 3310 <i>/</i> DEVICE LAB</span><span>ПИКСЕЛЬНЫЙ ИНТЕРФЕЙС <i class='print-dots'></i></span></footer>
+  </main>
+  <dialog id='help-dialog' aria-labelledby='help-title'><div class='dialog-head'><div><p class='kicker'><span class='dash'></span>КЛАВИАТУРА</p><h2 id='help-title'>Управление</h2></div><button class='close' aria-label='Закрыть' data-close>×</button></div><div class='guide-row'><svg class='icon'><use href='#i-snake'/></svg><div><h3>Змейка</h3><p>Меняйте направление стрелками, WASD или кнопками <kbd>2</kbd> <kbd>4</kbd> <kbd>6</kbd> <kbd>8</kbd> на телефоне. Пробел — старт и пауза. На игровом поле работают и свайпы.</p></div></div><div class='guide-row'><svg class='icon'><use href='#i-mail'/></svg><div><h3>SMS</h3><p>Печатайте в поле ввода или нажимайте цифровую кнопку несколько раз подряд для выбора буквы. <kbd>0</kbd> — пробел, <kbd>#</kbd> — регистр и цифры, <kbd>C</kbd> — стереть символ. Исходящие хранятся только в эмуляторе.</p></div></div><div class='guide-row'><svg class='icon'><use href='#i-music'/></svg><div><h3>Рингтон</h3><p>Пробел запускает и останавливает воспроизведение. Перемещайте ползунок, чтобы выбрать фрагмент мелодии.</p></div></div><p class='guide-note'>На телефоне центральная клавиша выполняет действие на экране, а двойная клавиша справа переключает приложения.</p></dialog>
+  <dialog id='outbox-dialog' aria-labelledby='outbox-title'><div class='dialog-head'><div><p class='kicker'><span class='dash'></span>ПАМЯТЬ ТЕЛЕФОНА</p><h2 id='outbox-title'>Исходящие</h2></div><button class='close' aria-label='Закрыть' data-close>×</button></div><div id='outbox-list'></div><p class='guide-note'>Сообщения сохранены в этом браузере, без отправки в мобильную сеть.</p></dialog><div class='sr-only' role='status' id='announce'></div>
+</body>
+</html>

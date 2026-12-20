@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310 — Карманная классика</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="exhibit">
+    <header class="mast"><span><i></i> КАРМАННАЯ КЛАССИКА</span><span>ЦИФРОВАЯ КОЛЛЕКЦИЯ <b> / </b> 001</span></header>
+    <div class="stage">
+      <section class="intro">
+        <p class="edition">РЕТРОТЕХНИКА <span></span> 2000</p>
+        <h1>Nokia <em>3310</em></h1>
+        <p class="description">Тот самый телефон. Пиксельный экран, знакомые кнопки и три повода вернуться в 2000-й.</p>
+        <nav class="modes" aria-label="Режимы телефона">
+          <button data-mode="snake" class="selected"><span class="icon">▦</span><span><strong>Змейка</strong><small>Поймай пиксель</small></span><span class="arrow">↗</span></button>
+          <button data-mode="sms"><span class="icon">✉</span><span><strong>SMS</strong><small>Набери сообщение</small></span><span class="arrow">↗</span></button>
+          <button data-mode="tone"><span class="icon">♫</span><span><strong>Рингтон</strong><small>Послушай Nokia Tune</small></span><span class="arrow">↗</span></button>
+        </nav>
+      </section>
+      <section class="display" aria-label="Телефон Nokia 3310">
+        <div class="orbit"></div>
+        <div class="phone">
+          <div class="speaker"></div>
+          <div class="face">
+            <div class="brand">NOKIA</div>
+            <div class="bezel"><div class="lcd">
+              <div class="lcd-top"><span>▂▄▆█</span><span id="screen-title">ЗМЕЙКА</span><span>▰</span></div>
+              <div id="screen"></div>
+              <div class="lcd-bottom"><button id="action">Старт</button><button id="back">Назад</button></div>
+            </div></div>
+            <div class="controls"><button data-key="back" aria-label="Назад">C</button><button class="select" data-key="action" aria-label="Выбрать"><i></i></button><button data-key="up" aria-label="Вверх">▲</button><button data-key="down" aria-label="Вниз">▼</button></div>
+          </div>
+          <div class="keypad" id="keypad" aria-label="Клавиатура телефона"></div>
+          <div class="mic"></div>
+        </div>
+        <div class="caption"><span></span> NOKIA 3310 <b>/</b> 84 × 48 PX <span></span></div>
+      </section>
+    </div>
+    <footer><span><i></i> ТЕЛЕФОН ВКЛЮЧЁН</span><span id="hint">↑ ↓ ← → <b>Движение</b> <kbd>Enter</kbd> <b>Старт</b></span></footer>
+  </main>
+</body>
+</html>

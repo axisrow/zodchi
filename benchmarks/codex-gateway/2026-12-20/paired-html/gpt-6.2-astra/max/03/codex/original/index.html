@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f4">
+  <title>Nokia 3310 · RetroCell</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="topbar">
+      <div class="brand" aria-label="RetroCell">
+        <span class="brand-mark" aria-hidden="true"><i class="pixel-icon" data-icon="receiver"></i></span>
+        <span>RetroCell</span>
+      </div>
+      <div class="header-actions">
+        <button id="sound-toggle" class="sound-button" type="button" aria-pressed="true" aria-label="Звук включён">
+          <i class="pixel-icon" data-icon="volume" aria-hidden="true"></i><span id="sound-label">Звук вкл.</span>
+        </button>
+        <span class="header-divider" aria-hidden="true"></span>
+        <button id="show-keys" class="outline-button" type="button" aria-haspopup="dialog">
+          <i class="pixel-icon" data-icon="keyboard" aria-hidden="true"></i><span>Клавиши</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="workbench">
+    <figure class="device-card" aria-label="Интерактивная модель Nokia 3310">
+      <div class="device-scene">
+        <div class="blueprint-rings" aria-hidden="true"></div>
+        <span class="registration r-tl" aria-hidden="true"></span>
+        <span class="registration r-tr" aria-hidden="true"></span>
+        <span class="registration r-bl" aria-hidden="true"></span>
+        <span class="registration r-br" aria-hidden="true"></span>
+        <span class="connection"><i aria-hidden="true"></i>На связи</span>
+        <span class="scene-signal" aria-hidden="true"><b></b><b></b><b></b><b></b></span>
+        <div class="dimension" aria-hidden="true"><span>113 мм</span></div>
+        <div class="handset" id="handset" role="group" aria-label="Телефон с кнопочной клавиатурой">
+          <canvas id="hardware" width="840" height="1830" aria-hidden="true"></canvas>
+          <div class="lcd-window">
+            <canvas id="lcd" width="84" height="48" role="img" aria-label="Экран телефона. Змейка готова к игре."></canvas>
+          </div>
+          <div id="phone-keys" class="phone-keys"></div>
+        </div>
+      </div>
+      <figcaption class="specs">
+        <div><span>Год выпуска</span><strong>2000</strong></div>
+        <div><span>Дисплей</span><strong>84 × 48 px</strong></div>
+        <div><span>Сеть</span><strong>GSM 900/1800</strong></div>
+      </figcaption>
+    </figure>
+
+    <div class="console">
+      <div class="intro">
+        <p class="eyebrow"><span class="mini-grid" aria-hidden="true"></span>Интерактивный эмулятор</p>
+        <h1>Nokia 3310</h1>
+        <p class="intro-copy">Нажимайте кнопки на корпусе или управляйте телефоном с клавиатуры.</p>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="Приложения телефона">
+        <button type="button" role="tab" id="tab-snake" aria-controls="panel-snake" aria-selected="true" data-mode="snake">
+          <i class="pixel-icon" data-icon="snake" aria-hidden="true"></i>Змейка
+        </button>
+        <button type="button" role="tab" id="tab-sms" aria-controls="panel-sms" aria-selected="false" tabindex="-1" data-mode="sms">
+          <i class="pixel-icon" data-icon="mail" aria-hidden="true"></i>SMS
+        </button>
+        <button type="button" role="tab" id="tab-ring" aria-controls="panel-ring" aria-selected="false" tabindex="-1" data-mode="ring">
+          <i class="pixel-icon" data-icon="music" aria-hidden="true"></i>Рингтон
+        </button>
+      </div>
+
+      <div class="panels">
+        <section class="panel" id="panel-snake" role="tabpanel" aria-labelledby="tab-snake">
+          <div class="panel-heading">
+            <h2>Змейка</h2>
+            <span class="record"><i class="pixel-icon" data-icon="trophy" aria-hidden="true"></i>Рекорд <b id="best-score">000</b></span>
+          </div>
+          <p class="panel-copy" id="game-message" aria-live="polite">Собирайте еду и избегайте столкновений со стенами и своим хвостом.</p>
+          <div class="speed-section">
+            <p class="control-label" id="speed-label">Скорость игры</p>
+            <div class="speed-options" role="group" aria-labelledby="speed-label">
+              <button type="button" data-speed="0" aria-pressed="false">Низкая</button>
+              <button type="button" data-speed="1" aria-pressed="true">Средняя</button>
+              <button type="button" data-speed="2" aria-pressed="false">Высокая</button>
+            </div>
+          </div>
+          <button type="button" id="game-action" class="primary-button">
+            <i class="pixel-icon" data-icon="play" aria-hidden="true"></i><span>Начать игру</span>
+          </button>
+        </section>
+
+        <section class="panel" id="panel-sms" role="tabpanel" aria-labelledby="tab-sms" hidden>
+          <div class="panel-heading">
+            <h2>Сообщения</h2>
+            <button type="button" id="open-saved" class="small-button" aria-haspopup="dialog"><i class="pixel-icon" data-icon="folder" aria-hidden="true"></i>Сохранённые<span id="saved-count"></span></button>
+          </div>
+          <label for="sms-text" class="control-label sms-label">Текст SMS</label>
+          <div class="text-field">
+            <textarea id="sms-text" rows="3" maxlength="160" placeholder="Напишите сообщение…" spellcheck="false"></textarea>
+            <div class="field-footer">
+              <button type="button" id="case-toggle" title="Режим набора на телефоне" aria-label="Сменить режим набора на телефоне">абв</button>
+              <output id="sms-count" for="sms-text">0 / 160</output>
+            </div>
+          </div>
+          <button type="button" id="save-sms" class="primary-button" disabled>
+            <i class="pixel-icon" data-icon="save" aria-hidden="true"></i><span>Сохранить SMS</span>
+          </button>
+        </section>
+
+        <section class="panel" id="panel-ring" role="tabpanel" aria-labelledby="tab-ring" hidden>
+          <div class="panel-heading">
+            <h2>Nokia Tune</h2>
+            <button type="button" class="small-button repeat" id="repeat" aria-pressed="false"><i class="pixel-icon" data-icon="repeat" aria-hidden="true"></i>Повтор</button>
+          </div>
+          <p class="panel-copy">Монофоническая мелодия из «Gran Vals» Франсиско Тарреги.</p>
+          <div class="music-display">
+            <canvas id="spectrum" width="480" height="70" role="img" aria-label="Визуализатор мелодии Nokia Tune"></canvas>
+            <div class="music-readout"><span id="note-readout">Готов к воспроизведению</span><span id="music-time">0:00 / 0:05</span></div>
+          </div>
+          <button type="button" id="music-action" class="primary-button">
+            <i class="pixel-icon" data-icon="play" aria-hidden="true"></i><span>Воспроизвести</span>
+          </button>
+        </section>
+        <div class="shortcuts" id="shortcuts" aria-label="Быстрые клавиши"></div>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-heading"><h2 id="help-title">Клавиши</h2><button class="close-dialog" type="button" aria-label="Закрыть">×</button></div>
+    <div class="key-guide">
+      <h3>Змейка</h3>
+      <p><span>Вверх / вниз</span><span><kbd>↑</kbd> <kbd>↓</kbd> или <kbd>2</kbd> <kbd>8</kbd></span></p>
+      <p><span>Влево / вправо</span><span><kbd>←</kbd> <kbd>→</kbd> или <kbd>4</kbd> <kbd>6</kbd></span></p>
+      <p><span>Старт и пауза</span><kbd>Пробел</kbd></p>
+      <h3>SMS</h3>
+      <p><span>Перебор букв на корпусе</span><kbd>2–9</kbd></p>
+      <p><span>Пробел / режим набора</span><span><kbd>0</kbd> / <kbd>#</kbd></span></p>
+      <p><span>Удалить символ на корпусе</span><kbd>C</kbd></p>
+      <h3>Рингтон</h3>
+      <p><span>Воспроизведение и пауза</span><kbd>Пробел</kbd></p>
+      <p><span>Повтор мелодии</span><kbd>#</kbd></p>
+      <h3>Телефон</h3>
+      <p><span>Выбор</span><kbd>Enter</kbd></p>
+      <p><span>Меню приложений</span><span><kbd>Esc</kbd> / удерж. <kbd>C</kbd></span></p>
+    </div>
+  </dialog>
+  <dialog id="saved-dialog" aria-labelledby="saved-title">
+    <div class="dialog-heading"><h2 id="saved-title">Сохранённые SMS</h2><button class="close-dialog" type="button" aria-label="Закрыть">×</button></div>
+    <div id="saved-messages"></div>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>

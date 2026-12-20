@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141615">
+  <title>Retrocell — Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="topbar-inner">
+    <div class="identity"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>Retrocell</b><span class="divider"></span><span class="collection">Цифровая коллекция</span></div>
+    <button class="sound" id="sound" aria-pressed="true"><span class="speaker" aria-hidden="true">◖</span><span id="sound-label">Звук вкл.</span></button>
+  </div></header>
+  <main>
+    <section class="exhibit" aria-label="Интерактивная модель Nokia 3310">
+      <div class="stage-label"><span class="tiny-square"></span> ЭКСПОНАТ 001</div><span class="stage-cross" aria-hidden="true">+</span>
+      <div class="ruler" aria-hidden="true"></div>
+      <div class="phone-space"><div id="phone" class="phone">
+        <canvas id="case" width="600" height="1280" aria-hidden="true"></canvas>
+        <div class="brand">NOKIA</div>
+        <canvas id="lcd" width="84" height="48" role="img" aria-label="Экран телефона"></canvas>
+        <div id="keys"></div>
+      </div></div>
+      <div class="stage-bottom"><span><i class="status-dot"></i> ПИТАНИЕ ВКЛ.</span><span>ВИД СПЕРЕДИ</span></div>
+    </section>
+    <section class="details">
+      <div class="eyebrow"><span></span> ИНТЕРАКТИВНЫЙ ЭМУЛЯТОР</div>
+      <h1>Nokia 3310<span>.</span></h1>
+      <p class="intro">Легендарный телефон 2000 года. Пиксельный экран, знакомые кнопки и три классические функции.</p>
+      <h2 class="section-label">РЕЖИМЫ ТЕЛЕФОНА</h2>
+      <div class="modes">
+        <button class="mode selected" data-mode="snake" aria-pressed="true"><span class="mode-icon"><canvas data-icon="snake" width="22" height="22"></canvas></span><span class="mode-copy"><b>Змейка</b><small>Пиксельная аркада</small></span><span class="mode-arrow"></span></button>
+        <button class="mode" data-mode="sms" aria-pressed="false"><span class="mode-icon"><canvas data-icon="sms" width="22" height="22"></canvas></span><span class="mode-copy"><b>Сообщения</b><small>Набор SMS</small></span><span class="mode-arrow"></span></button>
+        <button class="mode" data-mode="tone" aria-pressed="false"><span class="mode-icon"><canvas data-icon="tone" width="22" height="22"></canvas></span><span class="mode-copy"><b>Рингтоны</b><small>Музыкальный визуализатор</small></span><span class="mode-arrow"></span></button>
+      </div>
+      <section id="controls" aria-label="Управление"></section>
+    </section>
+  </main>
+  <footer><span><i class="chip" aria-hidden="true"></i> ТЕХНИЧЕСКИЕ ДАННЫЕ</span><span>ДИСПЛЕЙ <b>84 × 48 PX</b></span><span>СЕТЬ <b>GSM 900 / 1800</b></span><span>МАССА <b>133 Г</b></span></footer>
+</body>
+</html>

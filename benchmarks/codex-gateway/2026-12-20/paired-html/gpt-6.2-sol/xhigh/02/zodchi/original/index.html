@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="4"/><path d="M9 7h6v5H9zM9 15h.01m3 0h.01m3 0h.01M9 18h.01m3 0h.01m3 0h.01"/></symbol>
+    <symbol id="i-snake" viewBox="0 0 24 24"><path d="M4 20v-6h10V7h5M4 20h8M17 4l3 3-3 3"/><path d="M4 7h2M5 6v2"/></symbol>
+    <symbol id="i-sms" viewBox="0 0 24 24"><path d="M3 5h18v12H9l-5 4v-4H3zM7 9h10M7 13h7"/></symbol>
+    <symbol id="i-ring" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 10l4 4m0-4-4 4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 10 7-10 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></symbol>
+  </svg>
+  <div class="frame">
+    <header class="top">
+      <div class="identity"><span class="mark"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span><div><strong>NOKIA / 3310</strong><small>ЭМУЛЯТОР ТЕЛЕФОНА</small></div></div>
+      <button id="sound" class="sound" type="button" aria-label="Звук" aria-pressed="true"><svg class="icon" aria-hidden="true"><use id="sound-icon" href="#i-sound"/></svg><span id="sound-label">ЗВУК ВКЛ</span></button>
+    </header>
+    <main id="app">
+      <section class="hero" aria-labelledby="title">
+        <div class="intro">
+          <p class="eyebrow"><span></span> КАРМАННАЯ КЛАССИКА</p>
+          <h1 id="title">NOKIA <span>3310</span></h1>
+          <p class="lede">Зелёный экран, знакомые кнопки. Сыграйте в Змейку, наберите SMS или послушайте классический рингтон.</p>
+          <div class="actions">
+            <button type="button" id="primary" class="primary"><svg class="icon" aria-hidden="true"><use id="primary-icon" href="#i-play"/></svg><span id="primary-label">Играть в Змейку</span></button>
+            <div class="hint" id="hint-snake"><span class="keycaps"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><small>ДВИЖЕНИЕ</small></div>
+            <div class="hint" id="hint-sms" hidden><span class="keycaps"><kbd>0</kbd><kbd>#</kbd></span><small>ПРОБЕЛ / РЕГИСТР</small></div>
+            <div class="hint" id="hint-ring" hidden><span class="keycaps"><kbd>↑</kbd><kbd>↓</kbd></span><small>ГРОМКОСТЬ</small></div>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <svg class="blueprint" viewBox="0 0 560 560" fill="none" aria-hidden="true">
+            <circle cx="280" cy="280" r="236" stroke="currentColor" stroke-dasharray="2 7"/><circle cx="280" cy="280" r="207" stroke="currentColor"/><circle cx="280" cy="280" r="174" stroke="currentColor" opacity=".55"/>
+            <path d="M280 15v530M15 280h530" stroke="currentColor" stroke-dasharray="3 7" opacity=".75"/><path d="M274 44h12m-6-6v12m-6 472h12m-6-6v12M44 274v12m-6-6h12m466 0h12m-6-6v12" stroke="currentColor"/>
+          </svg>
+          <span class="annotation annotation-left" aria-hidden="true"><b>01 / ЭКРАН</b><span>МОНОХРОМНЫЙ LCD</span></span>
+          <span class="annotation annotation-right" aria-hidden="true"><b>02 / КЛАВИШИ</b><span>ЦИФРОВОЙ БЛОК</span></span>
+          <section class="phone" aria-label="Кнопки и экран Nokia 3310">
+            <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="badge" aria-hidden="true">NOKIA</div>
+            <div class="bezel">
+              <div class="lcd">
+                <div class="lcd-status"><svg viewBox="0 0 18 12" aria-hidden="true"><path fill="currentColor" d="M1 8h2v3H1zM5 6h2v5H5zM9 3h2v8H9zM13 1h2v10h-2z"/></svg><strong id="lcd-title">ЗМЕЙКА</strong><svg viewBox="0 0 19 12" aria-hidden="true"><path d="M1.5 2.5h14v7h-14z" fill="none" stroke="currentColor"/><path fill="currentColor" d="M16 4h2v4h-2zM3 4h3v4H3zM7 4h3v4H7zM11 4h3v4h-3z"/></svg></div>
+                <div class="lcd-pane" id="pane-snake">
+                  <div class="lcd-line"><span>СЧЁТ <b id="score">00</b></span><span>РЕКОРД <b id="best">00</b></span></div>
+                  <div class="pixel-area"><canvas id="snake" class="pixels" width="176" height="88" role="img" aria-label="Поле игры Змейка"></canvas><span class="lcd-overlay" id="snake-state" role="status" hidden></span></div>
+                </div>
+                <div class="lcd-pane" id="pane-sms" hidden>
+                  <div class="lcd-line"><span id="sms-case">РЕГИСТР АБВ</span><span id="sms-count">0/160</span></div>
+                  <textarea id="sms" aria-label="Текст SMS" maxlength="160" placeholder="Введите текст…" spellcheck="false"></textarea>
+                  <span class="lcd-overlay sms-notice" id="sms-notice" role="status"></span>
+                </div>
+                <div class="lcd-pane" id="pane-ring" hidden>
+                  <div class="lcd-line"><span id="ring-note">НОТА — / 13</span><span id="ring-level">ГРОМК. 70%</span></div>
+                  <div class="pixel-area"><canvas id="ring" class="pixels" width="176" height="88" role="img" aria-label="Визуализатор рингтона"></canvas></div>
+                </div>
+                <div class="lcd-footer" id="lcd-action">Старт</div>
+              </div>
+            </div>
+            <div class="navigation">
+              <button class="clear hardware" type="button" data-control="clear" aria-label="Сбросить игру">C</button>
+              <button class="navi hardware" type="button" data-control="navi" aria-label="Старт"><span></span></button>
+              <div class="rocker"><button type="button" data-control="up" aria-label="Вверх">▴</button><button type="button" data-control="down" aria-label="Вниз">▾</button></div>
+            </div>
+            <div class="dialpad" aria-label="Цифровые клавиши">
+              <button class="dial hardware" type="button" data-key="1"><b>1</b><small>.,!</small></button>
+              <button class="dial hardware" type="button" data-key="2"><b>2</b><small>АБВГ</small></button>
+              <button class="dial hardware" type="button" data-key="3"><b>3</b><small>ДЕЖЗ</small></button>
+              <button class="dial hardware" type="button" data-key="4"><b>4</b><small>ИЙКЛ</small></button>
+              <button class="dial hardware" type="button" data-key="5"><b>5</b><small>МНОП</small></button>
+              <button class="dial hardware" type="button" data-key="6"><b>6</b><small>РСТУ</small></button>
+              <button class="dial hardware" type="button" data-key="7"><b>7</b><small>ФХЦЧ</small></button>
+              <button class="dial hardware" type="button" data-key="8"><b>8</b><small>ШЩЪЫ</small></button>
+              <button class="dial hardware" type="button" data-key="9"><b>9</b><small>ЬЭЮЯ</small></button>
+              <button class="dial hardware" type="button" data-key="*"><b>*</b><small>+ / =</small></button>
+              <button class="dial hardware" type="button" data-key="0"><b>0</b><small>␣</small></button>
+              <button class="dial hardware" type="button" data-key="#"><b>#</b><small>Аа</small></button>
+            </div>
+            <div class="mic" aria-hidden="true"><i></i><i></i><i></i></div>
+          </section>
+        </div>
+      </section>
+      <section class="modes" aria-labelledby="modes-title">
+        <div class="section-label"><h2 id="modes-title">ВЫБЕРИТЕ РЕЖИМ</h2><span></span><small>01 — 03</small></div>
+        <div class="mode-grid">
+          <button type="button" class="mode" data-mode="snake" aria-pressed="true"><span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-snake"/></svg></span><span class="mode-copy"><strong>Змейка</strong><small>Собирайте точки и бейте рекорд</small></span><svg class="icon mode-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button type="button" class="mode" data-mode="sms" aria-pressed="false"><span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-sms"/></svg></span><span class="mode-copy"><strong>SMS</strong><small>Набирайте и сохраняйте черновик</small></span><svg class="icon mode-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button type="button" class="mode" data-mode="ring" aria-pressed="false"><span class="mode-icon"><svg class="icon" aria-hidden="true"><use href="#i-ring"/></svg></span><span class="mode-copy"><strong>Рингтон</strong><small>Смотрите, как звучит мелодия</small></span><svg class="icon mode-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </section>
+    </main>
+    <footer class="foot"><span>NOKIA / 3310</span><span>КЛАВИАТУРА ИЛИ КНОПКИ ТЕЛЕФОНА</span></footer>
+  </div>
+</body>
+</html>

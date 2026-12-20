@@ -1,0 +1,25 @@
+{
+  "method": "zodchi",
+  "model": "gpt-6.2-sol",
+  "effort": "high",
+  "run": "02",
+  "base": "4081730f6deca9325beb14504e78920c35d3f3c6",
+  "prompt_sha256": "d9e94ccd46efede20f8aefb57fc555523d33666b17dd2a511fdbe8ec8cb05027",
+  "delivered": true,
+  "checked_at_utc": "2026-12-20T11:37:04.990Z",
+  "historical_run": false,
+  "effort_reported": "high",
+  "status": "delivered",
+  "seconds": 267.073,
+  "usage": {
+    "inputTokens": 5224,
+    "cachedInputTokens": 0,
+    "outputTokens": 12751,
+    "reasoningOutputTokens": 1204,
+    "totalTokens": 17975
+  },
+  "visual_smoke_pass": true,
+  "functional_acceptance": null,
+  "standalone": true,
+  "transcript_scope": "Public task prompt and the exact accepted structured edits. No internal traces."
+}

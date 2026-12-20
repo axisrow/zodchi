@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <header class="intro"><p>КАРМАННАЯ КЛАССИКА</p><h1>Nokia <span>3310</span></h1><p>Змейка, SMS и знакомая мелодия</p></header>
+    <section class="phone" aria-label="Виртуальный Nokia 3310">
+      <div class="speaker" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="face">
+        <div class="brand">NOKIA</div>
+        <section class="lcd" aria-label="Экран телефона">
+          <div class="status"><span>▂▄▆ SMS</span><span id="battery">▰▰▰</span></div>
+          <div class="panel" id="home"><div class="welcome"><strong>3310</strong><small>ВЫБЕРИТЕ РЕЖИМ</small></div></div>
+          <div class="panel" id="snake" hidden><div class="lcd-title"><b>ЗМЕЙКА</b><span id="score">00</span></div><canvas id="board" width="120" height="60" aria-label="Игровое поле"></canvas><small id="game-status" aria-live="polite">OK — начать</small></div>
+          <div class="panel" id="sms" hidden><label class="lcd-title" for="message"><b>НОВОЕ SMS</b><span id="count">0/160</span></label><textarea id="message" maxlength="160" placeholder="Введите текст…"></textarea><small id="sms-status" aria-live="polite">Клавиши · OK — сохранить</small></div>
+          <div class="panel" id="tone" hidden><div class="lcd-title"><b>NOKIA TUNE</b><span>♪</span></div><div class="bars" aria-hidden="true"></div><small id="tone-status" aria-live="polite">OK — воспроизвести</small></div>
+        </section>
+        <div class="model">3310</div>
+      </div>
+      <div class="controls"><button type="button" class="soft back" id="back">Назад</button><button type="button" class="ok" id="ok">OK</button><button type="button" class="soft erase" id="clear" aria-label="Стереть символ">C</button></div>
+      <div class="keypad" aria-label="Клавиатура телефона">
+        <button type="button" data-key="1">1<small>.,?!</small></button><button type="button" data-key="2">2<small>АБВГ ↑</small></button><button type="button" data-key="3">3<small>ДЕЖЗ</small></button>
+        <button type="button" data-key="4">4<small>ИЙКЛ ←</small></button><button type="button" data-key="5">5<small>МНОП</small></button><button type="button" data-key="6">6<small>РСТУ →</small></button>
+        <button type="button" data-key="7">7<small>ФХЦЧ</small></button><button type="button" data-key="8">8<small>ШЩЪЫ ↓</small></button><button type="button" data-key="9">9<small>ЬЭЮЯ</small></button>
+        <button type="button" data-key="*">✱<small>ЗНАКИ</small></button><button type="button" data-key="0">0<small>ПРОБЕЛ</small></button><button type="button" data-key="#">#<small>Аа</small></button>
+      </div>
+    </section>
+    <nav class="modes" aria-label="Режимы телефона"><button type="button" data-mode="snake" aria-pressed="false">▦ Змейка</button><button type="button" data-mode="sms" aria-pressed="false">✉ SMS</button><button type="button" data-mode="tone" aria-pressed="false">♫ Рингтон</button></nav>
+    <footer>В «Змейке» используйте стрелки или 2 / 4 / 6 / 8.</footer>
+  </main>
+</body>
+</html>

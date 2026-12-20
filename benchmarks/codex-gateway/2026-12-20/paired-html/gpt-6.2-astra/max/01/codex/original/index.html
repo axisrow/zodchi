@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141619">
+  <title>Nokia 3310 · BrickLab</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="page-width topbar-inner">
+      <div class="brand" aria-label="BrickLab">
+        <span class="brand-mark" data-icon="brick" aria-hidden="true"></span>
+        <span>Brick<span class="brand-light">Lab</span></span>
+      </div>
+      <div class="top-actions">
+        <button class="sound-switch" id="sound-switch" type="button" role="switch" aria-checked="true" aria-label="Звук">
+          <span data-icon="sound" aria-hidden="true"></span>
+          <span>Звук</span>
+          <span class="switch-track" aria-hidden="true"></span>
+        </button>
+        <span class="action-divider" aria-hidden="true"></span>
+        <button class="icon-button help-button" id="show-help" type="button" title="Справка" aria-label="Открыть справку"><span data-icon="help" aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-width" id="app">
+    <header class="model-heading">
+      <div>
+        <p class="eyebrow"><span aria-hidden="true"></span>Эмулятор телефона</p>
+        <h1>Nokia <span>3310</span></h1>
+      </div>
+      <dl class="specs">
+        <div><dt>Год выпуска</dt><dd>2000</dd></div>
+        <div><dt>Дисплей</dt><dd>84 × 48 <span>px</span></dd></div>
+      </dl>
+    </header>
+
+    <div class="workspace">
+      <section class="device-stage" id="device-stage" tabindex="-1" aria-label="Интерактивная модель Nokia 3310">
+        <div class="stage-grid" aria-hidden="true"></div>
+        <div class="stage-status"><i class="led"></i>В сети</div>
+        <i class="register register-top" aria-hidden="true"></i>
+        <i class="register register-side" aria-hidden="true"></i>
+        <div class="device-position" id="device-position">
+          <div class="phone-rig">
+            <div class="phone" id="phone">
+              <canvas id="phone-art" width="560" height="1180" aria-hidden="true"></canvas>
+              <div class="lcd-glass"><canvas id="lcd" width="84" height="48" role="img" aria-label="Пиксельный экран телефона"></canvas></div>
+              <div id="phone-keys" aria-label="Клавиатура телефона"></div>
+            </div>
+            <div class="dimension" aria-hidden="true"><i></i><span>113 мм</span><i></i></div>
+          </div>
+        </div>
+        <div class="enlarged" id="enlarged" hidden>
+          <div class="enlarged-frame"><div class="enlarged-glass"><canvas id="big-lcd" width="84" height="48" role="img" aria-label="Увеличенный экран телефона"></canvas></div></div>
+          <div class="zoom-keys" id="zoom-keys"></div>
+        </div>
+        <div class="stage-bottom">
+          <span class="view-label"><span data-icon="crosshair" aria-hidden="true"></span><span id="view-label">Вид спереди</span></span>
+          <button class="icon-button zoom-button" id="zoom" type="button" aria-pressed="false" aria-label="Увеличить экран" title="Увеличить экран"><span data-icon="expand" aria-hidden="true"></span></button>
+        </div>
+      </section>
+
+      <section class="app-picker" aria-labelledby="apps-title">
+        <h2 id="apps-title">Приложения</h2>
+        <div class="tabs" role="tablist" aria-label="Приложения телефона">
+          <button class="app-tab" id="tab-snake" role="tab" aria-selected="true" aria-controls="panel-snake" data-mode="snake">
+            <span class="app-icon" data-icon="snake" aria-hidden="true"></span>Змейка
+          </button>
+          <button class="app-tab" id="tab-sms" role="tab" aria-selected="false" aria-controls="panel-sms" tabindex="-1" data-mode="sms">
+            <span class="app-icon" data-icon="mail" aria-hidden="true"></span>SMS
+          </button>
+          <button class="app-tab" id="tab-ring" role="tab" aria-selected="false" aria-controls="panel-ring" tabindex="-1" data-mode="ring">
+            <span class="app-icon" data-icon="note" aria-hidden="true"></span>Рингтон
+          </button>
+        </div>
+      </section>
+
+      <section class="module" id="panel-snake" role="tabpanel" aria-labelledby="tab-snake">
+        <div class="module-banner">
+          <div class="banner-text"><span class="module-kind"><i></i>Аркада</span><h2>Змейка</h2></div>
+          <canvas class="banner-art" data-art="snake" width="192" height="82" aria-hidden="true"></canvas>
+        </div>
+        <div class="module-body">
+          <p class="description">Собирайте еду, чтобы змейка росла. Избегайте стен и столкновений с хвостом.</p>
+          <div class="scoreboard">
+            <div><span class="metric-label">Счёт</span><strong id="score">000</strong></div>
+            <div><span class="metric-label"><span data-icon="trophy" aria-hidden="true"></span>Рекорд</span><strong id="best">000</strong></div>
+          </div>
+          <div class="button-row">
+            <button type="button" class="primary" id="snake-action"><span data-icon="play" aria-hidden="true"></span><span>Начать игру</span></button>
+            <button type="button" class="secondary square" id="snake-restart" aria-label="Начать игру заново" title="Начать заново" hidden><span data-icon="reset" aria-hidden="true"></span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="module" id="panel-sms" role="tabpanel" aria-labelledby="tab-sms" hidden>
+        <div class="module-banner">
+          <div class="banner-text"><span class="module-kind"><i></i>Редактор SMS</span><h2>Сообщения</h2></div>
+          <canvas class="banner-art" data-art="sms" width="192" height="82" aria-hidden="true"></canvas>
+        </div>
+        <div class="module-body">
+          <div class="sms-switcher">
+            <button type="button" class="text-tab active" id="compose-view" aria-pressed="true">Новое SMS</button>
+            <button type="button" class="text-tab" id="saved-view" aria-pressed="false">Сохранённые <span id="saved-count">0</span></button>
+          </div>
+          <div id="compose-box" class="compose-box">
+            <div class="field-heading"><label for="message">Текст сообщения</label><span id="char-count">0 / 160</span></div>
+            <textarea id="message" rows="3" maxlength="160" placeholder="Введите сообщение…" spellcheck="true"></textarea>
+            <button type="button" class="primary" id="save-sms" disabled><span data-icon="save" aria-hidden="true"></span>Сохранить SMS</button>
+          </div>
+          <div id="saved-list" class="saved-list" hidden></div>
+        </div>
+      </section>
+
+      <section class="module" id="panel-ring" role="tabpanel" aria-labelledby="tab-ring" hidden>
+        <div class="module-banner">
+          <div class="banner-text"><span class="module-kind"><i></i>Монофония</span><h2>Рингтон</h2></div>
+          <canvas class="banner-art" data-art="ring" width="192" height="82" aria-hidden="true"></canvas>
+        </div>
+        <div class="module-body ring-body">
+          <div class="track-heading"><h3>Nokia Tune</h3><span class="track-time" id="track-time">0:00 / 0:00</span></div>
+          <div class="visualizer"><canvas id="visualizer" width="432" height="64" role="img" aria-label="Визуализатор мелодии Nokia Tune"></canvas></div>
+          <div class="volume-row">
+            <label for="volume"><span data-icon="sound" aria-hidden="true"></span>Громкость</label>
+            <input id="volume" type="range" min="0" max="100" step="1" value="60">
+            <output id="volume-value" for="volume">60%</output>
+          </div>
+          <div class="button-row">
+            <button type="button" class="primary" id="ring-action"><span data-icon="play" aria-hidden="true"></span><span>Воспроизвести</span></button>
+            <button type="button" class="secondary square" id="repeat" aria-pressed="false" title="Повторять мелодию" aria-label="Повторять мелодию"><span data-icon="repeat" aria-hidden="true"></span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls" aria-labelledby="controls-title">
+        <h3 id="controls-title"><span data-icon="keyboard" aria-hidden="true"></span>Управление</h3>
+        <div class="key-guide" id="key-guide"></div>
+      </section>
+    </div>
+
+    <footer class="statusbar">
+      <span class="system-status" role="status"><i class="led"></i><span id="status-text">Готов к работе</span></span>
+      <span><span data-icon="drive" aria-hidden="true"></span><span id="storage-label">Локальное сохранение</span></span>
+    </footer>
+  </main>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="dialog-heading"><h2 id="help-title">Управление телефоном</h2><button class="icon-button" id="close-help" type="button" aria-label="Закрыть справку"><span data-icon="close" aria-hidden="true"></span></button></div>
+    <p>Выберите приложение над панелью управления. На телефоне кнопка C возвращает в меню из режима ожидания. Кнопка в углу стенда увеличивает экран.</p>
+    <dl class="help-list">
+      <div><dt>Змейка</dt><dd>Стрелки и клавиши 2, 4, 6, 8 задают направление. Пробел или центральная кнопка запускает игру и ставит её на паузу.</dd></div>
+      <div><dt>SMS</dt><dd>Пишите в редакторе или нажимайте цифровую кнопку несколько раз для выбора буквы. 0 — пробел, * — регистр, # — алфавит и цифры, C — стереть. Центральная кнопка сохраняет SMS.</dd></div>
+      <div><dt>Рингтон</dt><dd>Пробел или центральная кнопка включает воспроизведение. Стрелки вверх и вниз меняют громкость. Кнопка со стрелками по кругу включает повтор.</dd></div>
+    </dl>
+  </dialog>
+</body>
+</html>

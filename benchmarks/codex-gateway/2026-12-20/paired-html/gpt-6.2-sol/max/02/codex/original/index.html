@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111511">
+  <title>Nokia 3310 — Retro Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="app" data-power="on">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="wordmark">
+          <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>RETRO<span class="wordmark-dot">.</span>LAB</span>
+        </div>
+        <button class="power-toggle" id="power-toggle" type="button" aria-label="Питание телефона" aria-pressed="true">
+          <span class="power-led" aria-hidden="true"></span>
+          <span id="power-label">Телефон включён</span>
+          <span class="power-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span aria-hidden="true"></span> МОБИЛЬНАЯ КЛАССИКА <b>·</b> 2000</p>
+        <h1 id="page-title">Nokia <span>3310</span></h1>
+        <p class="intro-copy">Тот самый телефон с пиксельным экраном, «Змейкой» и знакомой мелодией.</p>
+      </section>
+
+      <div class="mode-tabs" role="tablist" aria-label="Функции телефона">
+        <button class="mode-tab" id="tab-snake" type="button" role="tab" aria-selected="true" aria-controls="panel-snake" data-mode="snake">
+          <span class="pixel-icon snake-icon" aria-hidden="true"></span> Змейка
+        </button>
+        <button class="mode-tab" id="tab-sms" type="button" role="tab" aria-selected="false" aria-controls="panel-sms" tabindex="-1" data-mode="sms">
+          <span class="pixel-icon sms-icon" aria-hidden="true"></span> SMS
+        </button>
+        <button class="mode-tab" id="tab-ringtone" type="button" role="tab" aria-selected="false" aria-controls="panel-ringtone" tabindex="-1" data-mode="ringtone">
+          <span class="pixel-icon note-icon" aria-hidden="true"></span> Рингтон
+        </button>
+      </div>
+
+      <section class="phone-stage" aria-label="Телефон Nokia 3310">
+        <div class="stage-marks" aria-hidden="true"></div>
+        <div class="phone">
+          <button class="top-power" id="phone-power" type="button" aria-label="Питание телефона на корпусе" aria-pressed="true"></button>
+          <div class="phone-face" aria-hidden="true"></div>
+          <div class="phone-crown" aria-hidden="true">
+            <div class="speaker"></div>
+            <div class="speaker-grille"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="phone-logo" aria-hidden="true">NOKIA</div>
+          <div class="lcd-bezel">
+            <div class="lcd-glass">
+              <canvas id="lcd" width="84" height="48" role="img" aria-label="Пиксельный экран. Змейка готова к игре."></canvas>
+            </div>
+          </div>
+          <div class="navigation" role="group" aria-label="Навигация телефона">
+            <button class="nav-key nav-clear device-key" id="phone-clear" type="button" aria-label="Сбросить игру">C</button>
+            <button class="nav-key nav-select device-key" id="phone-select" type="button" aria-label="Действие на экране"><span aria-hidden="true"></span></button>
+            <div class="nav-rocker">
+              <button class="rocker-key rocker-up device-key" type="button" data-rocker="-1" aria-label="Вверх или предыдущая функция"></button>
+              <button class="rocker-key rocker-down device-key" type="button" data-rocker="1" aria-label="Вниз или следующая функция"></button>
+            </div>
+          </div>
+          <div class="keypad" role="group" aria-label="Клавиатура телефона">
+            <button class="number-key device-key" type="button" data-key="1" aria-label="1"><span>1</span><small aria-hidden="true">.,!</small></button>
+            <button class="number-key device-key" type="button" data-key="2" aria-label="2 ABC"><span>2</span><small aria-hidden="true">ABC</small></button>
+            <button class="number-key device-key" type="button" data-key="3" aria-label="3 DEF"><span>3</span><small aria-hidden="true">DEF</small></button>
+            <button class="number-key device-key" type="button" data-key="4" aria-label="4 GHI"><span>4</span><small aria-hidden="true">GHI</small></button>
+            <button class="number-key device-key" type="button" data-key="5" aria-label="5 JKL"><span>5</span><small aria-hidden="true">JKL</small></button>
+            <button class="number-key device-key" type="button" data-key="6" aria-label="6 MNO"><span>6</span><small aria-hidden="true">MNO</small></button>
+            <button class="number-key device-key" type="button" data-key="7" aria-label="7 PQRS"><span>7</span><small aria-hidden="true">PQRS</small></button>
+            <button class="number-key device-key" type="button" data-key="8" aria-label="8 TUV"><span>8</span><small aria-hidden="true">TUV</small></button>
+            <button class="number-key device-key" type="button" data-key="9" aria-label="9 WXYZ"><span>9</span><small aria-hidden="true">WXYZ</small></button>
+            <button class="number-key device-key symbol-key" type="button" data-key="*" aria-label="Звёздочка"><span>*</span><small aria-hidden="true">+</small></button>
+            <button class="number-key device-key" type="button" data-key="0" aria-label="0, пробел в SMS"><span>0</span><small aria-hidden="true">⎵</small></button>
+            <button class="number-key device-key symbol-key" type="button" data-key="#" aria-label="Решётка, язык набора SMS"><span>#</span><small aria-hidden="true">⇧</small></button>
+          </div>
+          <div class="microphone" aria-hidden="true"></div>
+        </div>
+        <p class="screen-spec"><span class="screen-icon" aria-hidden="true"></span> LCD <b>84 × 48</b> PX</p>
+      </section>
+
+      <div class="mode-panels">
+        <section class="feature-panel" id="panel-snake" role="tabpanel" aria-labelledby="tab-snake">
+          <div class="panel-heading">
+            <span class="feature-icon" aria-hidden="true"><span class="pixel-icon snake-icon"></span></span>
+            <div>
+              <h2>Змейка</h2>
+              <p>Собирайте точки и избегайте столкновений.</p>
+            </div>
+          </div>
+          <dl class="scoreboard">
+            <div><dt>Счёт</dt><dd id="score">00</dd></div>
+            <div><dt>Рекорд</dt><dd id="record">00</dd></div>
+          </dl>
+          <button class="primary-button" id="snake-action" type="button">
+            <span class="action-icon play-icon" aria-hidden="true"></span><span id="snake-action-label">Начать игру</span>
+          </button>
+          <p class="snake-status" id="snake-status" role="status" hidden></p>
+          <div class="controls-hint">
+            <span class="key-group" aria-hidden="true"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+            <span>Стрелки или <strong>2 / 4 / 6 / 8</strong> на телефоне</span>
+          </div>
+        </section>
+
+        <section class="feature-panel" id="panel-sms" role="tabpanel" aria-labelledby="tab-sms" hidden>
+          <div class="panel-heading">
+            <span class="feature-icon" aria-hidden="true"><span class="pixel-icon sms-icon"></span></span>
+            <div>
+              <h2>Новое SMS</h2>
+              <p>Нажимайте кнопку несколько раз, чтобы выбрать букву.</p>
+            </div>
+          </div>
+          <div class="sms-editor">
+            <textarea id="sms-text" rows="4" maxlength="160" aria-label="Текст SMS" placeholder="Введите сообщение…"></textarea>
+            <output id="sms-count" for="sms-text" aria-label="Количество символов">0 / 160</output>
+          </div>
+          <div class="sms-tools">
+            <div class="language-switch" role="group" aria-label="Язык кнопок телефона">
+              <button class="language-button" type="button" data-language="ru" aria-pressed="true">РУС</button>
+              <button class="language-button" type="button" data-language="en" aria-pressed="false">ABC</button>
+            </div>
+            <button class="secondary-button" id="sms-clear" type="button" disabled>Очистить</button>
+          </div>
+          <div class="controls-hint sms-hint">
+            <span><kbd>0</kbd> Пробел</span>
+            <span><kbd>#</kbd> Язык</span>
+            <span><kbd>C</kbd> Стереть</span>
+          </div>
+        </section>
+
+        <section class="feature-panel" id="panel-ringtone" role="tabpanel" aria-labelledby="tab-ringtone" hidden>
+          <div class="panel-heading">
+            <span class="feature-icon" aria-hidden="true"><span class="pixel-icon note-icon"></span></span>
+            <div>
+              <h2>Nokia Tune</h2>
+              <p>Классический рингтон из мелодии Gran Vals.</p>
+            </div>
+          </div>
+          <div class="visualizer">
+            <div class="note-bars" id="note-bars" aria-hidden="true"></div>
+            <div class="timeline" aria-hidden="true"><span id="ring-progress"></span></div>
+            <div class="visualizer-caption">
+              <span id="ring-note">Монофония</span>
+              <span id="ring-time">0:00 / 0:03</span>
+            </div>
+          </div>
+          <button class="primary-button" id="ring-action" type="button">
+            <span class="action-icon play-icon" aria-hidden="true"></span><span id="ring-action-label">Воспроизвести</span>
+          </button>
+          <p class="ring-status" id="ring-status" role="status" hidden></p>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

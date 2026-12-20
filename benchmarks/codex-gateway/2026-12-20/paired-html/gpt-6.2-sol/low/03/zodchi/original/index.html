@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app" class="desk">
+    <header class="intro"><p class="eyebrow">КАРМАННАЯ КЛАССИКА</p><h1>Nokia <span>3310</span></h1><p>Пиксельный экран, знакомые кнопки и три повода не убирать телефон в карман.</p><nav aria-label="Режимы телефона"><button data-mode="snake" aria-pressed="true">01 · Змейка</button><button data-mode="sms" aria-pressed="false">02 · SMS</button><button data-mode="tone" aria-pressed="false">03 · Рингтон</button></nav><p class="hint" id="hint"></p></header>
+    <section class="phone" aria-label="Панель Nokia 3310">
+      <div class="speaker" aria-hidden="true"></div><div class="brand">NOKIA</div>
+      <div class="bezel"><div class="lcd">
+        <div class="status"><span>▂▄▆</span><strong id="mode-name"></strong><span>▮▮▮</span></div>
+        <canvas id="pixels" width="120" height="72" aria-label="Пиксельное поле игры или визуализатор"></canvas>
+        <textarea id="message" aria-label="Текст SMS" placeholder="Ваше сообщение…" maxlength="160" hidden></textarea>
+        <div class="readout" id="readout" aria-live="polite"></div>
+      </div></div>
+      <div class="controls"><button id="menu" aria-label="Следующий режим">МЕНЮ</button><button id="action"></button><button id="clear" aria-label="Сброс или удаление">C</button></div>
+      <div class="keypad" aria-label="Цифровые клавиши">
+        <button data-key="1">1<small>.,?!</small></button><button data-key="2">2<small>ABC ↑</small></button><button data-key="3">3<small>DEF</small></button>
+        <button data-key="4">4<small>GHI ←</small></button><button data-key="5">5<small>JKL</small></button><button data-key="6">6<small>MNO →</small></button>
+        <button data-key="7">7<small>PQRS</small></button><button data-key="8">8<small>TUV ↓</small></button><button data-key="9">9<small>WXYZ</small></button>
+        <button data-key="*">*<small>+−</small></button><button data-key="0">0<small>ПРОБЕЛ</small></button><button data-key="#">#<small>↑↓</small></button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

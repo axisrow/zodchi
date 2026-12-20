@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310 — Карманная классика</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <header class="mast"><span class="brand"><i></i> RETRO<span>LAB</span></span><span class="edition">ЦИФРОВАЯ КОЛЛЕКЦИЯ <b> / 001</b></span></header>
+    <section class="stage" aria-label="Интерактивный телефон">
+      <div class="intro"><span class="tag">● &nbsp; КАРМАННАЯ КЛАССИКА</span><h1>Nokia<br>3310<span>.</span></h1><p>Маленький экран.<br>Большие воспоминания.</p><div class="year"><strong>2000</strong><small>ГОД ВЫПУСКА</small></div></div>
+      <div class="device">
+        <div class="phone">
+          <div class="speaker"><i></i><i></i><i></i></div>
+          <div class="face">
+            <div class="logo">NOKIA</div>
+            <div class="bezel"><canvas id="lcd" width="168" height="96" role="img" aria-label="Главный экран Nokia"></canvas></div>
+            <div class="controls"><button data-key="clear" class="clear" aria-label="Назад">C</button><button data-key="select" class="select" aria-label="Выбрать"><i></i></button><div class="rocker"><button data-key="up" aria-label="Вверх">▲</button><button data-key="down" aria-label="Вниз">▼</button></div></div>
+            <div class="keypad" id="keypad"></div>
+          </div>
+          <div class="mic"></div>
+        </div>
+      </div>
+      <aside class="guide"><span class="eyebrow">УПРАВЛЕНИЕ</span><h2>Всё под рукой</h2><div><kbd>↑</kbd><kbd>↓</kbd><span>Навигация</span></div><div><kbd>Enter</kbd><span>Выбрать</span></div><div><kbd>Esc</kbd><span>Назад</span></div><p>Можно нажимать и на кнопки телефона.</p></aside>
+    </section>
+    <nav class="modes" aria-label="Режимы">
+      <button data-mode="snake"><span class="icon">▦</span><span><strong>Змейка</strong><small>Собирай очки и расти</small></span><span class="arrow">↗</span></button>
+      <button data-mode="sms"><span class="icon">✉</span><span><strong>SMS</strong><small>Набирай как в 2000-м</small></span><span class="arrow">↗</span></button>
+      <button data-mode="ring"><span class="icon">♫</span><span><strong>Рингтон</strong><small>Слушай и смотри</small></span><span class="arrow">↗</span></button>
+    </nav>
+    <footer><span>RETROLAB / 001</span><span>СДЕЛАНО ИЗ НОСТАЛЬГИИ</span></footer>
+  </main>
+</body>
+</html>

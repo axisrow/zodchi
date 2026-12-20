@@ -1,0 +1,2040 @@
+diff --git a/app.js b/app.js
+index 7be2f5f..ce589e8 100644
+--- a/app.js
++++ b/app.js
+@@ -1 +1,725 @@
+-// app
++"use strict";
++
++const byId = (id) => document.getElementById(id);
++const app = byId("app");
++const lcd = byId("lcd");
++const pixels = lcd.getContext("2d");
++const powerToggle = byId("power-toggle");
++const phonePower = byId("phone-power");
++const phoneSelect = byId("phone-select");
++const phoneClear = byId("phone-clear");
++const modeTabs = [...document.querySelectorAll(".mode-tab")];
++const modes = modeTabs.map((tab) => tab.dataset.mode);
++const deviceKeys = [...document.querySelectorAll(".device-key")];
++const numberKeys = [...document.querySelectorAll(".number-key")];
++const languageButtons = [...document.querySelectorAll(".language-button")];
++const snakeAction = byId("snake-action");
++const snakeActionLabel = byId("snake-action-label");
++const snakeStatus = byId("snake-status");
++const smsText = byId("sms-text");
++const smsCount = byId("sms-count");
++const smsClear = byId("sms-clear");
++const ringAction = byId("ring-action");
++const ringActionLabel = byId("ring-action-label");
++const ringStatus = byId("ring-status");
++const ringProgress = byId("ring-progress");
++const ringNote = byId("ring-note");
++const ringTime = byId("ring-time");
++
++const ink = "#2c451f";
++const lightInk = "#49643b";
++const faintInk = "#42623260";
++const lcdPaper = "#c5d994";
++
++// Each number is the bit mask for a three-pixel row of the LCD font.
++const font = {
++  "0": [7, 5, 5, 5, 7], "1": [2, 6, 2, 2, 7], "2": [7, 1, 7, 4, 7],
++  "3": [7, 1, 7, 1, 7], "4": [5, 5, 7, 1, 1], "5": [7, 4, 7, 1, 7],
++  "6": [7, 4, 7, 5, 7], "7": [7, 1, 2, 2, 2], "8": [7, 5, 7, 5, 7],
++  "9": [7, 5, 7, 1, 7],
++  A: [2, 5, 7, 5, 5], B: [6, 5, 6, 5, 6], C: [3, 4, 4, 4, 3],
++  D: [6, 5, 5, 5, 6], E: [7, 4, 6, 4, 7], F: [7, 4, 6, 4, 4],
++  G: [3, 4, 5, 5, 3], H: [5, 5, 7, 5, 5], I: [7, 2, 2, 2, 7],
++  J: [1, 1, 1, 5, 2], K: [5, 5, 6, 5, 5], L: [4, 4, 4, 4, 7],
++  M: [5, 7, 7, 5, 5], N: [5, 7, 7, 7, 5], O: [2, 5, 5, 5, 2],
++  P: [6, 5, 6, 4, 4], Q: [2, 5, 5, 7, 3], R: [6, 5, 6, 5, 5],
++  S: [3, 4, 2, 1, 6], T: [7, 2, 2, 2, 2], U: [5, 5, 5, 5, 7],
++  V: [5, 5, 5, 5, 2], W: [5, 5, 7, 7, 5], X: [5, 5, 2, 5, 5],
++  Y: [5, 5, 2, 2, 2], Z: [7, 1, 2, 4, 7],
++  "А": [2, 5, 7, 5, 5], "Б": [7, 4, 6, 5, 6], "В": [6, 5, 6, 5, 6],
++  "Г": [7, 4, 4, 4, 4], "Д": [3, 3, 3, 7, 5], "Е": [7, 4, 6, 4, 7],
++  "Ё": [5, 7, 4, 6, 7], "Ж": [5, 7, 2, 7, 5], "З": [6, 1, 2, 1, 6],
++  "И": [5, 5, 7, 7, 5], "Й": [2, 0, 5, 7, 5], "К": [5, 5, 6, 5, 5],
++  "Л": [3, 5, 5, 5, 5], "М": [5, 7, 7, 5, 5], "Н": [5, 5, 7, 5, 5],
++  "О": [2, 5, 5, 5, 2], "П": [7, 5, 5, 5, 5], "Р": [6, 5, 6, 4, 4],
++  "С": [3, 4, 4, 4, 3], "Т": [7, 2, 2, 2, 2], "У": [5, 5, 3, 1, 6],
++  "Ф": [2, 7, 7, 7, 2], "Х": [5, 5, 2, 5, 5], "Ц": [5, 5, 5, 7, 1],
++  "Ч": [5, 5, 3, 1, 1], "Ш": [5, 5, 7, 7, 7], "Щ": [5, 7, 7, 7, 1],
++  "Ъ": [6, 2, 3, 3, 3], "Ы": [5, 5, 7, 7, 7], "Ь": [4, 4, 6, 5, 6],
++  "Э": [6, 1, 3, 1, 6], "Ю": [5, 5, 7, 5, 5], "Я": [3, 5, 3, 3, 5],
++  " ": [0, 0, 0, 0, 0], ".": [0, 0, 0, 0, 2], ",": [0, 0, 0, 2, 4],
++  "!": [2, 2, 2, 0, 2], "?": [6, 1, 2, 0, 2], ":": [0, 2, 0, 2, 0],
++  ";": [0, 2, 0, 2, 4], "-": [0, 0, 7, 0, 0], "_": [0, 0, 0, 0, 7],
++  "+": [0, 2, 7, 2, 0], "=": [0, 7, 0, 7, 0], "/": [1, 1, 2, 4, 4],
++  "(": [1, 2, 2, 2, 1], ")": [4, 2, 2, 2, 4], "'": [2, 2, 0, 0, 0],
++  '"': [5, 5, 0, 0, 0], "*": [0, 5, 2, 5, 0], "#": [5, 7, 5, 7, 5],
++  "@": [2, 5, 7, 4, 3],
++};
++
++const board = { columns: 19, rows: 8, cell: 4, x: 4, y: 9 };
++const directions = {
++  up: { x: 0, y: -1 },
++  left: { x: -1, y: 0 },
++  down: { x: 0, y: 1 },
++  right: { x: 1, y: 0 },
++};
++const keypadDirections = { "2": "up", "4": "left", "6": "right", "8": "down" };
++const keyboardDirections = {
++  arrowup: "up", arrowleft: "left", arrowdown: "down", arrowright: "right",
++  w: "up", a: "left", s: "down", d: "right",
++  ...keypadDirections,
++};
++const snakeLabels = {
++  ready: "Начать игру",
++  running: "Пауза",
++  paused: "Продолжить",
++  lost: "Играть снова",
++  won: "Играть снова",
++};
++
++const keypadGroups = {
++  ru: ["", ".,?!1", "абвг2", "деёжз3", "ийкл4", "мноп5", "рсту6", "фхцч7", "шщъы8", "ьэюя9"],
++  en: ["", ".,?!1", "abc2", "def3", "ghi4", "jkl5", "mno6", "pqrs7", "tuv8", "wxyz9"],
++};
++const multiTapWindow = 850;
++
++// Monophonic arrangement of the Gran Vals phrase by Francisco Tárrega.
++const eighthNote = 60 / 225 / 2;
++let totalDuration = 0;
++const melody = [
++  ["E6", 88, 1], ["D6", 86, 1], ["F♯5", 78, 2], ["G♯5", 80, 2],
++  ["C♯6", 85, 1], ["B5", 83, 1], ["D5", 74, 2], ["E5", 76, 2],
++  ["B5", 83, 1], ["A5", 81, 1], ["C♯5", 73, 2], ["E5", 76, 2], ["A5", 81, 4],
++].map(([name, pitch, beats]) => {
++  const duration = beats * eighthNote;
++  const note = { name, pitch, beats, start: totalDuration, duration };
++  totalDuration += duration;
++  return note;
++});
++
++const noteBars = melody.map((note) => {
++  const bar = document.createElement("span");
++  bar.className = "note-bar";
++  bar.style.setProperty("--note-height", `${23 + (note.pitch - 73) * 4.7}%`);
++  bar.style.setProperty("--note-duration", note.beats);
++  byId("note-bars").append(bar);
++  return bar;
++});
++
++let powered = true;
++let mode = "snake";
++let snake = newSnake();
++let snakeTimer = 0;
++const savedRecord = Number(readStorage("retro3310-record"));
++let record = Number.isSafeInteger(savedRecord) && savedRecord > 0 ? savedRecord : 0;
++let language = "ru";
++let pendingTap = null;
++let audioContext;
++let audioFilter;
++let playback = null;
++
++smsText.value = readStorage("retro3310-draft").slice(0, smsText.maxLength);
++smsText.setSelectionRange(smsText.value.length, smsText.value.length);
++
++function readStorage(key) {
++  try {
++    return localStorage.getItem(key) ?? "";
++  } catch {
++    return "";
++  }
++}
++
++function writeStorage(key, value) {
++  try {
++    localStorage.setItem(key, value);
++  } catch {
++    // The phone remains usable in browsers that block local storage.
++  }
++}
++
++function box(x, y, width, height, color = ink) {
++  pixels.fillStyle = color;
++  pixels.fillRect(x, y, width, height);
++}
++
++function frame(x, y, width, height, color = ink) {
++  pixels.strokeStyle = color;
++  pixels.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
++}
++
++function pixelText(text, x, y, color = ink) {
++  pixels.fillStyle = color;
++  for (const character of text) {
++    const glyph = font[character.toUpperCase()] ?? font["?"];
++    glyph.forEach((row, rowIndex) => {
++      for (let column = 0; column < 3; column += 1) {
++        if (row & (4 >> column)) pixels.fillRect(x + column, y + rowIndex, 1, 1);
++      }
++    });
++    x += 4;
++  }
++}
++
++function displayHeader(title) {
++  for (let bar = 0; bar < 4; bar += 1) box(2 + bar * 2, 6 - bar, 1, bar + 1);
++  pixelText(title, Math.floor((lcd.width - title.length * 4) / 2), 1);
++  frame(72, 1, 9, 5);
++  box(81, 2, 1, 3);
++  box(74, 3, 5, 1);
++}
++
++function drawLcd() {
++  pixels.clearRect(0, 0, lcd.width, lcd.height);
++  if (!powered) {
++    lcd.setAttribute("aria-label", "Пиксельный экран выключен");
++    return;
++  }
++  if (mode === "snake") drawSnake();
++  if (mode === "sms") drawSms();
++  if (mode === "ringtone") drawRingtone();
++}
++
++function newSnake() {
++  return {
++    body: [
++      { x: 8, y: 2 }, { x: 7, y: 2 }, { x: 6, y: 2 }, { x: 5, y: 2 },
++      { x: 5, y: 3 }, { x: 5, y: 4 }, { x: 4, y: 4 }, { x: 3, y: 4 },
++    ],
++    food: { x: 13, y: 2 },
++    direction: directions.right,
++    turns: [],
++    score: 0,
++    phase: "ready",
++  };
++}
++
++function drawSnake() {
++  displayHeader("ЗМЕЙКА");
++  frame(board.x - 1, board.y - 1, board.columns * board.cell + 2, board.rows * board.cell + 2, lightInk);
++  pixels.fillStyle = faintInk;
++  for (let row = 0; row < board.rows; row += 1) {
++    for (let column = 0; column < board.columns; column += 1) {
++      pixels.fillRect(board.x + column * board.cell + 1, board.y + row * board.cell + 1, 1, 1);
++    }
++  }
++  snake.body.forEach(({ x, y }) => {
++    box(board.x + x * board.cell, board.y + y * board.cell, board.cell, board.cell);
++  });
++  const head = snake.body[0];
++  const eyeX = snake.direction.x === -1 ? 0 : 2;
++  const eyeY = snake.direction.y === 1 ? 2 : 1;
++  box(board.x + head.x * board.cell + eyeX, board.y + head.y * board.cell + eyeY, 1, 1, lcdPaper);
++  if (snake.food) {
++    const x = board.x + snake.food.x * board.cell;
++    const y = board.y + snake.food.y * board.cell;
++    box(x + 1, y, 2, 4);
++    box(x, y + 1, 4, 2);
++  }
++
++  const messages = { paused: "ПАУЗА", lost: "КОНЕЦ", won: "ПОБЕДА" };
++  const message = messages[snake.phase];
++  if (message) {
++    box(20, 19, 44, 13, lcdPaper);
++    frame(20, 19, 44, 13);
++    pixelText(message, Math.floor((lcd.width - message.length * 4) / 2), 23);
++  }
++  const commands = { ready: "СТАРТ", running: "ПАУЗА", paused: "ДАЛЕЕ", lost: "СНОВА", won: "СНОВА" };
++  pixelText(`СЧЁТ ${String(snake.score).padStart(2, "0")}`, 3, 43);
++  pixelText(commands[snake.phase], 61, 43);
++}
++
++function renderSnakeControls() {
++  byId("score").textContent = String(snake.score).padStart(2, "0");
++  byId("record").textContent = String(record).padStart(2, "0");
++  snakeActionLabel.textContent = snakeLabels[snake.phase];
++  snakeAction.querySelector(".action-icon").className =
++    snake.phase === "running" ? "action-icon pause-icon" : "action-icon play-icon";
++  snakeStatus.textContent = { lost: "Игра окончена", won: "Всё поле заполнено!" }[snake.phase] ?? "";
++  snakeStatus.hidden = !snakeStatus.textContent;
++  snakeAction.disabled = !powered;
++  if (mode === "snake") {
++    phoneSelect.setAttribute("aria-label", snakeLabels[snake.phase]);
++    lcd.setAttribute("aria-label", powered
++      ? `Пиксельный экран. Змейка. Счёт ${snake.score}. ${snakeLabels[snake.phase]}.`
++      : "Пиксельный экран выключен");
++    drawLcd();
++  }
++}
++
++function matchesCell(a, b) {
++  return a.x === b.x && a.y === b.y;
++}
++
++function placeFood() {
++  const available = [];
++  for (let y = 0; y < board.rows; y += 1) {
++    for (let x = 0; x < board.columns; x += 1) {
++      const cell = { x, y };
++      if (!snake.body.some((segment) => matchesCell(segment, cell))) available.push(cell);
++    }
++  }
++  return available[Math.floor(Math.random() * available.length)] ?? null;
++}
++
++function scheduleSnakeStep() {
++  snakeTimer = window.setTimeout(advanceSnake, Math.max(90, 215 - snake.score * 8));
++}
++
++function advanceSnake() {
++  if (snake.phase !== "running") return;
++  snake.direction = snake.turns.shift() ?? snake.direction;
++  const head = {
++    x: snake.body[0].x + snake.direction.x,
++    y: snake.body[0].y + snake.direction.y,
++  };
++  const eating = matchesCell(head, snake.food);
++  const occupied = eating ? snake.body : snake.body.slice(0, -1);
++  if (head.x < 0 || head.x >= board.columns || head.y < 0 || head.y >= board.rows ||
++      occupied.some((segment) => matchesCell(segment, head))) {
++    snake.phase = "lost";
++    renderSnakeControls();
++    return;
++  }
++
++  snake.body.unshift(head);
++  if (eating) {
++    snake.score += 1;
++    if (snake.score > record) {
++      record = snake.score;
++      writeStorage("retro3310-record", record);
++    }
++    snake.food = placeFood();
++    if (!snake.food) snake.phase = "won";
++    renderSnakeControls();
++  } else {
++    snake.body.pop();
++    drawLcd();
++  }
++  if (snake.phase === "running") scheduleSnakeStep();
++}
++
++function pauseSnake() {
++  if (snake.phase !== "running") return;
++  window.clearTimeout(snakeTimer);
++  snake.turns.length = 0;
++  snake.phase = "paused";
++  renderSnakeControls();
++}
++
++function toggleSnake() {
++  if (!powered) return;
++  if (snake.phase === "running") {
++    pauseSnake();
++    return;
++  }
++  if (snake.phase !== "paused") snake = newSnake();
++  snake.phase = "running";
++  renderSnakeControls();
++  scheduleSnakeStep();
++}
++
++function turnSnake(name) {
++  if (snake.phase === "ready") toggleSnake();
++  if (snake.phase !== "running" || snake.turns.length >= 2) return;
++  const previous = snake.turns.at(-1) ?? snake.direction;
++  const next = directions[name];
++  if (previous.x * next.x + previous.y * next.y === 0) snake.turns.push(next);
++}
++
++function smsLines() {
++  const lines = [[]];
++  let cursorRow = 0;
++  let cursorColumn = 0;
++  let offset = 0;
++  for (const character of smsText.value) {
++    if (character !== "\n" && lines.at(-1).length === 20) lines.push([]);
++    if (offset === smsText.selectionEnd) {
++      cursorRow = lines.length - 1;
++      cursorColumn = lines.at(-1).length;
++    }
++    if (character === "\n") {
++      lines.push([]);
++    } else {
++      lines.at(-1).push(character);
++    }
++    offset += character.length;
++  }
++  if (offset === smsText.selectionEnd) {
++    cursorRow = lines.length - 1;
++    cursorColumn = lines.at(-1).length;
++  }
++  return { lines, cursorRow, cursorColumn };
++}
++
++function drawSms() {
++  pixelText("SMS", 2, 1);
++  const count = `${String(smsText.value.length).padStart(3, "0")}/${smsText.maxLength}`;
++  pixelText(count, 54, 1);
++  box(2, 8, 80, 1, lightInk);
++  box(2, 41, 80, 1, lightInk);
++  const { lines, cursorRow, cursorColumn } = smsLines();
++  const firstLine = Math.max(0, cursorRow - 4);
++  lines.slice(firstLine, firstLine + 5).forEach((line, index) => {
++    pixelText(line.join(""), 2, 10 + index * 6);
++  });
++  if (!smsText.value) pixelText("ВАШЕ СООБЩЕНИЕ", 7, 10, faintInk);
++  box(2 + cursorColumn * 4, 15 + (cursorRow - firstLine) * 6, 3, 1);
++  pixelText(language === "ru" ? "РУС" : "ABC", 2, 43);
++  pixelText("ПРОБЕЛ", 58, 43);
++  lcd.setAttribute("aria-label", `Пиксельный экран. SMS, ${smsText.value.length} символов.`);
++}
++
++function updateSmsControls() {
++  smsCount.textContent = `${smsText.value.length} / ${smsText.maxLength}`;
++  smsClear.disabled = !powered || !smsText.value;
++}
++
++function saveDraft() {
++  writeStorage("retro3310-draft", smsText.value);
++  updateSmsControls();
++  if (mode === "sms") drawLcd();
++}
++
++function replaceSmsSelection(text, start = smsText.selectionStart, end = smsText.selectionEnd) {
++  if (smsText.value.length - (end - start) + text.length > smsText.maxLength) return false;
++  smsText.setRangeText(text, start, end, "end");
++  saveDraft();
++  return true;
++}
++
++function deleteSmsCharacter() {
++  pendingTap = null;
++  const start = smsText.selectionStart;
++  const end = smsText.selectionEnd;
++  if (start !== end) {
++    replaceSmsSelection("", start, end);
++  } else if (start > 0) {
++    const lastCharacter = Array.from(smsText.value.slice(0, start)).at(-1);
++    replaceSmsSelection("", start - lastCharacter.length, end);
++  }
++}
++
++function setLanguage(next) {
++  language = next;
++  pendingTap = null;
++  for (const button of languageButtons) {
++    button.setAttribute("aria-pressed", String(button.dataset.language === language));
++  }
++  updateKeyLabels();
++  if (mode === "sms") drawLcd();
++}
++
++function updateKeyLabels() {
++  const groups = keypadGroups[mode === "sms" ? language : "en"];
++  for (const button of numberKeys) {
++    const number = Number(button.dataset.key);
++    if (number < 2 || number > 9 || Number.isNaN(number)) continue;
++    const letters = groups[number].slice(0, -1).toUpperCase();
++    button.querySelector("small").textContent = letters;
++    button.setAttribute("aria-label", `${number} ${letters}`);
++  }
++}
++
++function useSmsKey(key) {
++  if (key === "#") {
++    setLanguage(language === "ru" ? "en" : "ru");
++    return;
++  }
++  if (key === "0") {
++    pendingTap = null;
++    replaceSmsSelection(" ");
++    return;
++  }
++  const characters = key === "*" ? "*+-=:/()@" : keypadGroups[language][Number(key)];
++  if (!characters) return;
++
++  const now = performance.now();
++  const repeat = pendingTap?.key === key && now < pendingTap.expires &&
++    smsText.selectionStart === smsText.selectionEnd && smsText.selectionStart === pendingTap.start + 1;
++  const start = repeat ? pendingTap.start : smsText.selectionStart;
++  const index = repeat ? (pendingTap.index + 1) % characters.length : 0;
++  if (replaceSmsSelection(characters[index], start, smsText.selectionEnd)) {
++    pendingTap = { key, start, index, expires: now + multiTapWindow };
++  }
++}
++
++function drawRingtone() {
++  displayHeader("МЕЛОДИЯ");
++  const index = playback?.note ?? -1;
++  box(3, 38, 78, 1, lightInk);
++  melody.forEach((note, noteIndex) => {
++    const height = 6 + Math.round((note.pitch - 73) * 1.3);
++    box(4 + noteIndex * 6, 38 - height, 4, height, noteIndex === index ? ink : faintInk);
++    if (noteIndex !== index) box(4 + noteIndex * 6, 38 - height, 4, 1, lightInk);
++  });
++  pixelText("NOKIA TUNE", 3, 43);
++  pixelText(playback ? "СТОП" : "ПУСК", 65, 43);
++  lcd.setAttribute("aria-label", `Пиксельный экран. Визуализатор Nokia Tune${playback ? " играет" : ""}.`);
++}
++
++function renderRingControls() {
++  ringActionLabel.textContent = playback ? "Остановить" : "Воспроизвести";
++  ringAction.querySelector(".action-icon").className = playback ? "action-icon stop-icon" : "action-icon play-icon";
++  ringAction.disabled = !powered;
++  if (mode === "ringtone") {
++    phoneSelect.setAttribute("aria-label", ringActionLabel.textContent);
++    drawLcd();
++  }
++}
++
++function updateNote(index) {
++  noteBars.forEach((bar, barIndex) => {
++    bar.classList.toggle("current", index === barIndex);
++    bar.classList.toggle("played", index > barIndex);
++  });
++  ringNote.textContent = melody[index]?.name ?? "Монофония";
++  if (mode === "ringtone") drawLcd();
++}
++
++function animateRingtone(session, now) {
++  const elapsed = Math.max(0, (now - session.startedAt) / 1000);
++  if (elapsed >= totalDuration) {
++    stopRingtone();
++    return;
++  }
++  const index = melody.findIndex((note) => elapsed < note.start + note.duration);
++  if (session.note !== index) {
++    session.note = index;
++    updateNote(index);
++    ringTime.textContent = `0:0${Math.floor(elapsed)} / 0:03`;
++  }
++  ringProgress.style.transform = `scaleX(${elapsed / totalDuration})`;
++  session.frame = requestAnimationFrame((next) => animateRingtone(session, next));
++}
++
++function scheduleTones(session) {
++  const start = audioContext.currentTime + 0.025;
++  for (const note of melody) {
++    const oscillator = audioContext.createOscillator();
++    const envelope = audioContext.createGain();
++    const begin = start + note.start;
++    const end = begin + note.duration * 0.9;
++    oscillator.type = "square";
++    oscillator.frequency.value = 440 * 2 ** ((note.pitch - 69) / 12);
++    envelope.gain.setValueAtTime(0.0001, begin);
++    envelope.gain.exponentialRampToValueAtTime(0.057, begin + 0.008);
++    envelope.gain.exponentialRampToValueAtTime(0.0001, end);
++    oscillator.connect(envelope);
++    envelope.connect(audioFilter);
++    session.voices.add(oscillator);
++    oscillator.onended = () => {
++      oscillator.disconnect();
++      envelope.disconnect();
++      session.voices.delete(oscillator);
++    };
++    oscillator.start(begin);
++    oscillator.stop(end);
++  }
++}
++
++async function toggleRingtone() {
++  if (!powered) return;
++  if (playback) {
++    stopRingtone();
++    return;
++  }
++  const session = { startedAt: 0, frame: 0, note: -1, voices: new Set() };
++  playback = session;
++  ringStatus.hidden = true;
++  renderRingControls();
++  try {
++    if (!audioContext) {
++      const Audio = window.AudioContext ?? window.webkitAudioContext;
++      audioContext = new Audio();
++      audioFilter = audioContext.createBiquadFilter();
++      audioFilter.type = "lowpass";
++      audioFilter.frequency.value = 3000;
++      audioFilter.connect(audioContext.destination);
++    }
++    if (audioContext.state !== "running") await audioContext.resume();
++    if (playback !== session) return;
++    scheduleTones(session);
++  } catch {
++    if (playback !== session) return;
++    ringStatus.textContent = "Звук недоступен. Визуализация продолжается.";
++    ringStatus.hidden = false;
++  }
++  session.startedAt = performance.now() + 25;
++  session.frame = requestAnimationFrame((now) => animateRingtone(session, now));
++}
++
++function stopRingtone() {
++  if (!playback) return;
++  cancelAnimationFrame(playback.frame);
++  for (const oscillator of playback.voices) oscillator.stop();
++  playback = null;
++  updateNote(-1);
++  ringProgress.style.transform = "scaleX(0)";
++  ringTime.textContent = "0:00 / 0:03";
++  renderRingControls();
++}
++
++function selectMode(next, focus = false) {
++  if (next !== mode) {
++    pauseSnake();
++    stopRingtone();
++    pendingTap = null;
++    mode = next;
++    for (const tab of modeTabs) {
++      const selected = tab.dataset.mode === mode;
++      tab.tabIndex = selected ? 0 : -1;
++      tab.setAttribute("aria-selected", String(selected));
++      byId(tab.getAttribute("aria-controls")).hidden = !selected;
++    }
++    updateKeyLabels();
++    phoneClear.setAttribute("aria-label", {
++      snake: "Сбросить игру",
++      sms: "Стереть символ",
++      ringtone: "Остановить рингтон",
++    }[mode]);
++    if (mode === "sms") phoneSelect.setAttribute("aria-label", "Вставить пробел");
++    if (mode === "snake") renderSnakeControls();
++    if (mode === "ringtone") renderRingControls();
++    drawLcd();
++  }
++  if (focus) modeTabs[modes.indexOf(mode)].focus();
++}
++
++function togglePower() {
++  powered = !powered;
++  if (!powered) {
++    pauseSnake();
++    stopRingtone();
++    pendingTap = null;
++  }
++  app.dataset.power = powered ? "on" : "off";
++  byId("power-label").textContent = powered ? "Телефон включён" : "Телефон выключен";
++  powerToggle.setAttribute("aria-pressed", String(powered));
++  phonePower.setAttribute("aria-pressed", String(powered));
++  for (const control of [...deviceKeys, ...languageButtons, smsText]) control.disabled = !powered;
++  renderSnakeControls();
++  updateSmsControls();
++  renderRingControls();
++  drawLcd();
++}
++
++function useDeviceKey(key) {
++  if (!powered) return;
++  if (mode === "sms") {
++    useSmsKey(key);
++  } else if (mode === "snake") {
++    if (keypadDirections[key]) turnSnake(keypadDirections[key]);
++    if (key === "5") toggleSnake();
++  } else if (key === "5") {
++    toggleRingtone();
++  }
++}
++
++function useDeviceAction() {
++  if (!powered) return;
++  if (mode === "snake") toggleSnake();
++  if (mode === "sms") useSmsKey("0");
++  if (mode === "ringtone") toggleRingtone();
++}
++
++for (const tab of modeTabs) {
++  tab.addEventListener("click", () => selectMode(tab.dataset.mode));
++  tab.addEventListener("keydown", (event) => {
++    const current = modes.indexOf(mode);
++    let next;
++    if (event.key === "ArrowRight") next = (current + 1) % modes.length;
++    if (event.key === "ArrowLeft") next = (current + modes.length - 1) % modes.length;
++    if (event.key === "Home") next = 0;
++    if (event.key === "End") next = modes.length - 1;
++    if (next === undefined) return;
++    event.preventDefault();
++    selectMode(modes[next], true);
++  });
++}
++
++for (const button of numberKeys) {
++  button.addEventListener("click", () => useDeviceKey(button.dataset.key));
++}
++
++for (const button of document.querySelectorAll(".rocker-key")) {
++  button.addEventListener("click", () => {
++    const step = Number(button.dataset.rocker);
++    if (mode === "snake" && snake.phase === "running") {
++      turnSnake(step < 0 ? "up" : "down");
++    } else {
++      selectMode(modes[(modes.indexOf(mode) + step + modes.length) % modes.length]);
++    }
++  });
++}
++
++for (const button of languageButtons) {
++  button.addEventListener("click", () => setLanguage(button.dataset.language));
++}
++
++powerToggle.addEventListener("click", togglePower);
++phonePower.addEventListener("click", togglePower);
++phoneSelect.addEventListener("click", useDeviceAction);
++phoneClear.addEventListener("click", () => {
++  if (mode === "sms") deleteSmsCharacter();
++  if (mode === "ringtone") stopRingtone();
++  if (mode === "snake") {
++    window.clearTimeout(snakeTimer);
++    snake = newSnake();
++    renderSnakeControls();
++  }
++});
++snakeAction.addEventListener("click", toggleSnake);
++ringAction.addEventListener("click", toggleRingtone);
++smsText.addEventListener("input", () => {
++  pendingTap = null;
++  saveDraft();
++});
++smsText.addEventListener("pointerdown", () => { pendingTap = null; });
++for (const event of ["select", "keyup", "click"]) {
++  smsText.addEventListener(event, drawLcd);
++}
++smsClear.addEventListener("click", () => {
++  pendingTap = null;
++  smsText.value = "";
++  saveDraft();
++});
++
++document.addEventListener("keydown", (event) => {
++  if (!powered || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
++  if (event.target.closest?.("textarea, input, select, [contenteditable='true']")) return;
++  const key = event.key.toLowerCase();
++  if (mode === "snake" && keyboardDirections[key]) {
++    event.preventDefault();
++    turnSnake(keyboardDirections[key]);
++  } else if (mode === "snake" && key === "escape") {
++    pauseSnake();
++  } else if (mode === "sms" && key === "backspace") {
++    event.preventDefault();
++    deleteSmsCharacter();
++  } else if (/^[0-9*#]$/.test(key) && !event.repeat) {
++    useDeviceKey(key);
++  } else if ((key === " " || key === "enter") && !event.repeat && !event.target.closest?.("button")) {
++    event.preventDefault();
++    useDeviceAction();
++  }
++});
++
++document.addEventListener("visibilitychange", () => {
++  if (document.hidden) {
++    pauseSnake();
++    stopRingtone();
++  }
++});
++
++renderSnakeControls();
++updateSmsControls();
+diff --git a/index.html b/index.html
+index 2a4929f..d927f59 100644
+--- a/index.html
++++ b/index.html
+@@ -3,11 +3,160 @@
+ <head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+-  <title>Nokia 3310</title>
++  <meta name="theme-color" content="#111511">
++  <title>Nokia 3310 — Retro Lab</title>
+   <link rel="stylesheet" href="style.css">
+   <script defer src="app.js"></script>
+ </head>
+ <body>
+-  <main id="app"></main>
++  <div id="app" data-power="on">
++    <header class="site-header">
++      <div class="header-inner">
++        <div class="wordmark">
++          <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
++          <span>RETRO<span class="wordmark-dot">.</span>LAB</span>
++        </div>
++        <button class="power-toggle" id="power-toggle" type="button" aria-label="Питание телефона" aria-pressed="true">
++          <span class="power-led" aria-hidden="true"></span>
++          <span id="power-label">Телефон включён</span>
++          <span class="power-icon" aria-hidden="true"></span>
++        </button>
++      </div>
++    </header>
++
++    <main class="layout">
++      <section class="intro" aria-labelledby="page-title">
++        <p class="eyebrow"><span aria-hidden="true"></span> МОБИЛЬНАЯ КЛАССИКА <b>·</b> 2000</p>
++        <h1 id="page-title">Nokia <span>3310</span></h1>
++        <p class="intro-copy">Тот самый телефон с пиксельным экраном, «Змейкой» и знакомой мелодией.</p>
++      </section>
++
++      <div class="mode-tabs" role="tablist" aria-label="Функции телефона">
++        <button class="mode-tab" id="tab-snake" type="button" role="tab" aria-selected="true" aria-controls="panel-snake" data-mode="snake">
++          <span class="pixel-icon snake-icon" aria-hidden="true"></span> Змейка
++        </button>
++        <button class="mode-tab" id="tab-sms" type="button" role="tab" aria-selected="false" aria-controls="panel-sms" tabindex="-1" data-mode="sms">
++          <span class="pixel-icon sms-icon" aria-hidden="true"></span> SMS
++        </button>
++        <button class="mode-tab" id="tab-ringtone" type="button" role="tab" aria-selected="false" aria-controls="panel-ringtone" tabindex="-1" data-mode="ringtone">
++          <span class="pixel-icon note-icon" aria-hidden="true"></span> Рингтон
++        </button>
++      </div>
++
++      <section class="phone-stage" aria-label="Телефон Nokia 3310">
++        <div class="stage-marks" aria-hidden="true"></div>
++        <div class="phone">
++          <button class="top-power" id="phone-power" type="button" aria-label="Питание телефона на корпусе" aria-pressed="true"></button>
++          <div class="phone-face" aria-hidden="true"></div>
++          <div class="phone-crown" aria-hidden="true">
++            <div class="speaker"></div>
++            <div class="speaker-grille"><i></i><i></i><i></i><i></i><i></i></div>
++          </div>
++          <div class="phone-logo" aria-hidden="true">NOKIA</div>
++          <div class="lcd-bezel">
++            <div class="lcd-glass">
++              <canvas id="lcd" width="84" height="48" role="img" aria-label="Пиксельный экран. Змейка готова к игре."></canvas>
++            </div>
++          </div>
++          <div class="navigation" role="group" aria-label="Навигация телефона">
++            <button class="nav-key nav-clear device-key" id="phone-clear" type="button" aria-label="Сбросить игру">C</button>
++            <button class="nav-key nav-select device-key" id="phone-select" type="button" aria-label="Действие на экране"><span aria-hidden="true"></span></button>
++            <div class="nav-rocker">
++              <button class="rocker-key rocker-up device-key" type="button" data-rocker="-1" aria-label="Вверх или предыдущая функция"></button>
++              <button class="rocker-key rocker-down device-key" type="button" data-rocker="1" aria-label="Вниз или следующая функция"></button>
++            </div>
++          </div>
++          <div class="keypad" role="group" aria-label="Клавиатура телефона">
++            <button class="number-key device-key" type="button" data-key="1" aria-label="1"><span>1</span><small aria-hidden="true">.,!</small></button>
++            <button class="number-key device-key" type="button" data-key="2" aria-label="2 ABC"><span>2</span><small aria-hidden="true">ABC</small></button>
++            <button class="number-key device-key" type="button" data-key="3" aria-label="3 DEF"><span>3</span><small aria-hidden="true">DEF</small></button>
++            <button class="number-key device-key" type="button" data-key="4" aria-label="4 GHI"><span>4</span><small aria-hidden="true">GHI</small></button>
++            <button class="number-key device-key" type="button" data-key="5" aria-label="5 JKL"><span>5</span><small aria-hidden="true">JKL</small></button>
++            <button class="number-key device-key" type="button" data-key="6" aria-label="6 MNO"><span>6</span><small aria-hidden="true">MNO</small></button>
++            <button class="number-key device-key" type="button" data-key="7" aria-label="7 PQRS"><span>7</span><small aria-hidden="true">PQRS</small></button>
++            <button class="number-key device-key" type="button" data-key="8" aria-label="8 TUV"><span>8</span><small aria-hidden="true">TUV</small></button>
++            <button class="number-key device-key" type="button" data-key="9" aria-label="9 WXYZ"><span>9</span><small aria-hidden="true">WXYZ</small></button>
++            <button class="number-key device-key symbol-key" type="button" data-key="*" aria-label="Звёздочка"><span>*</span><small aria-hidden="true">+</small></button>
++            <button class="number-key device-key" type="button" data-key="0" aria-label="0, пробел в SMS"><span>0</span><small aria-hidden="true">⎵</small></button>
++            <button class="number-key device-key symbol-key" type="button" data-key="#" aria-label="Решётка, язык набора SMS"><span>#</span><small aria-hidden="true">⇧</small></button>
++          </div>
++          <div class="microphone" aria-hidden="true"></div>
++        </div>
++        <p class="screen-spec"><span class="screen-icon" aria-hidden="true"></span> LCD <b>84 × 48</b> PX</p>
++      </section>
++
++      <div class="mode-panels">
++        <section class="feature-panel" id="panel-snake" role="tabpanel" aria-labelledby="tab-snake">
++          <div class="panel-heading">
++            <span class="feature-icon" aria-hidden="true"><span class="pixel-icon snake-icon"></span></span>
++            <div>
++              <h2>Змейка</h2>
++              <p>Собирайте точки и избегайте столкновений.</p>
++            </div>
++          </div>
++          <dl class="scoreboard">
++            <div><dt>Счёт</dt><dd id="score">00</dd></div>
++            <div><dt>Рекорд</dt><dd id="record">00</dd></div>
++          </dl>
++          <button class="primary-button" id="snake-action" type="button">
++            <span class="action-icon play-icon" aria-hidden="true"></span><span id="snake-action-label">Начать игру</span>
++          </button>
++          <p class="snake-status" id="snake-status" role="status" hidden></p>
++          <div class="controls-hint">
++            <span class="key-group" aria-hidden="true"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
++            <span>Стрелки или <strong>2 / 4 / 6 / 8</strong> на телефоне</span>
++          </div>
++        </section>
++
++        <section class="feature-panel" id="panel-sms" role="tabpanel" aria-labelledby="tab-sms" hidden>
++          <div class="panel-heading">
++            <span class="feature-icon" aria-hidden="true"><span class="pixel-icon sms-icon"></span></span>
++            <div>
++              <h2>Новое SMS</h2>
++              <p>Нажимайте кнопку несколько раз, чтобы выбрать букву.</p>
++            </div>
++          </div>
++          <div class="sms-editor">
++            <textarea id="sms-text" rows="4" maxlength="160" aria-label="Текст SMS" placeholder="Введите сообщение…"></textarea>
++            <output id="sms-count" for="sms-text" aria-label="Количество символов">0 / 160</output>
++          </div>
++          <div class="sms-tools">
++            <div class="language-switch" role="group" aria-label="Язык кнопок телефона">
++              <button class="language-button" type="button" data-language="ru" aria-pressed="true">РУС</button>
++              <button class="language-button" type="button" data-language="en" aria-pressed="false">ABC</button>
++            </div>
++            <button class="secondary-button" id="sms-clear" type="button" disabled>Очистить</button>
++          </div>
++          <div class="controls-hint sms-hint">
++            <span><kbd>0</kbd> Пробел</span>
++            <span><kbd>#</kbd> Язык</span>
++            <span><kbd>C</kbd> Стереть</span>
++          </div>
++        </section>
++
++        <section class="feature-panel" id="panel-ringtone" role="tabpanel" aria-labelledby="tab-ringtone" hidden>
++          <div class="panel-heading">
++            <span class="feature-icon" aria-hidden="true"><span class="pixel-icon note-icon"></span></span>
++            <div>
++              <h2>Nokia Tune</h2>
++              <p>Классический рингтон из мелодии Gran Vals.</p>
++            </div>
++          </div>
++          <div class="visualizer">
++            <div class="note-bars" id="note-bars" aria-hidden="true"></div>
++            <div class="timeline" aria-hidden="true"><span id="ring-progress"></span></div>
++            <div class="visualizer-caption">
++              <span id="ring-note">Монофония</span>
++              <span id="ring-time">0:00 / 0:03</span>
++            </div>
++          </div>
++          <button class="primary-button" id="ring-action" type="button">
++            <span class="action-icon play-icon" aria-hidden="true"></span><span id="ring-action-label">Воспроизвести</span>
++          </button>
++          <p class="ring-status" id="ring-status" role="status" hidden></p>
++        </section>
++      </div>
++    </main>
++  </div>
+ </body>
+ </html>
+diff --git a/style.css b/style.css
+index f1dd30b..17844d4 100644
+--- a/style.css
++++ b/style.css
+@@ -1 +1,1136 @@
+-/* styles */
++:root {
++  color-scheme: dark;
++  --background: #111511;
++  --surface: #1b211a;
++  --border: #313a2e;
++  --text: #eff2e9;
++  --muted: #a7b09f;
++  --accent: #c1ee91;
++  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
++  --page-width: min(1184px, calc(100% - clamp(48px, 9.5vw, 152px)));
++  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++}
++
++*, *::before, *::after {
++  box-sizing: border-box;
++}
++
++[hidden] {
++  display: none !important;
++}
++
++body {
++  min-width: 280px;
++  margin: 0;
++  background: radial-gradient(ellipse at 34% 45%, #1a2218 0%, var(--background) 65%) fixed;
++  color: var(--text);
++}
++
++button, textarea {
++  font: inherit;
++}
++
++button {
++  color: inherit;
++  cursor: pointer;
++  -webkit-tap-highlight-color: transparent;
++}
++
++button:disabled, textarea:disabled {
++  cursor: default;
++}
++
++:focus-visible {
++  outline: 2px solid var(--accent);
++  outline-offset: 3px;
++}
++
++.site-header {
++  border-bottom: 1px solid #293127;
++  background: #111510d9;
++}
++
++.header-inner {
++  display: flex;
++  width: var(--page-width);
++  min-height: 68px;
++  margin: 0 auto;
++  align-items: center;
++  justify-content: space-between;
++  gap: 16px;
++}
++
++.wordmark {
++  display: flex;
++  align-items: center;
++  gap: 11px;
++  font: 700 14px/1 var(--mono);
++  letter-spacing: .12em;
++}
++
++.wordmark-dot {
++  color: var(--accent);
++}
++
++.brand-icon {
++  display: flex;
++  width: 28px;
++  height: 28px;
++  padding-bottom: 6px;
++  align-items: end;
++  justify-content: center;
++  gap: 2px;
++  border: 1px solid #4d623e;
++  border-radius: 6px;
++  background: #232e1d;
++  color: var(--accent);
++}
++
++.brand-icon i {
++  width: 3px;
++  height: 5px;
++  background: currentColor;
++}
++
++.brand-icon i:nth-child(2) { height: 8px; }
++.brand-icon i:nth-child(3) { height: 12px; }
++
++.power-toggle {
++  display: flex;
++  min-height: 34px;
++  padding: 0 11px;
++  align-items: center;
++  gap: 8px;
++  border: 1px solid #313a2e;
++  border-radius: 6px;
++  background: #1a2018;
++  color: #b7c1af;
++  font-size: 12px;
++  white-space: nowrap;
++}
++
++.power-toggle:hover {
++  border-color: #68795b;
++}
++
++.power-led {
++  width: 6px;
++  height: 6px;
++  border-radius: 50%;
++  background: #aee780;
++  box-shadow: 0 0 9px #b0f07e70;
++}
++
++.power-icon {
++  position: relative;
++  width: 12px;
++  height: 12px;
++  margin-left: 4px;
++  border: 1px solid currentColor;
++  border-top-color: transparent;
++  border-radius: 50%;
++}
++
++.power-icon::before {
++  position: absolute;
++  top: -2px;
++  left: calc(50% - .5px);
++  width: 1px;
++  height: 7px;
++  background: currentColor;
++  content: "";
++}
++
++.layout {
++  --stage-height: clamp(583px, calc(100svh - 143px), 690px);
++  display: grid;
++  width: var(--page-width);
++  margin: 0 auto;
++  padding: 36px 0 42px;
++  grid-template-areas:
++    "phone intro"
++    "phone tabs"
++    "phone panels";
++  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
++  grid-template-rows: auto auto 1fr;
++  column-gap: clamp(36px, 5.1vw, 76px);
++}
++
++.intro {
++  grid-area: intro;
++  align-self: end;
++  margin-top: clamp(10px, calc((100svh - 730px) * .25), 42px);
++}
++
++.eyebrow {
++  display: flex;
++  margin: 0;
++  align-items: center;
++  gap: 10px;
++  color: var(--accent);
++  font: 600 11px/1.5 var(--mono);
++  letter-spacing: .13em;
++}
++
++.eyebrow span {
++  width: 19px;
++  height: 1px;
++  background: currentColor;
++}
++
++.eyebrow b {
++  color: #71806a;
++}
++
++h1 {
++  margin: 12px 0 0;
++  font-size: clamp(49px, 6.1vw, 86px);
++  font-weight: 750;
++  line-height: 1.02;
++  letter-spacing: -.073em;
++  white-space: nowrap;
++}
++
++h1 span {
++  color: var(--accent);
++}
++
++.intro-copy {
++  max-width: 370px;
++  margin: 17px 0 0;
++  color: var(--muted);
++  font-size: 16px;
++  line-height: 1.55;
++  text-wrap: pretty;
++}
++
++.phone-stage {
++  position: relative;
++  isolation: isolate;
++  display: grid;
++  min-height: var(--stage-height);
++  grid-area: phone;
++  place-items: center;
++  border: 1px solid #303a2d;
++  border-radius: 22px;
++  background-color: #171d16;
++  background-image:
++    radial-gradient(ellipse at 50% 44%, #53694a70 0%, #2a362784 38%, transparent 76%),
++    linear-gradient(#a6c49412 1px, transparent 1px),
++    linear-gradient(90deg, #a6c49412 1px, transparent 1px);
++  background-position: center;
++  background-size: auto, 21px 21px, 21px 21px;
++}
++
++.stage-marks {
++  position: absolute;
++  z-index: -1;
++  inset: 18px;
++  background:
++    linear-gradient(#829774 0 0) top left / 14px 1px,
++    linear-gradient(#829774 0 0) top left / 1px 14px,
++    linear-gradient(#829774 0 0) top right / 14px 1px,
++    linear-gradient(#829774 0 0) top right / 1px 14px,
++    linear-gradient(#829774 0 0) bottom right / 14px 1px,
++    linear-gradient(#829774 0 0) bottom right / 1px 14px;
++  background-repeat: no-repeat;
++  opacity: .6;
++  pointer-events: none;
++}
++
++.screen-spec {
++  position: absolute;
++  bottom: 17px;
++  left: 19px;
++  display: flex;
++  margin: 0;
++  align-items: center;
++  gap: 7px;
++  color: #a0ad98;
++  font: 500 10px/1 var(--mono);
++  letter-spacing: .07em;
++}
++
++.screen-spec b {
++  color: #d7e1cf;
++  font-weight: 600;
++}
++
++.screen-icon {
++  display: block;
++  width: 13px;
++  height: 10px;
++  border: 1px solid #7d936e;
++  border-radius: 2px;
++  background: #3a4b31;
++  box-shadow: inset 0 0 0 2px #1a2218;
++}
++
++.phone {
++  position: relative;
++  isolation: isolate;
++  width: min(72%, 287px, calc((var(--stage-height) - 83px) * .49));
++  aspect-ratio: .49;
++  container-type: inline-size;
++  border-radius: 29% 29% 28% 28% / 11% 11% 10% 10%;
++  background:
++    linear-gradient(90deg, #16212b 0%, #6b7b88 3%, #44586d 9%, #3b5064 48%, #253543 93%, #111a23 100%);
++  box-shadow:
++    17px 33px 47px #080c09ae,
++    3px 8px 13px #090e0bcf,
++    inset 0 2px 2px #91a1ac,
++    inset 2px 0 2px #6c7d8c,
++    inset -3px -4px 5px #111c25;
++}
++
++.phone-face {
++  position: absolute;
++  inset: 1.25% 3.8% 2%;
++  border: 1px solid #202f3d;
++  border-radius: 28% 28% 27% 27% / 10% 10% 9% 9%;
++  background:
++    radial-gradient(ellipse at 29% 18%, #60768a 0%, transparent 63%),
++    linear-gradient(110deg, #394b5e 0%, #3b5065 53%, #273747 100%);
++  box-shadow: inset 0 0 0 1px #b7c9d329, inset -3px -5px 10px #18283a60;
++}
++
++.top-power {
++  position: absolute;
++  z-index: -1;
++  top: -1.05%;
++  right: 24%;
++  width: 15%;
++  height: 3.4%;
++  padding: 0;
++  border: 1px solid #101820;
++  border-radius: 6px;
++  background: linear-gradient(#5c6e7c, #293846 36%, #1b2835);
++  box-shadow: 0 -1px 1px #8a9ba66b;
++}
++
++.top-power:hover {
++  background: linear-gradient(#8294a0, #394c5e 40%, #243442);
++}
++
++.phone-crown {
++  position: absolute;
++  top: 1.65%;
++  right: 5%;
++  left: 5%;
++  height: 12.35%;
++  border: 1px solid #44515c;
++  border-radius: 29% 29% 30% 30% / 65% 65% 31% 31%;
++  background:
++    radial-gradient(ellipse at 34% 0, #f1f3eb 0%, transparent 68%),
++    linear-gradient(174deg, #d0d5d3 25%, #98a4aa 75%, #aeb8ba);
++  box-shadow: inset 0 1px 1px #ffffff90, inset 0 -4px 6px #34465232, 0 2px 3px #15212b9c;
++}
++
++.speaker {
++  position: absolute;
++  top: 35%;
++  left: 37%;
++  width: 26%;
++  height: 10%;
++  border-radius: 50px;
++  background: repeating-linear-gradient(90deg, #111b22 0 2px, #2d3b43 2px 3px);
++  box-shadow: inset 0 1px 2px #0b1115, 0 1px 1px #f6f9eea0, 0 0 0 1px #7f8e93;
++}
++
++.speaker-grille {
++  position: absolute;
++  top: 58%;
++  left: 50%;
++  display: flex;
++  gap: 1.35cqw;
++  transform: translateX(-50%);
++}
++
++.speaker-grille i {
++  width: 1.2cqw;
++  height: 1.2cqw;
++  border-radius: 50%;
++  background: #485861;
++  box-shadow: 0 1px .5px #fff9, inset 0 1px 1px #1b2b35;
++}
++
++.phone-logo {
++  position: absolute;
++  top: 15.1%;
++  right: 0;
++  left: 0;
++  color: #f0f3f0;
++  font: 900 6.9cqw/1 Arial, sans-serif;
++  letter-spacing: .11em;
++  text-align: center;
++  text-indent: .11em;
++  text-shadow: 0 1px 1px #1b2834;
++}
++
++.lcd-bezel {
++  position: absolute;
++  top: 20.25%;
++  right: 10%;
++  left: 10%;
++  display: grid;
++  height: 26%;
++  place-items: center;
++  border: 1px solid #15212b;
++  border-radius: 12px;
++  background: linear-gradient(155deg, #18212b, #263440 75%, #506371);
++  box-shadow: 0 1px 1px #9caeb36b, inset 0 3px 5px #0c131aa0;
++}
++
++.lcd-glass {
++  position: relative;
++  width: 88%;
++  overflow: hidden;
++  aspect-ratio: 84 / 48;
++  border-radius: 3px;
++  background:
++    radial-gradient(ellipse at 38% 30%, #dbecab 0%, #b9cd89 61%, #9aaf6e 100%);
++  box-shadow: 0 0 0 1px #111716, 0 0 11px #d5ef9333, inset 0 0 9px #455c38a0;
++}
++
++.lcd-glass::after {
++  position: absolute;
++  inset: 0;
++  background:
++    linear-gradient(119deg, #f1ffd12b, transparent 50%),
++    radial-gradient(ellipse at center, transparent 70%, #30452c24);
++  content: "";
++  pointer-events: none;
++}
++
++#lcd {
++  display: block;
++  width: 100%;
++  height: 100%;
++  image-rendering: pixelated;
++}
++
++.navigation {
++  position: absolute;
++  top: 48.15%;
++  right: 6.5%;
++  left: 6.5%;
++  height: 12.1%;
++  border: 1px solid #64747e;
++  border-radius: 22% 22% 39% 39% / 43% 43% 56% 56%;
++  background:
++    radial-gradient(ellipse at 45% 0, #e2e8e4 0%, transparent 80%),
++    linear-gradient(#b8c2c6, #a6b0b4 60%, #8a999f);
++  box-shadow: inset 0 1px 2px #f6faf8b0, inset 0 -3px 4px #5063715e, 0 3px 3px #18232d80;
++}
++
++.nav-key, .nav-rocker, .number-key {
++  border: 1px solid #586971;
++  background:
++    radial-gradient(ellipse at 32% 0, #f2f4ee8f, transparent 70%),
++    linear-gradient(166deg, #d8dedb 7%, #c4cdd0 55%, #a0aeb6);
++  box-shadow: inset 0 1px 1px #fafff5d9, inset 0 -2px 2px #6b80895c, 0 2px 2px #101c26b0;
++  color: #1b2935;
++}
++
++.nav-key {
++  position: absolute;
++  top: 27%;
++  display: grid;
++  height: 48%;
++  padding: 0;
++  place-items: center;
++}
++
++.nav-clear {
++  left: 7%;
++  width: 22%;
++  border-radius: 50% 34% 39% 55% / 53% 38% 59% 46%;
++  font: 700 4.35cqw/1 var(--mono);
++  transform: rotate(9deg);
++}
++
++.nav-select {
++  top: 20%;
++  left: 32%;
++  width: 35%;
++  height: 53%;
++  border-color: #556b7e;
++  border-radius: 45% 45% 39% 39% / 47% 47% 50% 50%;
++}
++
++.nav-select span {
++  width: 43%;
++  height: 11%;
++  border-radius: 20px;
++  background: #405e76;
++  box-shadow: inset 0 1px 1px #263b52, 0 1px 0 #f1f5ef;
++}
++
++.nav-rocker {
++  position: absolute;
++  top: 20%;
++  right: 7%;
++  display: flex;
++  width: 22%;
++  height: 62%;
++  flex-direction: column;
++  border-radius: 39% 52% 55% 40% / 40% 43% 51% 58%;
++  transform: rotate(-9deg);
++}
++
++.rocker-key {
++  display: grid;
++  min-height: 0;
++  padding: 0;
++  flex: 1;
++  place-items: center;
++  border: 0;
++  border-radius: inherit;
++  background: transparent;
++}
++
++.rocker-key::before {
++  border-right: 1.15cqw solid transparent;
++  border-left: 1.15cqw solid transparent;
++  content: "";
++}
++
++.rocker-up::before {
++  border-bottom: 1.15cqw solid #2d4556;
++}
++
++.rocker-down {
++  border-top: 1px solid #677b844d;
++}
++
++.rocker-down::before {
++  border-top: 1.15cqw solid #2d4556;
++}
++
++.keypad {
++  position: absolute;
++  inset: 62.4% 10% 7.7%;
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  grid-template-rows: repeat(4, minmax(0, 1fr));
++  gap: 9% 7%;
++}
++
++.number-key {
++  --key-angle: 0deg;
++  display: flex;
++  min-width: 0;
++  padding: 0;
++  align-items: center;
++  justify-content: center;
++  gap: 1.35cqw;
++  border-radius: 37% 38% 43% 44% / 40% 40% 58% 58%;
++  font-size: 5.8cqw;
++  font-weight: 750;
++  line-height: 1;
++  transform: rotate(var(--key-angle));
++}
++
++.number-key:nth-child(3n + 1) { --key-angle: 7deg; }
++.number-key:nth-child(3n) { --key-angle: -7deg; }
++
++.number-key small {
++  padding-top: .5cqw;
++  font-size: 2.65cqw;
++  font-weight: 750;
++  letter-spacing: .025em;
++}
++
++.symbol-key {
++  font-size: 6.3cqw;
++}
++
++.phone button:focus-visible {
++  position: relative;
++  z-index: 1;
++  outline-color: #e7f8b8;
++}
++
++.phone .top-power:focus-visible, .phone .nav-key:focus-visible {
++  position: absolute;
++}
++
++.nav-key:hover:enabled, .number-key:hover:enabled, .rocker-key:hover:enabled {
++  filter: brightness(1.13);
++}
++
++.nav-key:active:enabled, .number-key:active:enabled {
++  translate: 0 1.5px;
++  filter: brightness(.9);
++  box-shadow: inset 0 2px 3px #16243080;
++}
++
++.rocker-key:active:enabled {
++  background: #253e5435;
++}
++
++.microphone {
++  position: absolute;
++  bottom: 3.55%;
++  left: 47.1%;
++  width: 5.8%;
++  height: .65%;
++  border-radius: 20px;
++  background: #14222d;
++  box-shadow: 0 1px 1px #9aa8b078, inset 0 1px 2px #0d141a;
++}
++
++[data-power="off"] .power-led {
++  background: #687064;
++  box-shadow: none;
++}
++
++[data-power="off"] .lcd-glass {
++  background: linear-gradient(145deg, #7d8961, #626e4e);
++  box-shadow: 0 0 0 1px #111716, inset 0 0 8px #2b3a2aa0;
++}
++
++.mode-tabs {
++  display: grid;
++  margin-top: 28px;
++  grid-area: tabs;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 8px;
++}
++
++.mode-tab {
++  display: flex;
++  min-height: 48px;
++  padding: 0 10px;
++  align-items: center;
++  justify-content: center;
++  gap: 9px;
++  border: 1px solid var(--border);
++  border-radius: 9px;
++  background: #191f18;
++  color: #b4bdad;
++  font-size: 14px;
++  font-weight: 650;
++  transition: background-color .15s, border-color .15s;
++}
++
++.mode-tab:hover {
++  border-color: #65735d;
++}
++
++.mode-tab[aria-selected="true"] {
++  border-color: #6a8553;
++  background: #2a3823;
++  color: #d0f5a8;
++}
++
++.pixel-icon {
++  position: relative;
++  display: inline-block;
++  width: 16px;
++  height: 16px;
++  flex: none;
++}
++
++.snake-icon {
++  background: currentColor;
++  clip-path: polygon(3% 70%, 33% 70%, 33% 16%, 95% 16%, 95% 55%, 75% 55%, 75% 35%, 53% 35%, 53% 89%, 3% 89%);
++}
++
++.sms-icon {
++  height: 12px;
++  overflow: hidden;
++  border: 1.5px solid currentColor;
++  border-radius: 1px;
++}
++
++.sms-icon::after {
++  position: absolute;
++  top: -5px;
++  left: calc(50% - 5px);
++  width: 10px;
++  height: 10px;
++  border: solid currentColor;
++  border-width: 0 1.5px 1.5px 0;
++  content: "";
++  transform: rotate(45deg);
++}
++
++.note-icon {
++  background: currentColor;
++  clip-path: polygon(40% 6%, 91% 6%, 91% 33%, 57% 33%, 57% 82%, 42% 96%, 10% 96%, 10% 70%, 25% 61%, 40% 61%);
++}
++
++.mode-panels {
++  min-width: 0;
++  margin-top: 12px;
++  grid-area: panels;
++}
++
++.feature-panel {
++  padding: 25px;
++  border: 1px solid var(--border);
++  border-radius: 15px;
++  background: linear-gradient(150deg, #1d241b, #1a2019 67%);
++  box-shadow: 0 12px 24px #080c0820;
++}
++
++.panel-heading {
++  display: flex;
++  align-items: center;
++  gap: 14px;
++}
++
++.feature-icon {
++  display: grid;
++  width: 47px;
++  height: 47px;
++  flex: none;
++  place-items: center;
++  border: 1px solid #435839;
++  border-radius: 10px;
++  background: #25341e;
++  color: var(--accent);
++}
++
++.feature-icon .pixel-icon {
++  width: 23px;
++  height: 23px;
++}
++
++.feature-icon .sms-icon {
++  height: 16px;
++}
++
++.feature-icon .sms-icon::after {
++  top: -7px;
++  left: calc(50% - 7px);
++  width: 14px;
++  height: 14px;
++}
++
++.panel-heading h2 {
++  margin: 0 0 4px;
++  font-size: 22px;
++  font-weight: 700;
++  line-height: 1.14;
++  letter-spacing: -.027em;
++}
++
++.panel-heading p {
++  margin: 0;
++  color: var(--muted);
++  font-size: 13px;
++  line-height: 1.45;
++}
++
++.scoreboard {
++  display: grid;
++  margin: 20px 0 15px;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  border: 1px solid #303b2e;
++  border-radius: 9px;
++  background: #141a13;
++}
++
++.scoreboard div {
++  min-width: 0;
++  padding: 12px 16px;
++}
++
++.scoreboard div + div {
++  border-left: 1px solid #303b2e;
++}
++
++.scoreboard dt {
++  color: #a2ad9b;
++  font: 500 11px/1.3 var(--mono);
++  letter-spacing: .1em;
++  text-transform: uppercase;
++}
++
++.scoreboard dd {
++  margin: 6px 0 0;
++  color: #edf2e8;
++  font: 650 29px/1 var(--mono);
++  letter-spacing: .045em;
++}
++
++.scoreboard div + div dd {
++  color: var(--accent);
++}
++
++.primary-button {
++  display: flex;
++  width: 100%;
++  min-height: 47px;
++  padding: 9px 14px;
++  align-items: center;
++  justify-content: center;
++  gap: 10px;
++  border: 1px solid #d5f7b3;
++  border-radius: 8px;
++  background: linear-gradient(#cef5a5, #bce98c);
++  color: #192313;
++  font-size: 14px;
++  font-weight: 750;
++  transition: filter .15s;
++}
++
++.primary-button:hover:enabled {
++  filter: brightness(1.07);
++}
++
++.primary-button:active:enabled {
++  filter: brightness(.92);
++}
++
++.primary-button:disabled {
++  opacity: .43;
++}
++
++.action-icon {
++  position: relative;
++  width: 11px;
++  height: 12px;
++  flex: none;
++  background: currentColor;
++}
++
++.play-icon {
++  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
++}
++
++.pause-icon {
++  background: linear-gradient(90deg, currentColor 0 35%, transparent 35% 65%, currentColor 65%);
++}
++
++.stop-icon {
++  height: 11px;
++  border-radius: 1px;
++}
++
++.controls-hint {
++  display: flex;
++  min-height: 24px;
++  margin-top: 16px;
++  align-items: center;
++  gap: 10px;
++  color: var(--muted);
++  font-size: 12px;
++  line-height: 1.4;
++}
++
++.controls-hint strong {
++  color: #d5ded0;
++  font-weight: 600;
++  white-space: nowrap;
++}
++
++.key-group {
++  display: inline-flex;
++  flex: none;
++  gap: 3px;
++}
++
++kbd {
++  display: inline-grid;
++  min-width: 22px;
++  min-height: 22px;
++  padding: 0 3px;
++  place-items: center;
++  border: 1px solid #414c3d;
++  border-bottom-width: 2px;
++  border-radius: 4px;
++  background: #272f25;
++  color: #d7e2d1;
++  font: 600 12px/1 var(--mono);
++}
++
++.snake-status, .ring-status {
++  margin: 12px 0 0;
++  color: #c1cbb9;
++  font-size: 13px;
++}
++
++.sms-editor {
++  position: relative;
++  margin: 20px 0 12px;
++}
++
++.sms-editor textarea {
++  display: block;
++  width: 100%;
++  min-height: 115px;
++  padding: 12px 13px 32px;
++  resize: vertical;
++  border: 1px solid #3a4736;
++  border-radius: 9px;
++  background: #141a13;
++  color: var(--text);
++  font-size: 16px;
++  line-height: 1.35;
++}
++
++.sms-editor textarea::placeholder {
++  color: #879282;
++}
++
++.sms-editor textarea:disabled {
++  opacity: .55;
++}
++
++.sms-editor output {
++  position: absolute;
++  right: 17px;
++  bottom: 9px;
++  padding-inline: 3px;
++  background: #141a13;
++  color: #bac7b3;
++  font: 500 11px/1 var(--mono);
++  pointer-events: none;
++}
++
++.sms-tools {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 12px;
++}
++
++.language-switch {
++  display: flex;
++  gap: 3px;
++  padding: 3px;
++  border: 1px solid #303b2e;
++  border-radius: 7px;
++  background: #151b14;
++}
++
++.language-button, .secondary-button {
++  min-height: 30px;
++  padding: 5px 10px;
++  border: 1px solid transparent;
++  border-radius: 5px;
++  background: transparent;
++  color: #b9c4b2;
++  font-size: 12px;
++  font-weight: 650;
++}
++
++.language-button {
++  font-family: var(--mono);
++}
++
++.language-button[aria-pressed="true"] {
++  border-color: #485d3b;
++  background: #293a25;
++  color: var(--accent);
++}
++
++.secondary-button {
++  min-height: 36px;
++  border-color: #414e3c;
++  border-radius: 7px;
++}
++
++.secondary-button:hover:enabled, .language-button:hover:enabled {
++  color: var(--accent);
++}
++
++.secondary-button:disabled, .language-button:disabled {
++  opacity: .45;
++}
++
++.sms-hint {
++  flex-wrap: wrap;
++  column-gap: 16px;
++  row-gap: 6px;
++}
++
++.sms-hint > span {
++  display: inline-flex;
++  align-items: center;
++  gap: 5px;
++}
++
++.visualizer {
++  margin: 20px 0 15px;
++  padding: 12px 13px 10px;
++  border: 1px solid #303b2e;
++  border-radius: 9px;
++  background: #141a13;
++}
++
++.note-bars {
++  display: flex;
++  height: 61px;
++  padding: 3px 0 0;
++  align-items: end;
++  gap: 4px;
++  background: repeating-linear-gradient(to top, #34433055 0 1px, transparent 1px 15px);
++}
++
++.note-bar {
++  height: var(--note-height);
++  flex: var(--note-duration);
++  border-top: 1px solid #8eaf72;
++  border-radius: 2px 2px 0 0;
++  background: linear-gradient(#71985c, #32472c);
++  opacity: .65;
++}
++
++.note-bar.played {
++  opacity: .85;
++}
++
++.note-bar.current {
++  border-color: #e3ffc7;
++  background: linear-gradient(#cdf79c, #79a75f);
++  box-shadow: 0 0 12px #bcf18b44;
++  opacity: 1;
++}
++
++.timeline {
++  height: 2px;
++  overflow: hidden;
++  border-radius: 4px;
++  background: #3b4e34;
++}
++
++.timeline span {
++  display: block;
++  height: 100%;
++  background: var(--accent);
++  transform: scaleX(0);
++  transform-origin: left center;
++}
++
++.visualizer-caption {
++  display: flex;
++  margin-top: 9px;
++  justify-content: space-between;
++  color: #a9b5a2;
++  font: 500 11px/1 var(--mono);
++}
++
++@media (max-width: 900px) {
++  .layout {
++    column-gap: 30px;
++  }
++
++  h1 {
++    font-size: clamp(45px, 7.6vw, 68px);
++  }
++
++  .feature-panel {
++    padding: 20px;
++  }
++
++  .mode-tab {
++    padding-inline: 7px;
++    gap: 6px;
++    font-size: 13px;
++  }
++}
++
++@media (max-width: 720px) {
++  :root {
++    --page-width: min(480px, calc(100% - 36px));
++  }
++
++  .header-inner {
++    min-height: 59px;
++  }
++
++  .layout {
++    padding-top: 25px;
++    grid-template-areas: "intro" "tabs" "phone" "panels";
++    grid-template-columns: minmax(0, 1fr);
++    grid-template-rows: auto;
++  }
++
++  .intro {
++    margin-top: 0;
++  }
++
++  h1 {
++    font-size: clamp(48px, 11.6vw, 70px);
++  }
++
++  .intro-copy {
++    margin-top: 12px;
++    font-size: 15px;
++  }
++
++  .mode-tabs {
++    margin-top: 20px;
++  }
++
++  .phone-stage {
++    min-height: 0;
++    margin-top: 12px;
++    padding: 28px 0 34px;
++    border-radius: 16px;
++  }
++
++  .phone {
++    width: min(67%, 249px);
++  }
++
++  .screen-spec {
++    bottom: 12px;
++    left: 13px;
++    font-size: 9px;
++  }
++
++  .stage-marks {
++    inset: 13px;
++  }
++}
++
++@media (max-width: 375px) {
++  :root {
++    --page-width: calc(100% - 28px);
++  }
++
++  .header-inner {
++    gap: 8px;
++  }
++
++  .wordmark {
++    gap: 8px;
++    font-size: 12px;
++    letter-spacing: .08em;
++  }
++
++  .brand-icon {
++    width: 25px;
++    height: 25px;
++    padding-bottom: 5px;
++  }
++
++  .power-toggle {
++    padding-inline: 8px;
++    gap: 6px;
++    font-size: 11px;
++  }
++
++  .feature-panel {
++    padding: 15px;
++  }
++
++  .controls-hint {
++    gap: 6px;
++  }
++
++  .mode-tab {
++    font-size: 12px;
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  *, *::before, *::after {
++    transition-duration: 0s !important;
++  }
++}

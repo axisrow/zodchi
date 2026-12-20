@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class='masthead'>
+    <div class='wrap masthead-inner'>
+      <div class='identity'>
+        <span class='identity-icon' aria-hidden='true'><svg viewBox='0 0 24 24'><path d='M4 20v-4h4v4zm6 0v-8h4v8zm6 0V7h4v13z' fill='currentColor'/></svg></span>
+        <div><strong>NOKIA<span> / </span>3310</strong><small>ЦИФРОВАЯ РЕПЛИКА</small></div>
+      </div>
+      <div class='online' id='power-status'><i></i><span>ЭМУЛЯТОР АКТИВЕН</span></div>
+    </div>
+  </header>
+  <main id='app' class='wrap stage'>
+    <section class='intro' aria-labelledby='page-title'>
+      <div class='eyebrow'><i></i> 01 / КАРМАННАЯ КЛАССИКА</div>
+      <h1 id='page-title'>Легенда<br><em>в руках.</em></h1>
+      <p class='lead'>Тот самый Nokia 3310. Пиксельный экран, знакомые кнопки и немного ностальгии.</p>
+      <div class='guide'>
+        <div class='micro'>УПРАВЛЕНИЕ</div>
+        <div id='guide-game' class='guide-keys'><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd><span>Движение</span></div>
+        <p id='guide-text'>Клавиши 2, 4, 6 и 8 тоже работают.</p>
+      </div>
+    </section>
+    <figure class='exhibit' aria-label='Интерактивная реплика телефона Nokia 3310'>
+      <div class='blueprint' aria-hidden='true'><span>+</span><span>+</span><span>+</span><span>+</span></div>
+      <div class='handset' id='handset'>
+        <button type='button' class='power' id='power' aria-label='Питание' aria-pressed='true' title='Питание'>⏻</button>
+        <div class='speaker' aria-hidden='true'><i></i><i></i><i></i></div>
+        <div class='face'>
+          <div class='wordmark'>NOKIA</div>
+          <div class='bezel'>
+            <div class='lcd'>
+              <div id='lcd-content'>
+                <div class='lcd-top'>
+                  <svg viewBox='0 0 16 11' aria-hidden='true'><path d='M0 8h3v3H0zm4-2h3v5H4zm4-3h3v8H8zm4-3h3v11h-3z' fill='currentColor'/></svg>
+                  <span id='lcd-title'>ЗМЕЙКА</span>
+                  <svg viewBox='0 0 19 11' aria-hidden='true'><path d='M1 1h15v9H1z' fill='none' stroke='currentColor'/><path d='M3 3h11v5H3zm14 1h2v3h-2z' fill='currentColor'/></svg>
+                </div>
+                <div class='lcd-body' id='game-screen'><canvas id='board' width='84' height='48' role='img' aria-label='Игровое поле Змейки'></canvas></div>
+                <div class='lcd-body' id='sms-screen' hidden><textarea id='sms' rows='4' maxlength='160' placeholder='Напишите SMS…' aria-label='Текст SMS' spellcheck='false'></textarea></div>
+                <div class='lcd-body ring-screen' id='ring-screen' hidden><div class='ring-name'>NOKIA TUNE</div><div class='bars' id='bars' aria-hidden='true'></div></div>
+                <div class='lcd-bottom'><span id='lcd-detail'>СЧЁТ 00</span><span id='lcd-action' aria-live='polite'>OK: СТАРТ</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class='controls'>
+          <button type='button' id='clear' class='clear-key' title='Сброс или удаление' aria-label='Сброс или удаление'>C</button>
+          <button type='button' id='okay' class='okay-key' aria-label='OK' title='OK'><span></span></button>
+          <div class='rocker'><button type='button' data-arrow='up' aria-label='Вверх'>▴</button><button type='button' data-arrow='down' aria-label='Вниз'>▾</button></div>
+        </div>
+        <div class='keypad' aria-label='Клавиатура телефона'>
+          <button type='button' data-key='1'><b>1</b><small>.,!</small></button>
+          <button type='button' data-key='2'><b>2</b><small>АБВГ</small></button>
+          <button type='button' data-key='3'><b>3</b><small>ДЕЖЗ</small></button>
+          <button type='button' data-key='4'><b>4</b><small>ИЙКЛ</small></button>
+          <button type='button' data-key='5'><b>5</b><small>МНОП</small></button>
+          <button type='button' data-key='6'><b>6</b><small>РСТУ</small></button>
+          <button type='button' data-key='7'><b>7</b><small>ФХЦЧ</small></button>
+          <button type='button' data-key='8'><b>8</b><small>ШЩЪЫ</small></button>
+          <button type='button' data-key='9'><b>9</b><small>ЬЭЮЯ</small></button>
+          <button type='button' data-key='*' aria-label='Звёздочка, символы'><b>*</b><small>+</small></button>
+          <button type='button' data-key='0' aria-label='0, пробел'><b>0</b><small>␣</small></button>
+          <button type='button' data-key='#' aria-label='Решётка, смена регистра'><b>#</b><small>Аа</small></button>
+        </div>
+        <div class='model-mark' aria-hidden='true'>3310</div>
+      </div>
+      <figcaption><span>01</span> ФРОНТАЛЬНЫЙ ВИД</figcaption>
+    </figure>
+    <aside class='modes' aria-labelledby='modes-title'>
+      <div class='eyebrow'><i></i> МЕНЮ ТЕЛЕФОНА</div>
+      <h2 id='modes-title'>Режимы</h2>
+      <div class='mode-list'>
+        <button type='button' class='mode' data-mode='game' aria-pressed='true'>
+          <span class='mode-icon'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 19v-5h7V6h10v6h-5v7z' fill='currentColor'/><path class='icon-cut' d='M16 8h2v2h-2z'/></svg></span>
+          <span class='mode-name'><strong>Змейка</strong><small>Поймай пиксель</small></span><span class='mode-arrow' aria-hidden='true'>↗</span>
+        </button>
+        <button type='button' class='mode' data-mode='sms' aria-pressed='false'>
+          <span class='mode-icon'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 6h17v12h-17zm0 1 8.5 6L20.5 7' fill='none' stroke='currentColor' stroke-width='1.8'/></svg></span>
+          <span class='mode-name'><strong>SMS</strong><small>Набери сообщение</small></span><span class='mode-arrow' aria-hidden='true'>↗</span>
+        </button>
+        <button type='button' class='mode' data-mode='ring' aria-pressed='false'>
+          <span class='mode-icon'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10h2v4H4zm4-4h2v12H8zm4 2h2v8h-2zm4-4h2v16h-2zm4 6h2v4h-2z' fill='currentColor'/></svg></span>
+          <span class='mode-name'><strong>Рингтон</strong><small>Послушай Nokia Tune</small></span><span class='mode-arrow' aria-hidden='true'>↗</span>
+        </button>
+      </div>
+      <div class='stats' aria-label='Результаты Змейки'>
+        <div><span class='micro'>СЧЁТ</span><output id='score'>00</output></div>
+        <div><span class='micro'>РЕКОРД</span><output id='best'>00</output></div>
+      </div>
+      <button type='button' id='action' class='action'><span id='action-label'>Начать игру</span><span aria-hidden='true'>↵</span></button>
+    </aside>
+  </main>
+  <footer class='wrap footer'><span><i></i> NOKIA 3310 / РЕПЛИКА</span><span>МОНОХРОМНЫЙ LCD <b>84 × 48 PX</b></span></footer>
+</body>
+</html>

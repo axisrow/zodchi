@@ -1,0 +1,680 @@
+diff --git a/app.js b/app.js
+index 7be2f5f..35bd46c 100644
+--- a/app.js
++++ b/app.js
+@@ -1 +1,425 @@
+-// app
++'use strict';
++
++const $ = id => document.getElementById(id);
++const modes = ['snake', 'sms', 'tone'];
++const titles = {snake: 'ЗМЕЙКА', sms: 'SMS', tone: 'РИНГТОН'};
++const modeButtons = [...document.querySelectorAll('[data-mode]')];
++const lcdButtons = [...document.querySelectorAll('[data-lcd-mode]')];
++const physicalKeys = [...document.querySelectorAll('[data-key]')];
++const canvas = $('pixels');
++const pixels = canvas.getContext('2d');
++const ink = '#293b1c';
++const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
++let mode = 'snake';
++let menu = false;
++let menuIndex = 0;
++
++// Змейка: каждая клетка занимает 4 × 4 пикселя LCD.
++const columns = 18, rows = 7;
++const directions = {up: [0,-1], down: [0,1], left: [-1,0], right: [1,0]};
++const directionKeys = {'2':'up', '4':'left', '6':'right', '8':'down'};
++let snake, food, direction, nextDirection;
++let phase = 'idle';
++let gameTimer = 0;
++let score = 0, record = 0;
++try { record = Math.max(0, Number(localStorage.getItem('n3310-snake-record')) || 0); } catch {}
++
++function resetSnake() {
++  snake = [[11,3],[10,3],[9,3],[8,3],[8,4],[8,5],[7,5],[6,5],[5,5]];
++  food = [14,2];
++  direction = nextDirection = directions.right;
++  score = 0;
++}
++
++function drawSnake() {
++  if (!pixels) return;
++  pixels.clearRect(0, 0, 84, 48);
++  pixels.fillStyle = '#293b1c68';
++  pixels.fillRect(6, 9, 72, 1);
++  pixels.fillRect(6, 38, 72, 1);
++  pixels.fillRect(5, 10, 1, 28);
++  pixels.fillRect(78, 10, 1, 28);
++  pixels.fillStyle = '#293b1c24';
++  for (let y = 0; y < rows; y++) for (let x = 0; x < columns; x++) pixels.fillRect(7 + x*4, 11 + y*4, 1, 1);
++  pixels.fillStyle = ink;
++  for (const [x, y] of snake) pixels.fillRect(6 + x*4, 10 + y*4, 4, 4);
++  const [hx, hy] = snake[0];
++  const fx = direction[0] === 1 ? 2 : 1, fy = direction[1] === 1 ? 2 : 1;
++  pixels.clearRect(6 + hx*4 + fx, 10 + hy*4 + fy, 1, 1);
++  if (food) {
++    const [x,y] = food;
++    pixels.fillRect(7 + x*4, 10 + y*4, 2, 4);
++    pixels.fillRect(6 + x*4, 11 + y*4, 4, 2);
++    pixels.clearRect(7 + x*4, 11 + y*4, 1, 1);
++  }
++}
++
++function saveRecord() {
++  if (score <= record) return;
++  record = score;
++  try { localStorage.setItem('n3310-snake-record', String(record)); } catch {}
++}
++
++function putFood() {
++  const free = [];
++  for (let y = 0; y < rows; y++) for (let x = 0; x < columns; x++) {
++    if (!snake.some(([sx,sy]) => sx === x && sy === y)) free.push([x,y]);
++  }
++  return free.length ? free[Math.floor(Math.random() * free.length)] : null;
++}
++
++function snakeTick() {
++  if (phase !== 'running') return;
++  direction = nextDirection;
++  const x = snake[0][0] + direction[0], y = snake[0][1] + direction[1];
++  const eating = food && x === food[0] && y === food[1];
++  if (x < 0 || y < 0 || x >= columns || y >= rows || snake.some(([sx,sy], i) => (eating || i < snake.length-1) && x === sx && y === sy)) {
++    phase = 'over';
++    render();
++    return;
++  }
++  snake.unshift([x,y]);
++  if (eating) {
++    score++;
++    saveRecord();
++    food = putFood();
++    if (!food) phase = 'won';
++    render();
++  } else {
++    snake.pop();
++    drawSnake();
++  }
++  if (phase === 'running') gameTimer = window.setTimeout(snakeTick, Math.max(75, 181 - score*5));
++}
++
++function pauseSnake() {
++  if (phase !== 'running') return;
++  window.clearTimeout(gameTimer);
++  phase = 'paused';
++}
++
++function toggleSnake() {
++  if (phase === 'running') pauseSnake();
++  else {
++    if (phase !== 'paused') resetSnake();
++    phase = 'running';
++    gameTimer = window.setTimeout(snakeTick, 181);
++  }
++  render();
++}
++
++function steer(key) {
++  const delta = directions[key];
++  if (!delta || phase !== 'running') return;
++  if (delta[0] !== -direction[0] || delta[1] !== -direction[1]) nextDirection = delta;
++}
++
++// SMS: повторное нажатие той же клавиши меняет последнюю букву.
++const alphabets = [
++  [' ', '.,?!', 'АБВГ', 'ДЕЁЖЗ', 'ИЙКЛ', 'МНОП', 'РСТУ', 'ФХЦЧ', 'ШЩЪЫ', 'ЬЭЮЯ'],
++  [' ', '.,?!', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ'],
++  ['0','1','2','3','4','5','6','7','8','9']
++];
++let sms = '';
++let layout = 0, upper = true, preview = false;
++let pending = null, smsTimer = 0;
++
++function commitSms() {
++  window.clearTimeout(smsTimer);
++  pending = null;
++}
++
++function appendSms(text) {
++  commitSms();
++  if (sms.length + text.length <= 160) sms += text;
++  preview = false;
++  render();
++}
++
++function tapSms(key) {
++  if (key === '*' || key === '#') {
++    commitSms();
++    if (key === '*') layout = (layout + 1) % alphabets.length;
++    else upper = !upper;
++    render();
++    return;
++  }
++  const set = alphabets[layout][Number(key)];
++  if (set === undefined) return;
++  if (set.length === 1) { appendSms(set); return; }
++  const same = pending && pending.key === key;
++  const index = same ? (pending.index + 1) % set.length : 0;
++  if (!same && sms.length >= 160) return;
++  commitSms();
++  const letter = upper ? set[index] : set[index].toLowerCase();
++  sms = (same ? sms.slice(0,-1) : sms) + letter;
++  preview = false;
++  pending = {key, index};
++  smsTimer = window.setTimeout(commitSms, 760);
++  render();
++}
++
++function deleteSms() {
++  commitSms();
++  sms = sms.slice(0,-1);
++  preview = false;
++  render();
++}
++
++function togglePreview() {
++  commitSms();
++  if (sms.trim()) preview = !preview;
++  render();
++}
++
++// Nokia Tune: один голос, короткая огибающая и анализ звучащего сигнала.
++const tune = [[88,1],[86,1],[78,2],[80,2],[85,1],[83,1],[74,2],[76,2],[83,1],[81,1],[73,2],[76,2],[81,4]];
++const beat = 60 / 225 / 2;
++const idleBars = [2,3,5,8,12,17,10,5,8,14,19,12,6,4,7,10,5,3,2];
++const bars = idleBars.map(() => {
++  const bar = document.createElement('i');
++  $('wave').append(bar);
++  return bar;
++});
++let audio, analyser, bins, voice = null;
++let tonePlaying = false, toneError = false, toneFrame = 0, toneToken = 0;
++
++function drawTone(levels = idleBars) {
++  if (pixels) {
++    pixels.clearRect(0, 0, 84, 48);
++    pixels.fillStyle = '#293b1c60';
++    pixels.fillRect(5, 37, 74, 1);
++    pixels.fillStyle = ink;
++  }
++  levels.forEach((value,i) => {
++    if (pixels) pixels.fillRect(5 + i*4, 37 - value, 2, value);
++    bars[i].style.setProperty('--bar', `${3 + value*1.72}px`);
++  });
++}
++
++function animateTone() {
++  if (!tonePlaying || !voice || menu || mode !== 'tone') return;
++  analyser.getByteFrequencyData(bins);
++  const hzPerBin = audio.sampleRate / analyser.fftSize;
++  const levels = idleBars.map((base, i) => {
++    const from = Math.floor(400 * Math.pow(1.13, i) / hzPerBin);
++    const to = Math.ceil(400 * Math.pow(1.13, i + 1) / hzPerBin);
++    let peak = 0;
++    for (let j = from; j <= to && j < bins.length; j++) peak = Math.max(peak, bins[j]);
++    return Math.max(1, Math.round(peak * 19 / 255), Math.floor(base / 7));
++  });
++  drawTone(levels);
++  toneFrame = window.requestAnimationFrame(animateTone);
++}
++
++function stopTone() {
++  toneToken++;
++  tonePlaying = false;
++  window.cancelAnimationFrame(toneFrame);
++  if (voice) {
++    const oldVoice = voice;
++    voice = null;
++    try { oldVoice.stop(); } catch {}
++  }
++}
++
++async function toggleTone() {
++  if (tonePlaying) { stopTone(); render(); return; }
++  const token = ++toneToken;
++  tonePlaying = true;
++  toneError = false;
++  render();
++  try {
++    if (!audio) {
++      const Engine = window.AudioContext || window.webkitAudioContext;
++      if (!Engine) throw new Error('AudioContext');
++      audio = new Engine();
++      analyser = audio.createAnalyser();
++      analyser.fftSize = 1024;
++      analyser.smoothingTimeConstant = .58;
++      analyser.connect(audio.destination);
++      bins = new Uint8Array(analyser.frequencyBinCount);
++    }
++    await audio.resume();
++    if (token !== toneToken || mode !== 'tone' || menu) return;
++    const osc = audio.createOscillator();
++    const gain = audio.createGain();
++    const filter = audio.createBiquadFilter();
++    voice = osc;
++    osc.type = 'square';
++    filter.type = 'lowpass';
++    filter.frequency.value = 3400;
++    osc.connect(gain); gain.connect(filter); filter.connect(analyser);
++    let time = audio.currentTime + .025;
++    const start = time;
++    gain.gain.value = 0;
++    for (const [note, units] of tune) {
++      const duration = beat * units;
++      osc.frequency.setValueAtTime(440 * Math.pow(2, (note-69)/12), time);
++      gain.gain.setValueAtTime(0, time);
++      gain.gain.linearRampToValueAtTime(.075, time + .009);
++      gain.gain.setValueAtTime(.075, time + duration*.66);
++      gain.gain.linearRampToValueAtTime(0, time + duration*.90);
++      time += duration;
++    }
++    osc.onended = () => {
++      osc.disconnect(); gain.disconnect(); filter.disconnect();
++      if (voice === osc) { voice = null; stopTone(); render(); }
++    };
++    osc.start(start);
++    osc.stop(time);
++    if (!reducedMotion.matches) animateTone();
++  } catch {
++    if (token !== toneToken) return;
++    stopTone();
++    toneError = true;
++    render();
++  }
++}
++
++const gameLabels = {
++  idle: ['Играть','ИГРАТЬ','▶',''], running: ['Пауза','ПАУЗА','Ⅱ',''],
++  paused: ['Продолжить','ДАЛЬШЕ','▶','ПАУЗА'], over: ['Играть снова','ЗАНОВО','↻','ИГРА ОКОНЧЕНА'],
++  won: ['Играть снова','ЗАНОВО','↻','ПОБЕДА']
++};
++
++function render() {
++  modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
++  for (const key of modes) $(`${key}-panel`).hidden = key !== mode;
++  lcdButtons.forEach((button, i) => {
++    button.classList.toggle('is-selected', i === menuIndex);
++    button.setAttribute('aria-pressed', String(i === menuIndex));
++  });
++  $('lcd-title').textContent = menu ? 'МЕНЮ' : mode === 'sms' && preview ? 'ЧЕРНОВИК' : titles[mode];
++  $('lcd-title').setAttribute('aria-expanded', String(menu));
++  $('lcd-menu').hidden = !menu;
++  $('lcd-sms').hidden = menu || mode !== 'sms';
++  canvas.hidden = menu || mode === 'sms';
++  $('lcd-notice').hidden = true;
++  const legends = mode === 'sms' ? alphabets[layout] : alphabets[0];
++  for (const button of physicalKeys) {
++    const key = button.dataset.key;
++    if (key.length === 1 && key >= '0' && key <= '9') {
++      const legend = legends[Number(key)];
++      button.querySelector('small').textContent = legend === ' ' ? '␣' : legend === key ? '' : legend;
++    }
++  }
++  const [gameLabel, gameSoft, gameSymbol, gameNotice] = gameLabels[phase];
++  $('snake-label').textContent = gameLabel;
++  $('snake-symbol').textContent = gameSymbol;
++  $('score').textContent = String(score).padStart(2,'0');
++  $('record').textContent = String(record).padStart(2,'0');
++  $('layout').textContent = layout === 2 ? '123' : layout === 0 ? (upper ? 'АБВ' : 'абв') : (upper ? 'ABC' : 'abc');
++  $('count').textContent = `${sms.length} / 160`;
++  $('sms-action').disabled = !sms.trim();
++  $('sms-action').textContent = preview ? 'Редактировать' : 'Готово';
++  $('sms-delete').disabled = $('sms-clear').disabled = !sms.length;
++  $('tone-label').textContent = tonePlaying ? 'Остановить' : 'Воспроизвести';
++  $('tone-symbol').textContent = tonePlaying ? '■' : '▶';
++  $('tone-status').textContent = toneError ? 'Звук недоступен в этом браузере' : tonePlaying ? 'Мелодия звучит' : 'Пиксельный визуализатор';
++  if (menu) { $('lcd-action').textContent = 'ВЫБРАТЬ'; return; }
++  if (mode === 'snake') {
++    $('lcd-action').textContent = gameSoft;
++    $('lcd-notice').textContent = gameNotice;
++    $('lcd-notice').hidden = !gameNotice;
++    drawSnake();
++  } else if (mode === 'sms') {
++    $('lcd-action').textContent = preview ? 'ПРАВИТЬ' : 'ГОТОВО';
++    $('draft-text').textContent = sms || 'Введите текст';
++    $('caret').hidden = preview;
++    $('lcd-sms').classList.toggle('is-empty', !sms);
++    $('lcd-sms').scrollTop = preview ? 0 : $('lcd-sms').scrollHeight;
++  } else {
++    $('lcd-action').textContent = tonePlaying ? 'СТОП' : 'СЛУШАТЬ';
++    if (!tonePlaying || !voice) drawTone();
++  }
++}
++
++function chooseMode(key) {
++  if (key !== mode) {
++    pauseSnake();
++    commitSms();
++    if (mode === 'tone') stopTone();
++  }
++  mode = key;
++  menu = false;
++  render();
++}
++
++function toggleMenu() {
++  menu = !menu;
++  if (menu) {
++    menuIndex = modes.indexOf(mode);
++    pauseSnake();
++    commitSms();
++    if (mode === 'tone') stopTone();
++  }
++  render();
++}
++
++function primary() {
++  if (menu) { chooseMode(modes[menuIndex]); return; }
++  if (mode === 'snake') toggleSnake();
++  else if (mode === 'sms') togglePreview();
++  else toggleTone();
++}
++
++function keyAction(key) {
++  if (key === 'select') { primary(); return; }
++  if (key === 'clear') {
++    if (!menu && mode === 'sms' && preview) togglePreview();
++    else if (!menu && mode === 'sms' && sms) deleteSms();
++    else toggleMenu();
++    return;
++  }
++  const movement = directionKeys[key] || key;
++  if (menu) {
++    if (movement === 'up' || movement === 'left') menuIndex = (menuIndex + modes.length - 1) % modes.length;
++    else if (movement === 'down' || movement === 'right') menuIndex = (menuIndex + 1) % modes.length;
++    else if (key === '1' || key === '2' || key === '3') { chooseMode(modes[Number(key)-1]); return; }
++    render();
++  } else if (mode === 'snake') steer(movement);
++  else if (mode === 'sms') {
++    if (key === 'up' || key === 'down') $('lcd-sms').scrollTop += key === 'up' ? -18 : 18;
++    else if (key.length === 1) tapSms(key);
++  }
++}
++
++modeButtons.forEach(button => button.addEventListener('click', () => chooseMode(button.dataset.mode)));
++lcdButtons.forEach(button => button.addEventListener('click', () => { chooseMode(button.dataset.lcdMode); $('lcd-title').focus(); }));
++physicalKeys.forEach(button => button.addEventListener('click', () => keyAction(button.dataset.key)));
++$('lcd-title').addEventListener('click', toggleMenu);
++$('snake-action').addEventListener('click', () => { if (menu) chooseMode('snake'); toggleSnake(); });
++$('sms-action').addEventListener('click', () => { if (menu) chooseMode('sms'); togglePreview(); });
++$('sms-delete').addEventListener('click', () => { if (menu) chooseMode('sms'); deleteSms(); });
++$('sms-clear').addEventListener('click', () => { if (menu) chooseMode('sms'); commitSms(); sms = ''; preview = false; render(); });
++$('tone-action').addEventListener('click', () => { if (menu) chooseMode('tone'); toggleTone(); });
++
++const keyboard = {ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', Enter:'select', Backspace:'clear'};
++const flashes = new WeakMap();
++window.addEventListener('keydown', event => {
++  if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.defaultPrevented) return;
++  const {key} = event;
++  if (key === 'Enter' && event.target instanceof Element && event.target.matches('button:focus-visible')) return;
++  if (key === 'Escape') { if (!event.repeat) { event.preventDefault(); toggleMenu(); } return; }
++  if (!menu && mode === 'sms' && (/^[a-zа-яё.,!?;:—-]$/i.test(key) || key === ' ')) {
++    event.preventDefault();
++    appendSms(key);
++    return;
++  }
++  const mapped = keyboard[key] || (/^[0-9*#]$/.test(key) ? key : '');
++  if (!mapped) return;
++  if (!menu && mode !== 'snake' && mode !== 'sms' && mapped in directions) return;
++  event.preventDefault();
++  if (event.repeat && mapped === 'select') return;
++  const button = physicalKeys.find(item => item.dataset.key === (directionKeys[mapped] ? mapped : mapped === 'left' ? '4' : mapped === 'right' ? '6' : mapped));
++  if (button) {
++    window.clearTimeout(flashes.get(button));
++    button.classList.add('is-pressed');
++    flashes.set(button, window.setTimeout(() => button.classList.remove('is-pressed'), 110));
++  }
++  keyAction(mapped);
++});
++
++resetSnake();
++render();
+diff --git a/index.html b/index.html
+index 2a4929f..97d36e8 100644
+--- a/index.html
++++ b/index.html
+@@ -8,6 +8,118 @@
+   <script defer src="app.js"></script>
+ </head>
+ <body>
+-  <main id="app"></main>
++  <div class="site">
++    <header class="topbar">
++      <div class="wordmark">
++        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 0h8v4h4v4h4v8h-4v4h-4v4H8v-4H4v-4H0V8h4V4h4zm0 8v8h8V8z" fill="currentColor" fill-rule="evenodd"/></svg>
++        <span>Карманная классика</span>
++      </div>
++      <div class="online"><i></i> Устройство включено</div>
++    </header>
++
++    <main id="app">
++      <section class="intro" aria-labelledby="page-title">
++        <p class="eyebrow"><span></span> Интерактивная модель</p>
++        <h1 id="page-title"><span>NOKIA</span> <strong>3310</strong></h1>
++        <p class="intro-copy">Соберите очки в «Змейке», наберите SMS и послушайте знакомый рингтон.</p>
++        <div class="shortcuts">
++          <p>Управление с клавиатуры</p>
++          <div class="shortcut"><span class="key-group"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span><span>Движение</span></div>
++          <div class="shortcut"><span class="key-group"><kbd class="wide">Enter</kbd></span><span>Действие</span></div>
++        </div>
++      </section>
++
++      <section class="device-stage" aria-label="Телефон Nokia 3310">
++        <div class="orbit" aria-hidden="true"></div>
++        <span class="stage-mark mark-left" aria-hidden="true">+</span><span class="stage-mark mark-right" aria-hidden="true">+</span>
++        <div class="phone">
++          <div class="face">
++            <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
++            <div class="phone-logo">NOKIA</div>
++            <div class="screen-frame">
++              <div class="lcd">
++                <div class="lcd-top">
++                  <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
++                  <button type="button" id="lcd-title" aria-label="Открыть или закрыть меню режимов">ЗМЕЙКА</button>
++                  <span class="battery" aria-hidden="true"></span>
++                </div>
++                <canvas id="pixels" width="84" height="48" aria-hidden="true"></canvas>
++                <div id="lcd-notice" class="lcd-notice" hidden></div>
++                <div id="lcd-sms" class="lcd-sms" hidden><span id="draft-text"></span><span id="caret" aria-hidden="true">▮</span></div>
++                <div id="lcd-menu" class="lcd-menu" hidden aria-label="Меню режимов">
++                  <button type="button" data-lcd-mode="snake">Змейка</button>
++                  <button type="button" data-lcd-mode="sms">Сообщения</button>
++                  <button type="button" data-lcd-mode="tone">Рингтон</button>
++                </div>
++                <div class="lcd-bottom" id="lcd-action">ИГРАТЬ</div>
++              </div>
++            </div>
++          </div>
++          <div class="navigation" aria-label="Служебные клавиши">
++            <button type="button" class="clear-key physical" data-key="clear" aria-label="C: назад или удалить">C</button>
++            <button type="button" class="select-key physical" data-key="select" aria-label="Выбрать"><i></i></button>
++            <div class="rocker"><button type="button" class="physical" data-key="up" aria-label="Вверх">▴</button><button type="button" class="physical" data-key="down" aria-label="Вниз">▾</button></div>
++          </div>
++          <div class="keypad" aria-label="Цифровая клавиатура">
++            <button type="button" class="key physical" data-key="1"><b>1</b><small>.,?!</small></button>
++            <button type="button" class="key physical" data-key="2"><b>2</b><small>АБВГ</small></button>
++            <button type="button" class="key physical" data-key="3"><b>3</b><small>ДЕЁЖЗ</small></button>
++            <button type="button" class="key physical" data-key="4"><b>4</b><small>ИЙКЛ</small></button>
++            <button type="button" class="key physical" data-key="5"><b>5</b><small>МНОП</small></button>
++            <button type="button" class="key physical" data-key="6"><b>6</b><small>РСТУ</small></button>
++            <button type="button" class="key physical" data-key="7"><b>7</b><small>ФХЦЧ</small></button>
++            <button type="button" class="key physical" data-key="8"><b>8</b><small>ШЩЪЫ</small></button>
++            <button type="button" class="key physical" data-key="9"><b>9</b><small>ЬЭЮЯ</small></button>
++            <button type="button" class="key physical" data-key="*" aria-label="Звёздочка: сменить раскладку"><b>✱</b><small>ЯЗЫК</small></button>
++            <button type="button" class="key physical" data-key="0"><b>0</b><small>␣</small></button>
++            <button type="button" class="key physical" data-key="#" aria-label="Решётка: сменить регистр"><b>#</b><small>Аа</small></button>
++          </div>
++          <div class="mic" aria-hidden="true"></div>
++        </div>
++        <p class="device-caption" aria-hidden="true">LCD <span></span> 84 × 48 PX</p>
++      </section>
++
++      <aside class="controls" aria-label="Управление режимами">
++        <div class="section-label"><h2>Режимы</h2><span>01 — 03</span></div>
++        <div class="mode-list" role="group" aria-label="Режимы телефона">
++          <button type="button" class="mode" data-mode="snake" aria-pressed="true">
++            <span class="mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h8v-6h7V6h-5M4 17v3M5 6h2v2H5z"/></svg></span>
++            <span class="mode-text"><strong>Змейка</strong><small>Пиксельная аркада</small></span><span class="mode-arrow" aria-hidden="true">›</span>
++          </button>
++          <button type="button" class="mode" data-mode="sms" aria-pressed="false">
++            <span class="mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12h-9l-5 3v-3H4zM8 9h8m-8 4h5"/></svg></span>
++            <span class="mode-text"><strong>Сообщения</strong><small>Набор SMS</small></span><span class="mode-arrow" aria-hidden="true">›</span>
++          </button>
++          <button type="button" class="mode" data-mode="tone" aria-pressed="false">
++            <span class="mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-13v8m4-6v4"/></svg></span>
++            <span class="mode-text"><strong>Рингтон</strong><small>Классическая мелодия</small></span><span class="mode-arrow" aria-hidden="true">›</span>
++          </button>
++        </div>
++
++        <section class="context" id="snake-panel" aria-label="Счёт и управление игрой">
++          <div class="stats">
++            <div><span>Счёт</span><strong id="score">00</strong></div>
++            <div><span>Рекорд</span><strong id="record">00</strong></div>
++          </div>
++          <button type="button" class="primary" id="snake-action"><span id="snake-symbol" aria-hidden="true">▶</span><span id="snake-label">Играть</span></button>
++          <p class="context-note">Стрелки или клавиши 2 · 4 · 6 · 8</p>
++        </section>
++        <section class="context" id="sms-panel" aria-label="Черновик SMS" hidden>
++          <div class="panel-line"><span>Черновик · <b id="layout">АБВ</b></span><output id="count">0 / 160</output></div>
++          <p class="sms-help">Нажимайте цифру несколько раз, чтобы выбрать букву. ✱ меняет раскладку, # — регистр.</p>
++          <button type="button" class="primary" id="sms-action">Готово</button>
++          <div class="sms-actions"><button type="button" id="sms-delete">Стереть символ</button><button type="button" id="sms-clear">Очистить</button></div>
++        </section>
++        <section class="context" id="tone-panel" aria-label="Визуализатор рингтона" hidden>
++          <div class="panel-line"><span>Nokia Tune</span><span>Моно</span></div>
++          <div id="wave" class="wave" aria-hidden="true"></div>
++          <button type="button" class="primary" id="tone-action"><span id="tone-symbol" aria-hidden="true">▶</span><span id="tone-label">Воспроизвести</span></button>
++          <p class="context-note" id="tone-status" role="status">Пиксельный визуализатор</p>
++        </section>
++      </aside>
++    </main>
++
++    <footer class="footer"><span>NOKIA 3310</span><span>Игра <i></i> SMS <i></i> Рингтон</span></footer>
++  </div>
+ </body>
+ </html>
+diff --git a/style.css b/style.css
+index f1dd30b..f782314 100644
+--- a/style.css
++++ b/style.css
+@@ -1 +1,119 @@
+-/* styles */
++:root{color-scheme:dark;--base:#0c111b;--panel:#131b29;--line:#283347;--text:#f0f3f5;--mute:#a5b1c2;--dim:#8b9ab0;--lime:#d2ed86;--ink:#293b1c;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--sans:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
++*,*::before,*::after{box-sizing:border-box}
++[hidden]{display:none!important}
++body{margin:0;min-width:280px;color:var(--text);font-family:var(--sans);background:radial-gradient(ellipse at 51% 47%,#202e45 0%,#131c2c 34%,var(--base) 73%);min-height:100vh;min-height:100svh}
++body::before{content:'';position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#a6bac509 1px,transparent 1px),linear-gradient(90deg,#a6bac509 1px,transparent 1px);background-size:36px 36px;background-position:center;mask-image:radial-gradient(ellipse,#000 12%,#0007 60%,transparent 91%)}
++button{font:inherit;color:inherit;cursor:pointer}
++button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
++button:disabled{cursor:default}
++.site{position:relative;max-width:1376px;margin:auto;padding:0 52px;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
++.topbar,.footer{display:flex;justify-content:space-between;align-items:center;gap:14px;font:600 11px/1.35 var(--mono);letter-spacing:.11em;text-transform:uppercase}
++.topbar{min-height:75px;border-bottom:1px solid var(--line)}
++.wordmark,.online,.footer span:last-child{display:flex;align-items:center;gap:12px}
++.wordmark svg{width:21px;height:21px;color:var(--lime)}
++.online{font-size:10px;color:var(--mute)}
++.online i,.footer i{width:6px;height:6px;border-radius:50%;background:#a7d879;flex:none}
++.online i{box-shadow:0 0 12px #a7d87980}
++#app{flex:1;display:grid;grid-template-columns:minmax(235px,1fr) minmax(350px,1.46fr) minmax(265px,1fr);align-items:center;gap:36px;padding:31px 0 25px}
++.intro{padding:0 0 19px}
++.eyebrow,.section-label,.device-caption{font:600 10px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase}
++.eyebrow{display:flex;align-items:center;gap:10px;color:var(--lime);margin:0 0 21px;white-space:nowrap}
++.eyebrow span{width:22px;height:1px;background:var(--lime)}
++.intro h1{margin:0;font:900 clamp(60px,6.1vw,92px)/.87 var(--sans);letter-spacing:-.088em}
++.intro h1 span,.intro h1 strong{display:block}
++.intro h1 strong{margin:8px 0 0;color:var(--lime);font-size:1.28em;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.1em}
++.intro-copy{max-width:25ch;margin:26px 0 0;color:#b9c4d2;font-size:15px;line-height:1.65}
++.shortcuts{width:min(100%,250px);border-top:1px solid var(--line);margin-top:37px;padding-top:17px}
++.shortcuts p{margin:0 0 13px;color:var(--dim);font:600 10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.075em}
++.shortcut{display:flex;align-items:center;gap:14px;margin:6px 0;font-size:12px;color:#b9c4d2}
++.key-group{width:105px;display:flex;gap:4px;flex:none}
++kbd{display:grid;place-items:center;min-width:23px;height:23px;background:#1a2535;border:1px solid #354258;border-bottom:2px solid #354258;border-radius:4px;color:#e3eaf1;font:600 12px var(--mono)}
++kbd.wide{padding:0 9px;font-size:10px}
++.device-stage{position:relative;isolation:isolate;min-width:0;display:grid;justify-items:center;align-content:center;padding:12px 0 0}
++.device-stage::before{content:'';position:absolute;z-index:-1;inset:3% -5%;background:radial-gradient(ellipse,#6b91c431,transparent 68%);pointer-events:none}
++.orbit{position:absolute;z-index:-1;top:50%;left:50%;width:112%;max-width:516px;aspect-ratio:1;transform:translate(-50%,-52%);border:1px solid #a2b6ce29;border-radius:50%;pointer-events:none}
++.orbit::before,.orbit::after{content:'';position:absolute;border-radius:inherit}
++.orbit::before{inset:19px;border:1px dashed #a2b6ce27}
++.orbit::after{inset:-14px;border:1px solid #a2b6ce16}
++.stage-mark{position:absolute;top:48%;color:#758ba6;font:16px/1 var(--mono);z-index:-1}
++.mark-left{left:-3%}.mark-right{right:-3%}
++.phone{width:min(318px,100%);position:relative;isolation:isolate;padding:23px 23px 19px;border:1px solid #657c9b;border-radius:78px 78px 87px 87px / 42px 42px 59px 59px;background:linear-gradient(105deg,#182339 0%,#3b5376 9%,#263959 22%,#2d4362 46%,#344b6c 72%,#1a283e 100%);box-shadow:0 29px 42px #050912cf,0 8px 12px #03060d99,inset 0 2px 3px #a1b5d079,inset 3px 0 6px #7f9bbb59,inset -4px -6px 9px #080f1caa}
++.phone::before{content:'';position:absolute;z-index:-1;inset:6px 7px;border-radius:72px 72px 80px 80px / 37px 37px 56px 56px;border:1px solid #c1d5ec24;box-shadow:inset 0 0 13px #10192a66}
++.face{padding:13px 15px 16px;border:1px solid #d5dce48c;border-radius:52px 52px 33px 33px / 31px 31px 25px 25px;background:linear-gradient(110deg,#8593a5 0%,#c4cbd2 22%,#b1bdc8 52%,#8999ad 100%);box-shadow:0 3px 7px #070d18b3,inset 0 -3px 5px #47597088,inset 0 1px 3px #fff9}
++.speaker{display:flex;align-items:center;justify-content:center;gap:4px;height:12px;margin:0 auto 9px}
++.speaker i{display:block;width:4px;height:9px;border-radius:4px;background:#303c4d;box-shadow:0 1px 1px #eff4f5b0,inset 1px 1px 2px #0f1721}
++.speaker i:first-child,.speaker i:last-child{height:6px}
++.phone-logo{text-align:center;margin:0 0 8px;color:#263749;font-size:23px;line-height:1;font-weight:950;letter-spacing:.105em;text-indent:.105em;text-shadow:0 1px 0 #f2f6fa80}
++.screen-frame{padding:8px;border:1px solid #5a6674;border-radius:12px;background:linear-gradient(150deg,#303e4d,#1b2631);box-shadow:0 1px 1px #fff9,inset 0 2px 5px #030a11b3}
++.lcd{position:relative;aspect-ratio:84/48;overflow:hidden;border-radius:3px;color:var(--ink);background:radial-gradient(ellipse at 55% 40%,#c4d78e,#a9bd74 75%,#9bab65);box-shadow:inset 0 0 10px #26351480,0 0 8px #b5ce7145;font:800 11px/1.15 var(--mono)}
++.lcd::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,#26361c10 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#283b1c0c 0 1px,transparent 1px 3px)}
++#pixels{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
++.lcd-top,.lcd-bottom{position:absolute;display:flex;align-items:center;z-index:2;left:8px;right:8px;letter-spacing:.06em}
++.lcd-top{top:5px;height:16px;justify-content:space-between}
++.lcd-top button{border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;padding:3px 6px}
++.lcd button:focus-visible{outline-color:var(--ink);outline-offset:0}
++.lcd-bottom{justify-content:center;bottom:5px;pointer-events:none}
++.signal{display:flex;gap:2px;align-items:end;height:10px;width:18px}
++.signal i{width:2px;background:var(--ink);height:3px}.signal i:nth-child(2){height:5px}.signal i:nth-child(3){height:7px}.signal i:nth-child(4){height:9px}
++.battery{position:relative;width:15px;height:8px;border:1px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 3px) 1px center / 10px 4px no-repeat}
++.battery::after{content:'';position:absolute;right:-3px;top:1px;width:2px;height:4px;background:var(--ink)}
++.lcd-notice{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;background:#bcce85;border:2px solid var(--ink);padding:6px 8px}
++.lcd-sms,.lcd-menu{position:absolute;inset:23px 11px 18px;border-top:1px solid #283b1c66;padding:6px 3px 1px}
++.lcd-sms{overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;font-size:13px;line-height:1.27;scrollbar-width:thin;scrollbar-color:#586c36 transparent}
++.lcd-sms.is-empty #draft-text{opacity:.79;font-size:11px}
++#caret{margin-left:2px}
++.lcd-menu{display:grid;gap:2px;grid-template-rows:repeat(3,1fr);padding-top:4px}
++.lcd-menu button{min-height:0;border:0;background:none;text-align:left;color:inherit;font:inherit;padding:0 5px}
++.lcd-menu button.is-selected{color:#d5e59b;background:var(--ink)}
++.navigation{display:grid;grid-template-columns:1fr 1.33fr 1fr;gap:9px;align-items:center;padding:0 4px;margin:13px 0 19px}
++.physical{touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
++.clear-key,.rocker,.key{border:1px solid #c6d0dc80;background:linear-gradient(170deg,#c7d0d8 0%,#a8b7c8 44%,#8194ac 100%);color:#18293e;box-shadow:0 3px 3px #0a111dbf,inset 0 1px 1px #e8f0f7bb,inset 0 -2px 2px #53678466}
++.clear-key{height:34px;border-radius:54% 26% 47% 50% / 56% 30% 67% 46%;font:900 15px var(--sans);transform:rotate(7deg)}
++.select-key{height:41px;border-radius:42% 42% 45% 45% / 51% 51% 57% 57%;border:1px solid #a4bbdb80;background:linear-gradient(#7498c7,#4c71a7 54%,#365581);box-shadow:0 3px 5px #070d18ba,inset 0 2px 2px #b9d1f6b3,inset 0 -3px 4px #253d63cc;display:grid;place-items:center}
++.select-key i{width:25px;height:4px;border-radius:3px;background:#dce9f7;box-shadow:0 1px 2px #273c5c}
++.rocker{display:grid;overflow:hidden;transform:rotate(-7deg);border-radius:26% 54% 50% 47% / 30% 56% 46% 67%}
++.rocker button{height:21px;padding:0;border:0;color:#20314a;background:transparent;font:900 14px/1 var(--sans)}
++.rocker button+button{border-top:1px solid #5a6c8266}
++.rocker button:focus-visible{outline:2px solid #223958;outline-offset:-3px}
++.keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:0 4px}
++.key{height:43px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 3px;border-radius:50% / 39%;text-shadow:0 1px #edf5ff8c}
++.key:nth-child(3n+1){transform:rotate(5deg)}.key:nth-child(3n){transform:rotate(-5deg)}
++.key b{font-size:20px;line-height:1;font-weight:800}.key small{font-size:7px;line-height:1;font-weight:800;letter-spacing:.005em}
++.physical:active,.physical.is-pressed{filter:brightness(.85);translate:0 2px;box-shadow:inset 0 2px 3px #24364e88}
++.mic{width:15px;height:4px;border-radius:4px;background:#101b2c;margin:18px auto 0;box-shadow:0 1px 1px #6c85a7b3,inset 0 1px 2px #050a12}
++.device-caption{margin:19px 0 0;color:#a9b8cb;display:flex;gap:9px;align-items:center}
++.device-caption span{height:3px;width:3px;background:var(--lime)}
++.controls{min-width:0}
++.section-label{display:flex;align-items:center;justify-content:space-between;color:var(--dim);margin:0 0 12px}
++.section-label h2{color:#dbe4ef;font:inherit;margin:0}.section-label>span{letter-spacing:.07em}
++.mode-list{display:grid;gap:8px}
++.mode{width:100%;min-height:65px;display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;text-align:left;border:1px solid #2b374b;border-radius:9px;background:#151e2cf5;transition:background .16s,border-color .16s}
++.mode:hover{background:#1d293b;border-color:#53637a}
++.mode[aria-pressed=true]{background:linear-gradient(100deg,#293725,#1d2b24);border-color:#718753}
++.mode-icon{display:grid;place-items:center;width:37px;height:37px;border:1px solid #39475d;border-radius:6px;background:#202d40;color:#adbed1}
++.mode-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:square;stroke-linejoin:miter}
++.mode[aria-pressed=true] .mode-icon{background:#374a2b;border-color:#597145;color:var(--lime)}
++.mode-text{display:grid;gap:3px}.mode-text strong{font-size:14px;line-height:1.16}.mode-text small{color:#adb9c8;font-size:11px;line-height:1.2}.mode-arrow{color:#9baac0;font:23px/1 var(--mono)}
++.mode[aria-pressed=true] .mode-arrow{color:var(--lime)}
++.context{margin-top:15px;padding:14px 14px 11px;border:1px solid #2b374b;border-radius:9px;background:#101824f5}
++.stats{display:grid;grid-template-columns:1fr 1fr;margin:1px 0 13px}
++.stats>div+div{padding-left:15px;border-left:1px solid #2d3849}
++.stats span,.panel-line{display:block;color:var(--mute);font:600 10px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase}
++.stats strong{display:block;margin:4px 0 0;color:var(--lime);font:700 29px/1 var(--mono);letter-spacing:-.045em}
++.stats>div+div strong{color:#e1e9f1}
++.primary{display:flex;justify-content:center;align-items:center;gap:10px;min-height:39px;width:100%;padding:7px 10px;border:1px solid transparent;border-radius:5px;background:var(--lime);color:#1b2814;font:800 13px/1.15 var(--sans);transition:background .16s}
++.primary:hover:not(:disabled){background:#e5faa6}.primary:active:not(:disabled){background:#b4d366}.primary:disabled{background:#384838;color:#c0cfb7}
++.primary span[aria-hidden]{font-size:11px}
++.context-note{text-align:center;margin:8px 0 0;color:var(--mute);font:500 10px/1.35 var(--mono)}
++.panel-line{display:flex;justify-content:space-between;align-items:center;gap:8px}.panel-line output,.panel-line b{color:var(--lime);white-space:nowrap}
++.sms-help{color:var(--mute);font-size:12px;line-height:1.45;margin:9px 0 12px}
++.sms-actions{display:flex;justify-content:space-between;gap:5px;margin:6px 0 0}
++.sms-actions button{background:none;border:0;padding:4px 0;color:var(--mute);font-size:11px;text-align:left}.sms-actions button:hover:not(:disabled){color:var(--lime)}.sms-actions button:disabled{opacity:.6}
++.wave{display:flex;align-items:center;gap:3px;height:48px;margin:1px 0 3px;overflow:hidden}
++.wave i{flex:1;height:var(--bar,12px);max-height:40px;background:var(--lime);opacity:.69;border-radius:1px}
++.footer{min-height:54px;border-top:1px solid var(--line);color:var(--dim);font-size:10px}
++.footer i{width:3px;height:3px;background:#8b9ab0}
++@media (max-width:1120px){.site{padding-inline:34px}#app{gap:25px;grid-template-columns:minmax(205px,1fr) minmax(310px,1.35fr) minmax(238px,1fr)}.orbit{width:105%}}
++@media (max-width:900px){.site{max-width:760px;padding-inline:27px}#app{grid-template-columns:minmax(0,1fr) minmax(222px,.88fr);gap:26px 24px;padding-top:31px}.intro{grid-column:1/-1;padding:0 0 0}.intro h1 span,.intro h1 strong{display:inline;margin:0}.intro h1{font-size:clamp(54px,9vw,76px)}.intro h1 strong{font-size:1em}.eyebrow{margin-bottom:13px}.intro-copy{max-width:100%;margin-top:15px}.shortcuts{display:none}.orbit{width:104%}}
++@media (max-width:570px){.site{padding-inline:20px}.topbar{min-height:61px}.wordmark,.online{gap:7px}.wordmark{font-size:9px;letter-spacing:.075em}.wordmark svg{width:16px;height:16px}.online{font-size:8px;letter-spacing:.055em}#app{grid-template-columns:minmax(0,1fr);padding:26px 0 30px;gap:20px}.intro{grid-column:auto}.intro h1{font-size:clamp(43px,12vw,67px)}.intro-copy{max-width:33ch;font-size:13px;margin-top:12px}.device-stage{overflow:hidden;margin-inline:-16px;padding:10px 16px 3px}.phone{width:min(295px,100%);padding-inline:19px}.orbit{width:min(95%,390px)}.mark-left{left:1%}.mark-right{right:1%}.controls{width:min(100%,360px);justify-self:center}.footer{letter-spacing:.055em}.footer span:last-child{gap:7px}}
++@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}

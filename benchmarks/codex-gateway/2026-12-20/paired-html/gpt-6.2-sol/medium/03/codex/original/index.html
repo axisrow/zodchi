@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111311">
+  <title>Nokia 3310 — Карманная классика</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <a class="brand" href="./" aria-label="Nokia 3310, главная"><span class="brand-icon" aria-hidden="true">▦</span> NOKIA <span>3310</span></a>
+      <span class="online"><i></i> СИСТЕМА В СЕТИ</span>
+    </header>
+
+    <main class="layout">
+      <section class="device-stage" aria-label="Интерактивный телефон Nokia 3310">
+        <div class="stage-orbit" aria-hidden="true"></div>
+        <div class="phone">
+          <div class="face">
+            <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="phone-brand" aria-hidden="true">NOKIA</div>
+            <div class="screen-rim">
+              <div class="lcd">
+                <div class="lcd-status"><span class="signal" aria-label="Сеть"><i></i><i></i><i></i><i></i></span><span class="lcd-mode" id="lcd-mode">ИГРЫ</span><span class="battery" aria-label="Батарея заряжена"></span></div>
+                <div class="lcd-view" id="lcd-view"></div>
+                <div class="lcd-footer"><span id="lcd-action">Старт</span><span id="lcd-meta"></span></div>
+              </div>
+            </div>
+            <div class="control-row">
+              <button class="phone-key side-key" data-key="clear" aria-label="Назад или удалить">C</button>
+              <button class="phone-key select-key" data-key="select" aria-label="Выбрать"><i></i></button>
+              <button class="phone-key side-key nav-key" data-key="next" aria-label="Следующий режим">⌃<br>⌄</button>
+            </div>
+          </div>
+          <div class="keypad" aria-label="Цифровые клавиши">
+            <button class="phone-key" data-key="1">1<small>·–·</small></button>
+            <button class="phone-key" data-key="2">2<small>ABC</small></button>
+            <button class="phone-key" data-key="3">3<small>DEF</small></button>
+            <button class="phone-key" data-key="4">4<small>GHI</small></button>
+            <button class="phone-key" data-key="5">5<small>JKL</small></button>
+            <button class="phone-key" data-key="6">6<small>MNO</small></button>
+            <button class="phone-key" data-key="7">7<small>PQRS</small></button>
+            <button class="phone-key" data-key="8">8<small>TUV</small></button>
+            <button class="phone-key" data-key="9">9<small>WXYZ</small></button>
+            <button class="phone-key" data-key="*">*<small>+</small></button>
+            <button class="phone-key" data-key="0">0<small>␣</small></button>
+            <button class="phone-key" data-key="#">#<small>↑</small></button>
+          </div>
+          <div class="mic" aria-hidden="true"></div>
+        </div>
+        <div class="device-caption"><span></span> МОБИЛЬНАЯ КЛАССИКА <b> / </b> 2000 <span></span></div>
+      </section>
+
+      <section class="dashboard" aria-labelledby="main-title">
+        <p class="eyebrow"><span></span> ИНТЕРАКТИВНЫЙ ЭМУЛЯТОР</p>
+        <h1 id="main-title">Nokia <em>3310</em><span>.</span></h1>
+        <p class="intro">Карманная классика из 2000-го.<br>Выберите режим и оживите пиксельный экран.</p>
+
+        <div class="mode-list" aria-label="Режимы телефона">
+          <button type="button" class="mode-card" data-mode="snake" aria-pressed="true">
+            <span class="mode-icon"><canvas width="16" height="16" data-icon="snake" aria-hidden="true"></canvas></span>
+            <span class="mode-copy"><strong>Змейка</strong><small>Поймай пиксель, побей рекорд</small></span><span class="mode-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="sms" aria-pressed="false">
+            <span class="mode-icon"><canvas width="16" height="16" data-icon="sms" aria-hidden="true"></canvas></span>
+            <span class="mode-copy"><strong>SMS</strong><small>Сообщения в 160 символов</small></span><span class="mode-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="ring" aria-pressed="false">
+            <span class="mode-icon"><canvas width="16" height="16" data-icon="ring" aria-hidden="true"></canvas></span>
+            <span class="mode-copy"><strong>Рингтон</strong><small>Монофония в реальном времени</small></span><span class="mode-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+
+        <div class="controls-help" id="controls-help"></div>
+      </section>
+    </main>
+
+    <footer class="page-footer"><span>3310 <i></i> КАРМАННАЯ КЛАССИКА</span><span>ПИКСЕЛЬНЫЙ ДИСПЛЕЙ <i></i> 84 × 48</span></footer>
+  </div>
+</body>
+</html>
