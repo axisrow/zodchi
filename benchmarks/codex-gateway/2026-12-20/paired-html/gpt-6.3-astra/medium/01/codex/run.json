@@ -1,0 +1,47 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "method": "ordinary_codex",
+  "pair": 1,
+  "attempt": 2,
+  "gateway_used": false,
+  "fixture_commit": "4081730f6deca9325beb14504e78920c35d3f3c6",
+  "runtime": "same_patched_cli_with_packaged_code_mode_host",
+  "scope_delivery": true,
+  "checks_passed": true,
+  "tokens": {
+    "totalTokens": 119044,
+    "inputTokens": 111955,
+    "cachedInputTokens": 94461,
+    "outputTokens": 7089,
+    "reasoningOutputTokens": 284
+  },
+  "elapsed_s": 170.814,
+  "quota": {
+    "before": {
+      "used": 2,
+      "reset": 1798322342,
+      "minutes": 10080,
+      "at": "2026-12-20T02:04:55.127Z"
+    },
+    "after": {
+      "used": 2,
+      "reset": 1798322342,
+      "minutes": 10080,
+      "at": "2026-12-20T02:11:42.437Z"
+    },
+    "attributable_delta_pp": null,
+    "note": "This shared reset window already contained both workflows. Excluded from quota comparison."
+  },
+  "prior_infra_invalid_attempt": {
+    "attempt": 1,
+    "totalTokens": 50133,
+    "elapsed_s": 19.51,
+    "reason": "Test runtime lacked the bundled code-mode host; no HTML delivered. Not included in valid pairs."
+  },
+  "hashes": {
+    "index.html": "84445ce92f9d8c8b5d33bc02960757e84c1787bf1400fc5af6c647528f91991c",
+    "style.css": "cc4d0e406fc79351d5b1521992951e07fcd577970088fb77cf0424af4779d76c",
+    "app.js": "e65be1f1e5dc95179f651485ed85315360ea3739b82c4875bd771dd366cc6fa9"
+  }
+}
