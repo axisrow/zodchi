@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <style>
+:root{--ink:#19191b;--paper:#f7f4e9;--orange:#ff642e;color-scheme:light;font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;overflow-x:hidden;background-color:var(--paper);background-image:radial-gradient(circle,#dcd9ce .85px,transparent 1.1px);background-size:22px 22px;background-position:center}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,[data-key]:focus-visible{outline:3px solid #2969c6;outline-offset:5px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+#app{font-size:min(1vw,1.53vh,16px);font-size:min(1vw,1.53svh,16px);width:88em;margin:auto;display:grid;grid-template-columns:32.5em 47em;gap:8.5em;align-items:center;padding:1.5em 0}
+.panel{position:relative;z-index:2}
+h1{margin:0;display:grid;gap:.55em;font-size:inherit;line-height:1}
+h1 svg{display:block;width:100%;fill:var(--ink);overflow:visible}
+.modes{display:grid;gap:1.28em;margin-top:3em}
+.mode{position:relative;display:flex;align-items:center;gap:1.55em;width:100%;height:5.7em;padding:0 1.9em;border:clamp(2px,.195em,3px) solid var(--ink);border-radius:1.22em;background:#fffdf5;box-shadow:.17em .34em 0 var(--ink);transition:transform .15s,box-shadow .15s,background .16s;text-align:left}
+.mode>span{font-size:1.92em;font-weight:700;letter-spacing:-.043em;white-space:nowrap}
+.mode-icon{width:2.75em;height:2.75em;fill:currentColor;flex:none;shape-rendering:crispEdges}
+.pointer{margin-left:auto;width:2em;height:1.65em;fill:currentColor;opacity:0;transform:translateX(-.4em);transition:opacity .15s,transform .15s}
+.mode[aria-pressed=true]{background:var(--orange)}
+.mode[aria-pressed=true] .pointer{opacity:1;transform:none}
+@media(hover:hover){.mode:hover{transform:translate(-.1em,-.14em);box-shadow:.27em .48em 0 var(--ink)}.mode:not([aria-pressed=true]):hover{background:#ffeadc}.settings button:hover{opacity:.72}[data-key]:hover .cap{filter:brightness(1.08)}}
+.mode:active{transform:translate(.13em,.25em);box-shadow:.04em .09em var(--ink)}
+.settings{margin-top:2.75em;display:flex;align-items:center;justify-content:space-between;padding:0 .2em}
+.settings button{display:flex;align-items:center;gap:.7em;min-height:2.6em;transition:opacity .15s}
+.settings button>span{font-size:1.35em;letter-spacing:-.025em;font-weight:600}
+.settings svg{width:1.95em;height:1.95em;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.settings .keyboard-icon{width:2.28em}
+.settings .muted,#sound[aria-pressed=false] .waves,#help b{display:none}
+#sound[aria-pressed=false] .muted{display:block}
+.switch{position:relative;width:3.3em;height:1.9em;border:clamp(1.6px,.16em,2.5px) solid var(--ink);border-radius:2em;background:var(--orange);margin-left:.12em;display:flex;align-items:center;transition:background .2s}
+.switch:before{content:'';position:absolute;left:.22em;width:1.18em;height:1.18em;border-radius:50%;background:var(--ink);transform:translateX(1.36em);transition:transform .2s}
+#sound[aria-pressed=false] .switch{background:#fffdf5}
+#sound[aria-pressed=false] .switch:before{transform:none}
+.scene{width:47em;height:60em;position:relative;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.art{position:absolute;width:100%;height:auto;overflow:visible;pointer-events:none;z-index:-1}
+.phone{position:relative;height:100%;aspect-ratio:360/760;flex:none;user-select:none;-webkit-user-select:none}
+#housing{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(.18em .45em .2em #120e1c4d) drop-shadow(.75em 1.1em .9em #34190d36)}
+[data-key]{cursor:pointer;touch-action:manipulation;outline:none;-webkit-tap-highlight-color:transparent}
+[data-key] .cap{transition:transform .085s,filter .085s}
+[data-key]:active .cap,[data-key].pressed .cap{transform:translateY(2.4px);filter:brightness(.88)}
+[data-key]:focus-visible{outline:none;filter:drop-shadow(0 0 4px #72d6ff)}
+#lcd{position:absolute;left:14.86%;top:17.43%;width:70.28%;height:22.12%;display:block;overflow:hidden;background:linear-gradient(145deg,#a5b77c,#c3d592 48%,#acbf7e);border-radius:3.2% / 5%;box-shadow:inset .12em .26em .5em #27311f99,inset -.08em -.1em .25em #e2ecbb73;touch-action:none}
+#lcd:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(123deg,#fff1,transparent 45%,#202e1708)}
+#screen{position:absolute;left:3%;top:5.8%;width:94%;height:88.4%;filter:drop-shadow(.045em .08em .03em #34452238)}
+#typing{position:absolute;left:20%;top:22%;width:60%;height:4%;font-size:16px;opacity:0;pointer-events:none;border:0;padding:0}
+.grain{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.053;mix-blend-mode:multiply}
+dialog{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:22px;padding:clamp(22px,4vw,36px);width:min(480px,90vw);max-height:88svh;box-shadow:6px 7px 0 var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:#11182775;backdrop-filter:blur(4px)}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:15px}
+dialog h2{margin:0;font-size:30px;letter-spacing:-1.3px}
+#closeHelp{border:2px solid;border-radius:50%;width:36px;height:36px;background:var(--orange);font-size:26px;line-height:28px;font-weight:600;flex:none}
+dialog h3{margin:0 0 7px;font-size:19px;letter-spacing:-.5px}
+dialog section{border-top:1px solid #c8c6bc;padding-top:16px;margin-top:16px}
+dialog p{font-size:15px;line-height:1.52;margin:8px 0 0}
+dialog kbd{font:bold 13px Arial,sans-serif;display:inline-block;padding:1px 5px;background:#fffdf5;border:1px solid;border-radius:4px;box-shadow:0 1px 0;margin:0 1px}
+@media(max-aspect-ratio:1/1),(max-width:700px) and (orientation:portrait){
+  body{background-size:18px 18px}
+  #app{font-size:clamp(10px,2.25vw,14px);width:min(92vw,640px);display:flex;flex-direction:column;gap:2em;padding:2em 0}
+  .panel{display:grid;width:100%;grid-template-columns:1fr auto;align-items:center;row-gap:1.7em}
+  h1{display:flex;align-items:center;gap:.65em;width:min(58vw,340px)}
+  h1 svg{width:calc(50% - .325em)}
+  .modes{grid-column:1/-1;grid-row:2;display:flex;gap:.8em;margin:0}
+  .mode{height:4.6em;width:auto;flex:1;gap:.6em;justify-content:center;padding:0 .65em;border-radius:1em;box-shadow:.12em .26em 0 var(--ink)}
+  .mode>span{font-size:clamp(13px,3.55vw,19px);letter-spacing:-.04em}
+  .mode-icon{width:2em;height:2em}
+  .pointer,.wide,.settings button>span,.switch,.settings .keyboard-icon{display:none}
+  .settings{margin:0;padding:0;gap:1em;grid-row:1;grid-column:2}
+  .settings button{width:3.6em;height:3.6em;min-height:0;justify-content:center;border:2px solid var(--ink);border-radius:50%;background:#fffdf5}
+  #sound[aria-pressed=true]{background:var(--orange)}
+  #help b{display:block;font-size:2em}
+  .scene{width:100%;height:clamp(500px,calc(100vh - 16em),min(177vw,890px));height:clamp(500px,calc(100svh - 16em),min(177vw,890px))}
+  .art{width:min(112vw,75svh,700px)}
+  .phone{max-width:92vw;height:auto;width:auto;max-height:100%;aspect-ratio:360/760;block-size:100%}
+  #housing{filter:drop-shadow(.2em .45em .25em #120e1c45) drop-shadow(.6em .9em .7em #34190d30)}
+}
+@media(max-width:350px){.mode{padding:0 .4em;gap:.35em}.mode-icon{width:1.6em;height:1.6em}.settings{gap:.65em}.settings button{width:3.2em;height:3.2em}}
+@media(orientation:landscape) and (max-height:500px){#app{font-size:min(1.07vw,1.53svh)}.settings button>span{font-size:1.6em}.mode>span{font-size:2.1em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
+</head>
+<body>
+  <main id='app'>
+    <section class='panel' aria-label='Симулятор Nokia 3310'>
+      <h1>
+        <span class='sr-only'>Nokia 3310</span>
+        <svg class='word' viewBox='0 0 408 111' aria-hidden='true'>
+          <path d='M0 109V3H30L71 59V3H101V109H72L30 52V109Z'/>
+          <path fill-rule='evenodd' d='M150 28C176 28 194 45 194 69S176 110 150 110 106 93 106 69 124 28 150 28ZM150 51C140 51 135 59 135 69S140 87 150 87 165 79 165 69 160 51 150 51Z'/>
+          <path d='M199 3H228V57L250 30H284L253 64 285 109H251L234 83 228 90V109H199ZM287 30H316V109H287Z'/>
+          <ellipse cx='301.5' cy='13.5' rx='15.5' ry='13.5'/>
+          <path fill-rule='evenodd' d='M379 39V30H407V109H379V99C373 107 365 110 355 110 334 110 320 94 320 69S334 28 355 28C365 28 374 32 379 39ZM364 51C354 51 349 59 349 69S354 87 364 87 379 79 379 69 374 51 364 51Z'/>
+        </svg>
+        <svg class='digits' viewBox='0 0 408 112' aria-hidden='true'>
+          <defs>
+            <path id='three' d='M1 35C2 12 19 1 42 1 66 1 81 12 81 30 81 42 75 49 65 53 77 56 84 65 84 78 84 99 66 111 41 111 16 111 0 98 0 76H29C30 84 35 88 42 88 50 88 55 84 55 77 55 69 49 66 39 66H30V44H39C48 44 52 40 52 34 52 27 48 24 41 24 34 24 30 28 30 35Z'/>
+            <path id='burst' d='M0-49 8-39 19-45 22-33 35-35 33-22 45-19 39-8 49 0 39 8 45 19 33 22 35 35 22 33 19 45 8 39 0 49-8 39-19 45-22 33-35 35-33 22-45 19-39 8-49 0-39-8-45-19-33-22-35-35-22-33-19-45-8-39Z'/>
+          </defs>
+          <use href='#three'/><use href='#three' x='87'/>
+          <path d='M173 21 197 3H222V109H192V38L173 49Z'/>
+          <path fill-rule='evenodd' d='M270 1C298 1 313 22 313 56S298 111 270 111 227 90 227 56 242 1 270 1ZM270 26C260 26 256 35 256 56S260 86 270 86 284 77 284 56 280 26 270 26Z'/>
+          <g transform='translate(364 55) rotate(13)' stroke='#19191b' stroke-linejoin='round' stroke-width='2.8'>
+            <use href='#burst' transform='translate(2 3)'/>
+            <use href='#burst' fill='#ffda3b'/>
+            <path stroke='none' d='M-16-18H-8V-5H-16ZM8-18H16V-5H8ZM-24 2H-17V9H-10V15H10V9H17V2H24V11H18V17H11V22H-11V17H-18V11H-24Z'/>
+          </g>
+        </svg>
+      </h1>
+      <nav class='modes' aria-label='Режимы телефона'>
+        <button class='mode' data-mode='snake' aria-pressed='true'>
+          <svg class='mode-icon' viewBox='0 0 20 20' aria-hidden='true'><path fill-rule='evenodd' d='M1 12H4V15H13V12H5V10H3V5H5V3H10V1H16V2H18V7H16V8H10V6H6V9H14V10H16V12H17V16H15V18H3V16H1ZM14 3V5H16V3Z'/><path d='M18 5H20V6H18Z'/></svg>
+          <span>Змейка</span><svg class='pointer' viewBox='0 0 20 16' aria-hidden='true'><path d='M9 0H13V3H16V6H19V10H16V13H13V16H9V12H12V10H1V6H12V4H9Z'/></svg>
+        </button>
+        <button class='mode' data-mode='sms' aria-pressed='false'>
+          <svg class='mode-icon' viewBox='0 0 20 20' aria-hidden='true'><path fill-rule='evenodd' d='M0 3H20V17H0ZM2 5V15H18V5Z'/><path d='M2 5H5V7H7V9H9V10H11V9H13V7H15V5H18V8H16V10H14V12H12V13H8V12H6V10H4V8H2Z'/></svg>
+          <span><span class='wide'>Написать </span>SMS</span><svg class='pointer' viewBox='0 0 20 16' aria-hidden='true'><path d='M9 0H13V3H16V6H19V10H16V13H13V16H9V12H12V10H1V6H12V4H9Z'/></svg>
+        </button>
+        <button class='mode' data-mode='ring' aria-pressed='false'>
+          <svg class='mode-icon' viewBox='0 0 20 20' aria-hidden='true'><path d='M6 4H10V3H14V2H18V15H17V17H13V16H11V13H12V12H16V6H13V7H9V8H8V17H7V18H3V17H1V14H2V13H6Z'/></svg>
+          <span>Рингтон</span><svg class='pointer' viewBox='0 0 20 16' aria-hidden='true'><path d='M9 0H13V3H16V6H19V10H16V13H13V16H9V12H12V10H1V6H12V4H9Z'/></svg>
+        </button>
+      </nav>
+      <div class='settings'>
+        <button id='sound' aria-label='Звук' aria-pressed='true'>
+          <svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 9H7L12 5V19L7 15H3Z'/><path class='waves' d='M16 8Q20 12 16 16M19 4Q26 12 19 20'/><path class='muted' d='M16 9 22 15M22 9 16 15'/></svg>
+          <span>Звук</span><i class='switch' aria-hidden='true'></i>
+        </button>
+        <button id='help' aria-label='Управление'>
+          <svg class='keyboard-icon' viewBox='0 0 28 24' aria-hidden='true'><rect x='1.5' y='4' width='25' height='16' rx='3'/><path d='M6 9H6.5M11 9H11.5M16 9H16.5M21 9H21.5M6 12.5H6.5M11 12.5H11.5M16 12.5H16.5M21 12.5H21.5M9 16H19'/></svg>
+          <span>Управление</span><b aria-hidden='true'>?</b>
+        </button>
+      </div>
+    </section>
+    <section class='scene' aria-label='Интерактивный телефон'>
+      <svg class='art' viewBox='0 0 600 600' aria-hidden='true'>
+        <defs>
+          <pattern id='dots' width='8' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(18)'><circle cx='4' cy='4' r='1.65' fill='#813018'/></pattern>
+          <linearGradient id='fade' x1='0' y1='0' x2='.9' y2='.65'><stop offset='.38' stop-color='black'/><stop offset='1' stop-color='white'/></linearGradient>
+          <mask id='halftone'><rect width='600' height='600' fill='url(#fade)'/></mask>
+          <path id='spark' d='M0-43C4-13 9-5 35 0 9 5 4 13 0 43-4 13-9 5-35 0-9-5-4-13 0-43Z'/>
+        </defs>
+        <circle cx='300' cy='300' r='296' fill='#ff642e'/>
+        <circle cx='300' cy='300' r='296' fill='url(#dots)' mask='url(#halftone)' opacity='.46'/>
+        <g fill='#19191b'><use href='#spark' transform='translate(527 72) rotate(9) scale(.94)'/><use href='#spark' transform='translate(568 126) rotate(9) scale(.42)'/><use href='#spark' transform='translate(54 484) rotate(-8) scale(.87)'/><use href='#spark' transform='translate(18 435) rotate(-8) scale(.38)'/>
+          <path d='M109 51Q106 54 103 51L78 15Q75 8 82 5 88 3 91 10L111 45Q112 49 109 51ZM90 85Q88 89 83 87L37 70Q30 66 34 59 37 54 44 57L87 77Q93 80 90 85ZM81 120Q81 124 76 125L38 130Q30 131 29 124 29 118 36 117L75 115Q81 115 81 120Z'/>
+        </g>
+      </svg>
+      <div class='phone'>
+        <svg id='housing' viewBox='0 0 360 760' xmlns='http://www.w3.org/2000/svg' aria-label='Клавиатура Nokia 3310'>
+          <defs>
+            <linearGradient id='rim'><stop stop-color='#070e20'/><stop offset='.015' stop-color='#435271'/><stop offset='.04' stop-color='#8190a8'/><stop offset='.07' stop-color='#34415e'/><stop offset='.5' stop-color='#25314a'/><stop offset='.92' stop-color='#152239'/><stop offset='.97' stop-color='#536483'/><stop offset='1' stop-color='#080f21'/></linearGradient>
+            <linearGradient id='navy'><stop stop-color='#192540'/><stop offset='.045' stop-color='#354563'/><stop offset='.15' stop-color='#354361'/><stop offset='.42' stop-color='#293755'/><stop offset='.75' stop-color='#222f4c'/><stop offset='.94' stop-color='#1a2741'/><stop offset='1' stop-color='#101d36'/></linearGradient>
+            <linearGradient id='shade' x2='0' y2='1'><stop stop-color='#d5e0ed' stop-opacity='.43'/><stop offset='.045' stop-color='#9aacc9' stop-opacity='.15'/><stop offset='.2' stop-color='#273655' stop-opacity='0'/><stop offset='.78' stop-color='#020b21' stop-opacity='.08'/><stop offset='.93' stop-color='#071127' stop-opacity='.16'/><stop offset='1' stop-color='#020818' stop-opacity='.69'/></linearGradient>
+            <linearGradient id='chrome' x1='0' y1='.15' x2='.95' y2='.8'><stop stop-color='#a1a8b7'/><stop offset='.12' stop-color='#edf0f0'/><stop offset='.35' stop-color='#c5cbd1'/><stop offset='.58' stop-color='#edf0f1'/><stop offset='.8' stop-color='#b6beca'/><stop offset='1' stop-color='#838e9f'/></linearGradient>
+            <linearGradient id='silver' x2='.17' y2='1'><stop stop-color='#fcfdfb'/><stop offset='.3' stop-color='#e4e6e5'/><stop offset='.72' stop-color='#c5cbd1'/><stop offset='1' stop-color='#9da6b5'/></linearGradient>
+            <linearGradient id='keyRim' x2='0' y2='1'><stop stop-color='#f3f5f2'/><stop offset='.45' stop-color='#b5bfca'/><stop offset='.75' stop-color='#79869a'/><stop offset='1' stop-color='#454f64'/></linearGradient>
+            <linearGradient id='glass' x1='.12' x2='.8' y2='1'><stop stop-color='#303c52'/><stop offset='.4' stop-color='#1b263b'/><stop offset='1' stop-color='#101b31'/></linearGradient>
+            <linearGradient id='blueKey' x2='0' y2='1'><stop stop-color='#647695'/><stop offset='.13' stop-color='#435576'/><stop offset='.55' stop-color='#2b3b5c'/><stop offset='.93' stop-color='#19253f'/><stop offset='1' stop-color='#101c32'/></linearGradient>
+            <linearGradient id='blueMark' x2='0' y2='1'><stop stop-color='#8cd9ff'/><stop offset='.4' stop-color='#4db5f3'/><stop offset='1' stop-color='#1783cf'/></linearGradient>
+            <linearGradient id='slot' x2='0' y2='1'><stop stop-color='#101a2d'/><stop offset='1' stop-color='#61708b'/></linearGradient>
+            <path id='shell' d='M180 5C106 5 51 11 30 34 9 57 4 103 5 167 5 248 16 323 16 390 16 471 5 560 10 634 15 714 47 746 114 753Q180 762 246 753C313 746 345 714 350 634 355 560 344 471 344 390 344 323 355 248 355 167 356 103 351 57 330 34 309 11 254 5 180 5Z'/>
+            <path id='collar' d='M180 101C135 101 107 80 76 83 40 86 24 104 25 149L29 286C30 321 36 339 62 351 93 366 98 410 139 421Q180 432 221 421C262 410 267 366 298 351 324 339 330 321 331 286L335 149C336 104 320 86 284 83 253 80 225 101 180 101Z'/>
+            <path id='maskShape' d='M180 75C137 75 122 77 102 89L68 108C50 118 43 130 43 151L46 286Q46 311 67 315Q180 331 293 315Q314 311 314 286L317 151C317 130 310 118 292 108L258 89C238 77 223 75 180 75Z'/>
+            <path id='navShape' d='M-68-10C-64-23-40-25 0-25S64-23 68-10C72 4 57 22 38 27Q0 37-38 27C-57 22-72 4-68-10Z'/>
+            <path id='sideShape' d='M-31-31C-22-38-4-27 12-10 27 6 39 27 28 34 16 41-9 29-23 13-35-2-41-23-31-31Z'/>
+            <path id='numShape' d='M-43-5C-42-20-25-24 0-24S42-20 43-5C45 13 28 24 0 24S-45 13-43-5Z'/>
+          </defs>
+          <rect x='146' y='1' width='68' height='13' rx='6' fill='#151f34' stroke='#080f1c' stroke-width='2'/>
+          <path d='M153 3H207' stroke='#778295' stroke-width='2' stroke-linecap='round'/>
+          <use href='#shell' fill='#0b1224' transform='translate(0 2)'/>
+          <use href='#shell' fill='url(#rim)' stroke='#0f192a' stroke-width='2'/>
+          <use href='#shell' transform='translate(7 3) scale(.961 .982)' fill='url(#navy)' stroke='#1b2944' stroke-width='1.3'/>
+          <use href='#shell' transform='translate(7 3) scale(.961 .982)' fill='url(#shade)'/>
+          <path d='M21 163Q20 70 42 42C65 13 142 14 180 14 234 14 302 19 320 45' fill='none' stroke='#c7d5e6' opacity='.25' stroke-width='2'/>
+          <g id='speaker'></g>
+          <use href='#collar' fill='#0b1528' stroke='#101d31' stroke-width='6' transform='translate(0 2)'/>
+          <use href='#collar' fill='url(#chrome)' stroke='#8491a4' stroke-width='2'/>
+          <path d='M31 279 28 148Q27 90 76 86M40 325Q45 339 65 348C93 361 103 408 141 418Q181 428 218 418' fill='none' stroke='#fff' stroke-opacity='.64' stroke-width='2.4'/>
+          <use href='#maskShape' fill='#f1f3f3' transform='translate(0 2)'/>
+          <use href='#maskShape' fill='url(#glass)' stroke='#111c30' stroke-width='2.4'/>
+          <g fill='#f3f5f6' transform='translate(114 92) scale(1.02)'>
+            <path d='M0 1H8L21 15V1H28V23H20L7 9V23H0Z'/>
+            <path fill-rule='evenodd' d='M41 1H53Q62 1 62 9V15Q62 23 53 23H41Q32 23 32 15V9Q32 1 41 1ZM42 6Q39 6 39 9V15Q39 18 42 18H52Q55 18 55 15V9Q55 6 52 6Z'/>
+            <path d='M66 1H73V10L84 1H94L80 12 94 23H84L73 14V23H66ZM97 1H104V23H97Z'/>
+            <path fill-rule='evenodd' d='M106 23 117 1H126L137 23H129L127 19H116L114 23ZM118 14H125L121.5 6Z' transform='translate(-1 0) scale(.97 1)'/>
+          </g>
+          <rect x='49' y='128' width='262' height='179' rx='12' fill='#465367'/>
+          <rect x='49' y='126' width='262' height='179' rx='12' fill='#091323'/>
+          <rect x='52' y='130' width='256' height='173' rx='9' fill='#526040'/>
+          <g transform='translate(180 372)' data-key='ok' role='button' tabindex='0' aria-label='Выбрать'>
+            <use href='#navShape' transform='translate(0 3) scale(1.08 1.13)' fill='#f3f5f4'/>
+            <use href='#navShape' transform='scale(1.08 1.14)' fill='#5c687b'/>
+            <use href='#navShape' transform='scale(1.045 1.09)' fill='#111c2c'/>
+            <g class='cap'><use href='#navShape' transform='translate(0 2)' fill='#19263d'/><use href='#navShape' fill='url(#blueKey)' stroke='#142238' stroke-width='1.5'/>
+              <path d='M-58-15Q0-29 58-15' stroke='#91a0b7' stroke-opacity='.65' stroke-width='1.5' fill='none'/>
+              <path d='M-39-4Q0 0 39-4' fill='none' stroke='#101d36' stroke-width='11' stroke-linecap='round'/>
+              <path d='M-39-5Q0-1 39-5' fill='none' stroke='url(#blueMark)' stroke-width='7' stroke-linecap='round'/>
+            </g>
+          </g>
+          <g transform='translate(70 397)' data-key='clear' role='button' tabindex='0' aria-label='Сбросить или удалить'>
+            <use href='#sideShape' transform='translate(0 3) scale(1.12 1.09)' fill='#56617a'/><use href='#sideShape' transform='scale(1.12 1.09)' fill='#0a1429'/>
+            <g class='cap'><use href='#sideShape' transform='translate(0 2)' fill='url(#keyRim)'/><use href='#sideShape' transform='translate(0 -2) scale(.97 .94)' fill='url(#silver)' stroke='#f9fbfc' stroke-width='.8'/>
+              <text x='-3' y='8' transform='rotate(10)' font-family='Arial,sans-serif' font-size='27' font-weight='700' text-anchor='middle' fill='#17233b'>C</text>
+            </g>
+          </g>
+          <g transform='translate(290 397) scale(-1 1)'>
+            <use href='#sideShape' transform='translate(0 3) scale(1.12 1.09)' fill='#56617a'/><use href='#sideShape' transform='scale(1.12 1.09)' fill='#0a1429'/>
+            <use href='#sideShape' transform='translate(0 2)' fill='url(#keyRim)'/><use href='#sideShape' transform='translate(0 -2) scale(.97 .94)' fill='url(#silver)' stroke='#f9fbfc' stroke-width='.8'/>
+            <path d='M-12 17Q-5 0 14-11' fill='none' stroke='#8491a1' stroke-width='1.7'/><path d='M-11 19Q-3 2 16-9' fill='none' stroke='#fff' stroke-width='1.3'/>
+          </g>
+          <g data-key='up' role='button' tabindex='0' aria-label='Вверх'><path d='M290 350H332V405H290L270 384Z' fill='transparent'/><path class='cap' d='M296 388 305 375 314 388Z' fill='#17233b'/></g>
+          <g data-key='down' role='button' tabindex='0' aria-label='Вниз'><path d='M270 384 302 405 300 442H244V402Z' fill='transparent'/><path class='cap' d='M266 406H284L275 419Z' fill='#17233b'/></g>
+          <g id='numberKeys'></g>
+          <rect x='167' y='728' width='26' height='6' rx='3' fill='#69758a'/><rect x='167' y='726.5' width='26' height='6' rx='3' fill='#0d1629'/>
+        </svg>
+        <button id='lcd' aria-label='Змейка: играть'><canvas width='576' height='360' id='screen'></canvas></button>
+        <input id='typing' type='text' maxlength='160' autocomplete='off' autocapitalize='sentences' aria-label='Текст SMS' tabindex='-1' hidden>
+        <div class='sr-only' id='status' aria-live='polite'></div>
+      </div>
+    </section>
+  </main>
+  <svg class='grain' aria-hidden='true' width='100%' height='100%'><filter id='noise'><feTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(#noise)'/></svg>
+  <dialog id='instructions' aria-labelledby='helpTitle'>
+    <div class='dialog-head'><h2 id='helpTitle'>Управление</h2><button id='closeHelp' aria-label='Закрыть'>×</button></div>
+    <p>Нажимайте кнопки телефона или используйте клавиатуру. Синяя клавиша и нажатие на экран подтверждают выбор.</p>
+    <section><h3>Змейка</h3><p><kbd>2</kbd> <kbd>4</kbd> <kbd>6</kbd> <kbd>8</kbd> или стрелки — движение. На экране можно проводить пальцем. Собирайте яблоки и не задевайте хвост. За краем поля змейка появится с другой стороны.</p><p><kbd>Пробел</kbd> — старт и пауза. <kbd>C</kbd> — новая игра.</p></section>
+    <section><h3>Написать SMS</h3><p>Набирайте текст на клавиатуре или нажимайте цифру несколько раз для выбора буквы. <kbd>#</kbd> — язык и регистр, <kbd>0</kbd> — пробел, <kbd>✱</kbd> — символы, <kbd>C</kbd> — удалить.</p><p>Чтобы открыть экранную клавиатуру, коснитесь текста. Отправка SMS происходит только в симуляторе.</p></section>
+    <section><h3>Рингтон</h3><p>Синяя клавиша — воспроизведение и пауза. <kbd>▲</kbd> <kbd>▼</kbd> — громкость. <kbd>C</kbd> — вернуться к началу.</p></section>
+  </dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const lcd = $('lcd');
+const entry = $('typing');
+const dialog = $('instructions');
+const buttons = [...document.querySelectorAll('.mode')];
+let mode = 'snake';
+let sound = true;
+
+// Molded keypad and the recessed earpiece.
+$('speaker').innerHTML = [9,15,20,23,20,15,9].map((h,i) => {
+  const x = 138 + i*14;
+  return `<rect x='${x-4.8}' y='${48-h/2}' width='9.6' height='${h+2.5}' rx='4.8' fill='url(#slot)'/><rect x='${x-3.5}' y='${48-h/2}' width='7' height='${h}' rx='3.5' fill='#0a1223'/><path d='M${x-1.6} ${50-h/2}v${h-4}' stroke='#050a13' stroke-width='1.7' stroke-linecap='round'/>`;
+}).join('');
+const labels = ['','abc','def','ghi','jkl','mno','pqrs','tuv','wxyz','+','',''];
+const numbers = ['1','2','3','4','5','6','7','8','9','*','0','#'];
+$('numberKeys').innerHTML = numbers.map((n,i) => {
+  const col = i%3;
+  const row = Math.floor(i/3);
+  const x = [78,180,282][col];
+  const y = 474 + row*65 + (col===1 ? 12 : 0);
+  const a = (1-col)*(11-row*.9);
+  const s = col===1 ? 1.07 : 1;
+  let legend = `<text x='-17' y='9' font-size='29' font-weight='700'>${n}</text><text x='13' y='6' font-size='${labels[i].length>3?13.5:15}' font-weight='600'>${labels[i]}</text>`;
+  if(n==='1') legend += `<g fill='none' stroke='#1b273d' stroke-width='1.8'><circle cx='6' cy='1' r='4.5'/><circle cx='20' cy='1' r='4.5'/><path d='M6 5.5H20'/></g>`;
+  if(n==='*') legend = `<path d='M-13-12V12M-24-6-2 6M-24 6-2-6' stroke='#1b273d' stroke-width='4' stroke-linecap='round'/><text x='15' y='7' font-size='20'>+</text>`;
+  if(n==='0') legend += `<path d='M3 1V5H23V1' stroke='#1b273d' stroke-width='2' fill='none'/>`;
+  if(n==='#') legend += `<path d='M7 8V1H3L13-9 23 1H19V8Z' stroke='#1b273d' stroke-width='1.7' fill='none'/>`;
+  if(n==='5') legend += `<circle cx='-34' cy='0' r='1.8' fill='#7d8999'/><circle cx='34' cy='0' r='1.8' fill='#7d8999'/>`;
+  return `<g transform='translate(${x} ${y}) rotate(${a}) scale(${s} 1)' data-key='${n}' role='button' tabindex='0' aria-label='${n} ${labels[i]}'>
+    <use href='#numShape' transform='translate(0 3) scale(1.085 1.17)' fill='#56637e'/>
+    <use href='#numShape' transform='translate(0 1) scale(1.09 1.17)' fill='#0c1529'/>
+    <g class='cap'>
+      <use href='#numShape' transform='translate(0 2.7) scale(1.02 1.04)' fill='#111b2d'/>
+      <use href='#numShape' transform='translate(0 1)' fill='url(#keyRim)' stroke='#8691a3' stroke-width='.8'/>
+      <use href='#numShape' transform='translate(0 -2) scale(.965 .915)' fill='url(#silver)' stroke='#f6f7f4' stroke-width='1'/>
+      <path d='M-35-13Q-26-22 0-22T35-13' fill='none' stroke='#fff' stroke-opacity='.8' stroke-width='1.2'/>
+      <g transform='translate(0 -1.5)' font-family='Arial,Helvetica,sans-serif' text-anchor='middle' fill='#19253b'>${legend}</g>
+    </g>
+  </g>`;
+}).join('');
+const keys = [...document.querySelectorAll('[data-key]')];
+
+// Seven-pixel bitmap alphabet. Each number is one five-bit row.
+const glyph = {
+  ' ':[0,0,0,0,0,0,0],
+  '0':[14,17,19,21,25,17,14],'1':[4,12,4,4,4,4,14],'2':[14,17,1,2,4,8,31],'3':[30,1,1,14,1,1,30],'4':[2,6,10,18,31,2,2],'5':[31,16,16,30,1,1,30],'6':[14,16,16,30,17,17,14],'7':[31,1,2,4,8,8,8],'8':[14,17,17,14,17,17,14],'9':[14,17,17,15,1,1,14],
+  A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[14,17,16,16,16,17,14],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[14,4,4,4,4,4,14],J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,25,21,19,17,17,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,21,10],X:[17,17,10,4,10,17,17],Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31],
+  a:[0,0,14,1,15,17,15],b:[16,16,22,25,17,17,30],c:[0,0,14,17,16,17,14],d:[1,1,13,19,17,17,15],e:[0,0,14,17,31,16,14],f:[6,9,8,30,8,8,8],g:[0,0,15,17,15,1,14],h:[16,16,22,25,17,17,17],i:[4,0,12,4,4,4,14],j:[2,0,6,2,2,18,12],k:[16,16,18,20,24,20,18],l:[12,4,4,4,4,4,14],m:[0,0,26,21,21,21,17],n:[0,0,22,25,17,17,17],o:[0,0,14,17,17,17,14],p:[0,0,30,17,30,16,16],q:[0,0,15,17,15,1,1],r:[0,0,22,25,16,16,16],s:[0,0,15,16,14,1,30],t:[8,8,30,8,8,9,6],u:[0,0,17,17,17,19,13],v:[0,0,17,17,17,10,4],w:[0,0,17,17,21,21,10],x:[0,0,17,10,4,10,17],y:[0,0,17,17,15,1,14],z:[0,0,31,2,4,8,31],
+  Б:[31,16,16,30,17,17,30],Г:[31,16,16,16,16,16,16],Д:[6,10,10,10,10,31,17],Ё:[10,0,31,16,30,16,31],Ж:[21,21,21,14,21,21,21],З:[14,17,1,6,1,17,14],И:[17,17,19,21,25,17,17],Й:[10,4,17,19,21,25,17],Л:[7,9,9,9,9,9,17],П:[31,17,17,17,17,17,17],У:[17,17,17,15,1,17,14],Ф:[4,14,21,21,14,4,4],Ц:[18,18,18,18,18,31,1],Ч:[17,17,17,15,1,1,1],Ш:[21,21,21,21,21,21,31],Щ:[21,21,21,21,21,31,1],Ъ:[24,8,8,14,9,9,14],Ы:[17,17,17,29,21,21,29],Ь:[16,16,16,30,17,17,30],Э:[14,17,1,7,1,17,14],Ю:[18,21,21,29,21,21,18],Я:[15,17,17,15,5,9,17],
+  б:[7,8,16,30,17,17,14],в:[0,0,30,17,30,17,30],г:[0,0,31,16,16,16,16],д:[0,0,6,10,10,31,17],ё:[10,0,14,17,31,16,14],ж:[0,0,21,21,14,21,21],з:[0,0,30,1,14,1,30],и:[0,0,17,19,21,25,17],й:[10,4,17,19,21,25,17],к:[0,0,17,18,28,18,17],л:[0,0,7,9,9,9,17],м:[0,0,17,27,21,17,17],н:[0,0,17,17,31,17,17],п:[0,0,31,17,17,17,17],т:[0,0,31,4,4,4,4],ф:[4,4,14,21,14,4,4],ц:[0,0,18,18,18,31,1],ч:[0,0,17,17,15,1,1],ш:[0,0,21,21,21,21,31],щ:[0,0,21,21,21,31,1],ъ:[0,0,24,8,14,9,14],ы:[0,0,17,17,29,21,29],ь:[0,0,16,16,30,17,30],э:[0,0,14,1,7,1,14],ю:[0,0,18,21,29,21,18],я:[0,0,15,17,15,9,17],
+  '.':[0,0,0,0,0,6,6],',':[0,0,0,0,6,6,4],':':[0,6,6,0,6,6,0],';':[0,6,6,0,6,6,4],'!':[4,4,4,4,4,0,4],'?':[14,17,1,2,4,0,4],'-':[0,0,0,31,0,0,0],'+':[0,4,4,31,4,4,0],'=':[0,0,31,0,31,0,0],'_':[0,0,0,0,0,0,31],'/':[1,1,2,4,8,16,16],'(':[2,4,8,8,8,4,2],')':[8,4,2,2,2,4,8],'*':[0,21,14,31,14,21,0],'#':[10,10,31,10,31,10,10],'@':[14,17,23,21,23,16,14],'%':[25,25,2,4,8,19,19],'&':[12,18,20,8,21,18,13],'<':[2,4,8,16,8,4,2],'>':[8,4,2,1,2,4,8]
+};
+for(const [ru,en] of Object.entries({А:'A',В:'B',Е:'E',К:'K',М:'M',Н:'H',О:'O',Р:'P',С:'C',Т:'T',Х:'X',а:'a',е:'e',о:'o',р:'p',с:'c',у:'y',х:'x'})) glyph[ru]=glyph[en];
+glyph[String.fromCharCode(34)]=[10,10,10,0,0,0,0];
+glyph[String.fromCharCode(39)]=[4,4,8,0,0,0,0];
+const ctx = $('screen').getContext('2d');
+ctx.scale(6,6);
+const ink='#1b2b18', pale='#b9cc89';
+function rect(x,y,w,h,color=ink){ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}
+function frame(x,y,w,h){rect(x,y,w,1);rect(x,y+h-1,w,1);rect(x,y,1,h);rect(x+w-1,y,1,h);}
+function text(str,x,y,align='left',bold=false,color=ink){
+  const chars=Array.from(String(str));
+  const width=chars.length*6-1;
+  if(align==='center') x-=Math.floor(width/2);
+  if(align==='right') x-=width;
+  chars.forEach((ch,i)=>{
+    const rows=glyph[ch]||glyph['?'];
+    rows.forEach((row,j)=>{for(let k=0;k<5;k++) if(row&(16>>k))rect(x+i*6+k,y+j,bold?1.32:1,1,color);});
+  });
+}
+function sprite(rows,x,y){rows.forEach((row,j)=>Array.from(row).forEach((p,i)=>{if(p==='1')rect(x+i,y+j,1,1);}));}
+function signal(){for(let i=0;i<4;i++)rect(1+i*3,6-i*2,2,2+i*2);}
+function battery(){frame(82,1,12,7);rect(94,3,1,3);for(let i=0;i<3;i++)rect(84+i*3,3,2,3);}
+function envelope(x,y){frame(x,y,12,8);for(let i=0;i<5;i++){rect(x+1+i,y+1+Math.floor(i*.75),1,1);rect(x+10-i,y+1+Math.floor(i*.75),1,1);}}
+function footer(label){text(label,48,53,'center',true);}
+function draw(){
+  ctx.clearRect(0,0,96,60);
+  if(mode==='snake')drawSnake();
+  if(mode==='sms')drawSMS();
+  if(mode==='ring')drawRing();
+  for(let i=0;i<96;i++)rect(i+.85,0,.15,60,'rgba(189,210,147,.2)');
+  for(let i=0;i<60;i++)rect(0,i+.85,96,.15,'rgba(189,210,147,.2)');
+}
+function announce(s){$('status').textContent=s;lcd.setAttribute('aria-label',s);}
+
+// Audio is synthesized locally, after the first user gesture.
+let audio=null, voice=null, volume=6;
+function unlock(){
+  if(!sound)return;
+  try{
+    const Engine=window.AudioContext||window.webkitAudioContext;
+    if(!Engine)return;
+    if(!audio)audio=new Engine();
+    if(audio.state==='suspended')audio.resume().catch(()=>{});
+  }catch(e){audio=null;}
+}
+function silence(){
+  if(voice){try{voice.stop();}catch(e){}voice=null;}
+}
+function tone(hz,ms,level=.03,kind='square',melody=false){
+  if(!sound||!audio||!hz||level<=0)return;
+  const osc=audio.createOscillator(), gain=audio.createGain();
+  const t=audio.currentTime, end=t+ms/1000;
+  osc.type=kind;osc.frequency.value=hz;
+  gain.gain.setValueAtTime(.0001,t);
+  gain.gain.linearRampToValueAtTime(level,t+.006);
+  gain.gain.setValueAtTime(level,Math.max(t+.007,end-.035));
+  gain.gain.exponentialRampToValueAtTime(.0001,end);
+  osc.connect(gain);gain.connect(audio.destination);
+  osc.start(t);osc.stop(end+.005);
+  osc.onended=()=>{osc.disconnect();gain.disconnect();if(voice===osc)voice=null;};
+  if(melody)voice=osc;
+}
+
+// Snake: a 23 by 9 wrapping field with queued turns.
+const dirs={2:[0,-1],4:[-1,0],6:[1,0],8:[0,1],up:[0,-1],down:[0,1]};
+let snake, apple, direction, turns, score, game, gameTimer, best=0;
+try{best=Number(localStorage.getItem('3310-best'))||0;}catch(e){}
+function resetSnake(){
+  clearTimeout(gameTimer);
+  snake=[[15,4],[14,4],[13,4],[12,4],[11,4],[11,3],[11,2],[10,2],[9,2],[8,2],[7,2],[7,3],[7,4],[7,5],[7,6],[6,6],[5,6],[4,6],[3,6],[2,6]];
+  apple=[19,4];direction=[1,0];turns=[];score=0;game='ready';
+  if(mode==='snake')announce('Змейка: играть');
+}
+function schedule(){clearTimeout(gameTimer);if(game==='running')gameTimer=setTimeout(tick,Math.max(100,275-score*6));}
+function pauseGame(){
+  if(game==='running'){game='paused';clearTimeout(gameTimer);announce('Пауза. Продолжить игру');}
+}
+function playGame(){
+  if(game==='running'){pauseGame();return;}
+  if(game==='over'||game==='won')resetSnake();
+  game='running';schedule();announce('Змейка: пауза. Счёт '+score);
+}
+function turn(next){
+  if(game==='over'||game==='won')resetSnake();
+  const d=turns[turns.length-1]||direction;
+  if(d[0]*next[0]+d[1]*next[1]===0&&turns.length<2)turns.push(next);
+  if(game!=='running')playGame();
+}
+function placeApple(){
+  const free=[];
+  for(let y=0;y<9;y++)for(let x=0;x<23;x++)if(!snake.some(p=>p[0]===x&&p[1]===y))free.push([x,y]);
+  return free.length?free[Math.floor(Math.random()*free.length)]:null;
+}
+function tick(){
+  if(game!=='running'||mode!=='snake')return;
+  if(turns.length)direction=turns.shift();
+  const head=[(snake[0][0]+direction[0]+23)%23,(snake[0][1]+direction[1]+9)%9];
+  const eat=head[0]===apple[0]&&head[1]===apple[1];
+  if(snake.slice(0,eat?snake.length:-1).some(p=>p[0]===head[0]&&p[1]===head[1])){
+    game='over';tone(155,350,.04);announce('Конец игры. Счёт '+score+'. Играть ещё раз');draw();return;
+  }
+  snake.unshift(head);
+  if(eat){
+    score++;tone(1175,85,.035);apple=placeApple();
+    if(score>best){best=score;try{localStorage.setItem('3310-best',String(best));}catch(e){}}
+    if(!apple)game='won';
+    announce(game==='won'?'Победа!':'Счёт '+score+'. Пауза');
+  }else snake.pop();
+  draw();schedule();
+}
+function drawSnake(){
+  signal();battery();text('СЧЁТ '+String(score).padStart(3,'0'),48,1,'center',true);
+  frame(1,10,94,40);
+  ctx.save();ctx.beginPath();ctx.rect(2,11,92,38);ctx.clip();
+  snake.slice(1).reverse().forEach(([x,y])=>rect(2+x*4,12+y*4,3.72,3.72));
+  const [hx,hy]=snake[0];
+  ctx.save();ctx.translate(4+hx*4,14+hy*4);ctx.rotate(Math.atan2(direction[1],direction[0]));
+  rect(-2,-3,4,6);rect(2,-2,1,4);rect(0,-2,1,1,pale);rect(0,1,1,1,pale);rect(3,0,2,1);rect(5,-1,1,1);rect(5,1,1,1);ctx.restore();
+  if(apple){
+    const x=Math.max(2,Math.min(87,4+apple[0]*4-3)),y=Math.max(11,Math.min(41,14+apple[1]*4-4));
+    sprite(['0000110','0001100','0110110','1111111','1011111','1111111','0111110','0010100'],x,y);
+  }
+  ctx.restore();
+  if(game==='paused'){
+    rect(27,22,42,16,pale);frame(27,22,42,16);text('Пауза',48,26,'center',true);
+  }
+  if(game==='over'||game==='won'){
+    rect(6,15,84,30,pale);frame(6,15,84,30);text(game==='won'?'Победа!':'Конец игры',48,20,'center',true);text('Рекорд '+best,48,32,'center');
+  }
+  footer({ready:'Играть',running:'Пауза',paused:'Дальше',over:'Ещё раз',won:'Ещё раз'}[game]);
+}
+
+// Multi-tap SMS editor, shared with the native keyboard input.
+const ru=[' 0','.,?!1','абвг2','деёжз3','ийкл4','мноп5','рсту6','фхцч7','шщъы8','ьэюя9'];
+const en=[' 0','.,?!1','abc2','def3','ghi4','jkl5','mno6','pqrs7','tuv8','wxyz9'];
+const cases=['Абв','абв','АБВ','abc','ABC','123'];
+let language=0, step='body', message='', multi=null, multiTimer, caretOn=true;
+function finishTap(){clearTimeout(multiTimer);multi=null;}
+function editorState(){
+  const label=step==='body'?'Текст SMS':'Номер получателя';
+  entry.hidden=mode!=='sms'||step==='done';
+  entry.maxLength=step==='body'?160:16;
+  entry.inputMode=step==='body'?'text':'tel';
+  entry.setAttribute('aria-label',label);
+  if(mode==='sms')announce(step==='done'?'SMS отправлено в симуляторе. Новое SMS':label+'. '+(step==='body'?entry.value.length+' из 160 символов':entry.value));
+}
+function resetEditor(value=''){
+  finishTap();entry.value=value;entry.setSelectionRange(value.length,value.length);caretOn=true;editorState();
+}
+function insert(str,replace=false){
+  if(step==='done')return;
+  let a=entry.selectionStart,b=entry.selectionEnd;
+  if(replace&&a>0)a--;
+  if(step==='number')str=Array.from(str).filter(c=>'0123456789'.includes(c)||(c==='+'&&a===0&&!entry.value.includes('+'))).join('');
+  const room=entry.maxLength-entry.value.length+b-a;
+  if(room<=0||!str)return;
+  entry.setRangeText(str.slice(0,room),a,b,'end');caretOn=true;editorState();
+}
+function erase(){
+  finishTap();
+  if(step==='done'){step='body';resetEditor();return;}
+  const a=entry.selectionStart,b=entry.selectionEnd;
+  if(a!==b||a>0)entry.setRangeText('',a===b?a-1:a,b,'end');
+  else if(step==='number'&&!entry.value){step='body';resetEditor(message);return;}
+  caretOn=true;editorState();
+}
+function moveCursor(delta){
+  finishTap();const p=Math.min(entry.value.length,Math.max(0,entry.selectionStart+delta));entry.setSelectionRange(p,p);caretOn=true;
+}
+function multiTap(k){
+  if(step==='done'){step='body';resetEditor();}
+  if(step==='number'){
+    if(k==='*')insert('+');else if(k!=='#')insert(k);
+    return;
+  }
+  if(k==='#'){finishTap();language=(language+1)%cases.length;return;}
+  if(language===5&&k!=='*'){finishTap();insert(k);return;}
+  const repeat=multi&&multi.key===k&&multi.pos===entry.selectionStart;
+  let choices=k==='*'?'.,?!:;()-+/@#*':(language<3?ru:en)[Number(k)];
+  const before=entry.value.slice(0,entry.selectionStart-(repeat?1:0)).trimEnd();
+  if(language===2||language===4||(language===0&&(!before||'.!?'.includes(before.slice(-1)))))choices=choices.toUpperCase();
+  const index=repeat?(multi.index+1)%choices.length:0;
+  if(!repeat&&entry.value.length>=entry.maxLength&&entry.selectionStart===entry.selectionEnd)return;
+  insert(choices[index],!!repeat);
+  multi={key:k,index,pos:entry.selectionStart};clearTimeout(multiTimer);
+  multiTimer=setTimeout(()=>{multi=null;if(mode==='sms')draw();},900);
+}
+function focusEntry(){if(step!=='done'){entry.focus({preventScroll:true});caretOn=true;}}
+function smsAction(){
+  finishTap();
+  if(step==='body'){
+    if(!entry.value.trim()){focusEntry();return;}
+    message=entry.value;step='number';resetEditor();
+  }else if(step==='number'){
+    if(!/[0-9]/.test(entry.value)){focusEntry();return;}
+    step='done';entry.blur();resetEditor();message='';tone(1047,165,.035);
+  }else{step='body';resetEditor();}
+}
+function smsKey(key){
+  if(key==='ok')smsAction();
+  else if(key==='clear')erase();
+  else if(key==='up'||key==='down')moveCursor(key==='up'?-1:1);
+  else if(numbers.includes(key))multiTap(key);
+}
+function drawSMS(){
+  if(step==='done'){
+    sprite(['00000000000001','00000000000011','00000000000110','00000000001100','11000000011000','01100000110000','00110001100000','00011011000000','00001110000000'],41,7);
+    text('SMS отправлено',48,24,'center',true);text('в симуляторе',48,35,'center');footer('Новое SMS');return;
+  }
+  envelope(1,0);text(step==='body'?cases[language]:'123',17,1);
+  if(step==='body')text(String(160-entry.value.length),95,1,'right');else battery();
+  rect(0,10,96,1);
+  const value=entry.value;
+  const pos=entry.selectionStart;
+  if(step==='number'){
+    text('Кому:',2,16,'left',true);text(value,0,29);
+    if(caretOn)rect(Math.min(95,pos*6),37,pos===16?1:5,1);
+    footer(value&&value!=='+'?'Отправить':'Ввести');return;
+  }
+  const start=Math.max(0,Math.floor(pos/16)-3)*16;
+  const selectionEnd=entry.selectionEnd;
+  if(!value){text('Введите текст',0,14,'left',false,'#607447');}
+  for(let i=start;i<Math.min(value.length,start+64);i++){
+    const x=((i-start)%16)*6,y=13+Math.floor((i-start)/16)*9;
+    const marked=(multi&&i===pos-1)||(i>=pos&&i<selectionEnd);
+    if(marked)rect(x,y,6,8);
+    text(value[i],x,y,'left',false,marked?pale:ink);
+  }
+  if(caretOn&&!multi&&pos===selectionEnd){
+    const offset=pos-start;const x=(offset%16)*6,y=13+Math.floor(offset/16)*9;
+    rect(x,y+7,5,1);
+  }
+  footer(value.trim()?'Далее':'Писать');
+}
+entry.addEventListener('input',()=>{
+  finishTap();caretOn=true;
+  if(step==='number'){
+    const raw=entry.value;const cleaned=(raw.startsWith('+')?'+':'')+raw.replace(/[^0-9]/g,'');
+    if(raw!==cleaned)entry.value=cleaned;
+  }
+  editorState();draw();
+});
+entry.addEventListener('keyup',()=>{if(mode==='sms')draw();});
+entry.addEventListener('select',()=>{if(mode==='sms')draw();});
+setInterval(()=>{if(mode==='sms'&&step!=='done'){caretOn=!caretOn;draw();}},500);
+
+// The ringtone and its LCD spectrum share the same musical clock.
+const notes=[[1318.51,1],[1174.66,1],[739.99,2],[830.61,2],[1108.73,1],[987.77,1],[587.33,2],[659.25,2],[987.77,1],[880,1],[554.37,2],[659.25,2],[880,4],[0,4]];
+const beat=126;
+let songLength=0;
+const melody=notes.map(([freq,n])=>{const note={freq,start:songLength,duration:n*beat};songLength+=n*beat;return note;});
+let playing=false, offset=0, started=0, lastNote=-1, ringTimer, showVolumeUntil=0;
+function position(){return (offset+(playing?performance.now()-started:0))%songLength;}
+function currentNote(t){return melody.findIndex(n=>t>=n.start&&t<n.start+n.duration);}
+function updateRing(){
+  if(!playing||mode!=='ring')return;
+  const t=position();const i=currentNote(t);
+  if(i>=0&&i!==lastNote){
+    lastNote=i;silence();const note=melody[i];
+    const ms=note.duration-(t-note.start)-12;
+    if(note.freq&&ms>10)tone(note.freq,ms,volume*.006,'square',true);
+  }
+  draw();
+}
+function pauseRing(reset=false){
+  if(playing)offset=position();
+  playing=false;clearInterval(ringTimer);silence();lastNote=-1;
+  if(reset)offset=0;
+  if(mode==='ring')announce('Рингтон: воспроизвести');
+}
+function toggleRing(){
+  if(playing){pauseRing();return;}
+  unlock();playing=true;started=performance.now();lastNote=-1;
+  announce('Рингтон: пауза');updateRing();ringTimer=setInterval(updateRing,32);
+}
+function changeVolume(v){
+  volume=Math.max(0,Math.min(9,v));showVolumeUntil=performance.now()+950;lastNote=-1;silence();
+  if(volume>0&&!sound){sound=true;$('sound').setAttribute('aria-pressed','true');unlock();}
+  if(!playing)tone(880,85,volume*.005);
+  announce('Громкость '+volume+' из 9');
+  setTimeout(()=>{if(mode==='ring')draw();},980);
+}
+function drawRing(){
+  const t=position();const i=Math.max(0,currentNote(t));const note=melody[i];
+  sprite(['0011111','0010001','0010001','0010001','1110111','1110111','0100010'],1,1);
+  text('Nokia Tune',46,1,'center',true);
+  for(let n=0;n<5;n++)if(sound&&volume>n*2)rect(80+n*3,7-n*1.35,2,1+n*1.35);
+  if(!sound||!volume){text('x',89,1);}
+  rect(0,10,96,1);
+  if(performance.now()<showVolumeUntil){
+    text('Громкость',48,17,'center');
+    for(let n=0;n<9;n++){frame(4+n*10,31,8,9);if(n<volume)rect(6+n*10,33,4,5);}
+  }else{
+    const phase=(t-note.start)/note.duration;
+    const energy=note.freq?(.65+.35*Math.cos(phase*Math.PI)):0;
+    for(let k=0;k<18;k++){
+      const center=2+(note.freq-550)/800*13;
+      const peak=Math.exp(-Math.pow((k-center)/3.3,2));
+      const ripple=(Math.sin(t*.012+k*1.47)+Math.sin(k*.7-t*.008)+2)/4;
+      const height=Math.max(1,Math.min(10,Math.round(1+energy*(peak*5.7+ripple*4.2))));
+      for(let j=0;j<height;j++)rect(3+k*5,42-j*3,4,2);
+    }
+  }
+  frame(2,47,92,3);rect(3,48,Math.floor(t/songLength*90),1);
+  footer(playing?'Пауза':offset?'Продолжить':'Слушать');
+}
+function ringKey(key){
+  if(key==='ok'||key==='5')toggleRing();
+  else if(key==='clear')pauseRing(true);
+  else if(key==='up'||key==='2'||key==='6')changeVolume(volume+1);
+  else if(key==='down'||key==='8'||key==='4')changeVolume(volume-1);
+  else if(key==='0')changeVolume(0);
+  else if(key==='*')pauseRing(true);
+  else if(key==='#')$('sound').click();
+  else if(/^[0-9]$/.test(key))changeVolume(Number(key));
+}
+
+function flash(key){
+  const el=keys.find(b=>b.dataset.key===key);if(!el)return;
+  el.classList.add('pressed');clearTimeout(el.timer);el.timer=setTimeout(()=>el.classList.remove('pressed'),130);
+}
+function action(key){
+  unlock();flash(key);
+  if(mode!=='ring')tone(720+Math.max(0,numbers.indexOf(key))*29,35,.014,'sine');
+  if(mode==='snake'){
+    if(key==='ok'||key==='5')playGame();
+    else if(key==='clear')resetSnake();
+    else if(dirs[key])turn(dirs[key]);
+  }else if(mode==='sms')smsKey(key);
+  else ringKey(key);
+  draw();
+}
+function selectMode(next){
+  unlock();
+  if(mode===next){
+    if(mode==='sms')focusEntry();else action('ok');
+    return;
+  }
+  if(mode==='snake')pauseGame();
+  if(mode==='ring')pauseRing(true);
+  finishTap();entry.blur();mode=next;
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  entry.hidden=mode!=='sms'||step==='done';
+  if(mode==='snake')announce(game==='paused'?'Змейка: продолжить':'Змейка: играть');
+  if(mode==='sms'){editorState();if(matchMedia('(pointer:fine)').matches)focusEntry();}
+  if(mode==='ring')toggleRing();else tone(880,55,.018,'sine');
+  draw();
+}
+buttons.forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();selectMode(b.dataset.mode);}));
+keys.forEach(el=>{
+  el.addEventListener('click',()=>action(el.dataset.key));
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat)action(el.dataset.key);}});
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')e.preventDefault();});
+});
+let swipe=null, wasSwipe=false;
+lcd.addEventListener('pointerdown',e=>{
+  wasSwipe=false;
+  if(mode==='snake'){swipe=[e.clientX,e.clientY];lcd.setPointerCapture(e.pointerId);}
+});
+lcd.addEventListener('pointerup',e=>{
+  if(!swipe||mode!=='snake')return;
+  const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1];swipe=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))>12){wasSwipe=true;action(Math.abs(dx)>Math.abs(dy)?(dx>0?'6':'4'):(dy>0?'8':'2'));}
+});
+lcd.addEventListener('pointercancel',()=>{swipe=null;});
+lcd.addEventListener('click',e=>{
+  if(wasSwipe&&e.detail){wasSwipe=false;return;}
+  if(e.detail)lcd.blur();
+  const box=lcd.getBoundingClientRect();
+  if(mode==='sms'&&step!=='done'&&e.detail&&e.clientY<box.top+box.height*.82){
+    finishTap();focusEntry();
+    if(entry.value){
+      const x=Math.round(((e.clientX-box.left)/box.width-.03)/.94*16);
+      const line=Math.max(0,Math.min(3,Math.floor((((e.clientY-box.top)/box.height-.058)/.884*60-12)/9)));
+      const start=Math.max(0,Math.floor(entry.selectionStart/16)-3)*16;
+      const p=Math.max(0,Math.min(entry.value.length,(step==='body'?start+line*16:0)+x));
+      entry.setSelectionRange(p,p);
+    }
+    draw();return;
+  }
+  action('ok');
+});
+$('sound').addEventListener('click',e=>{
+  if(e.detail)$('sound').blur();sound=!sound;$('sound').setAttribute('aria-pressed',String(sound));
+  silence();lastNote=-1;
+  if(sound){if(!volume)volume=6;unlock();if(!playing)tone(988,95,.025,'sine');}
+  draw();
+});
+function pauseAll(){if(game==='running')pauseGame();if(playing)pauseRing();draw();}
+$('help').addEventListener('click',()=>{pauseAll();dialog.showModal();});
+$('closeHelp').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAll();});
+window.addEventListener('pagehide',pauseAll);
+window.addEventListener('blur',()=>{if(game==='running'){pauseGame();draw();}});
+
+document.addEventListener('keydown',e=>{
+  if(dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  if(e.target.closest('button,[data-key]')&&(e.key===' '||e.key==='Enter'))return;
+  if(mode==='sms'){
+    if(e.key==='Enter'){e.preventDefault();action('ok');return;}
+    if(e.key==='Escape'){e.preventDefault();if(step==='number'){step='body';resetEditor(message);draw();}else entry.blur();return;}
+    if(e.target===entry){finishTap();return;}
+    if(e.key==='Backspace'){e.preventDefault();action('clear');return;}
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveCursor(e.key==='ArrowLeft'?-1:1);draw();return;}
+    if(e.key.length===1&&step!=='done'){
+      e.preventDefault();finishTap();insert(e.key);draw();return;
+    }
+    return;
+  }
+  const map={ArrowUp:'2',ArrowDown:'8',ArrowLeft:'4',ArrowRight:'6',w:'2',a:'4',s:'8',d:'6','ц':'2','ф':'4','ы':'8','в':'6',' ':'ok',Enter:'ok',Backspace:'clear',Escape:'clear',c:'clear','с':'clear'};
+  const key=map[e.key]||map[e.key.toLowerCase()]||(numbers.includes(e.key)?e.key:null);
+  if(key){e.preventDefault();if(e.repeat&&(key==='ok'||key==='5'||mode==='snake'))return;action(key);}
+});
+resetSnake();draw();
+
+</script>
+</body>
+</html>
