@@ -1,3 +1,0 @@
-{"type": "prompt", "role": "user", "text": "Reply with exactly this text and nothing else: ZODCHI_LUNA_OK. Do not call tools."}
-{"type": "response", "role": "assistant", "text": "ZODCHI_LUNA_OK."}
-{"type": "result", "status": "verified", "error_category": null}
