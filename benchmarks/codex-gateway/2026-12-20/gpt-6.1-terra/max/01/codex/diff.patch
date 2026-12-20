@@ -1,0 +1,820 @@
+diff --git a/app.js b/app.js
+index 7be2f5f..f893863 100644
+--- a/app.js
++++ b/app.js
+@@ -1 +1,487 @@
+-// app
++(() => {
++  'use strict';
++
++  const $ = (selector) => document.querySelector(selector);
++  const $$ = (selector) => Array.from(document.querySelectorAll(selector));
++  const views = { game: $('#game-screen'), sms: $('#sms-screen'), tone: $('#tone-screen') };
++  const modeCards = $$('.mode-card');
++  const announcement = $('#announcement');
++  const actionLabel = $('#action-label');
++  const screenPrimary = $('#screen-primary');
++  const screenSecondary = $('#screen-secondary');
++  const detailText = $('#detail-text');
++  const smsInput = $('#sms-input');
++  const canvas = $('#snake-canvas');
++  const context = canvas.getContext('2d');
++  const visualizerBars = $('#visualizer-bars');
++  const screenBars = $('#screen-bars');
++  const soundToggle = $('#sound-toggle');
++
++  const modes = {
++    game: {
++      title: 'ЗМЕЙКА II', kicker: 'ПРАВИЛА ИГРЫ',
++      text: 'Собирай точки и не врезайся в стены. Управляй стрелками или кнопками 2, 4, 6, 8.',
++      hint: 'или нажми центральную кнопку телефона', secondary: 'C: СБРОС'
++    },
++    sms: {
++      title: 'СООБЩЕНИЯ', kicker: 'НОВОЕ СООБЩЕНИЕ',
++      text: 'Пиши прямо на экране или нажимай цифры несколько раз, чтобы выбрать букву. # меняет регистр.',
++      hint: 'сохранить черновик в этом браузере', secondary: 'C: СТЕРЕТЬ'
++    },
++    tone: {
++      title: 'МЕЛОДИИ', kicker: 'ЗВУЧИТ ЗНАКОМО?',
++      text: 'Нажми «слушать» и узнай мелодию с первых нот. Полоски двигаются в такт звуку.',
++      hint: 'или нажми центральную кнопку телефона', secondary: 'C: СТОП'
++    }
++  };
++
++  let currentMode = 'game';
++  let isSoundOn = true;
++  let smsUppercase = true;
++  let lastTap = null;
++  let smsStatusTimer;
++
++  function announce(message) {
++    announcement.textContent = '';
++    window.setTimeout(() => { announcement.textContent = message; }, 30);
++  }
++
++  function readStorage(key, fallback) {
++    try { return localStorage.getItem(key) ?? fallback; } catch (_) { return fallback; }
++  }
++
++  function writeStorage(key, value) {
++    try { localStorage.setItem(key, value); return true; } catch (_) { return false; }
++  }
++
++  function selectMode(mode) {
++    if (!modes[mode]) return;
++    if (currentMode === 'game' && mode !== 'game' && game.status === 'playing') pauseGame();
++    if (currentMode === 'tone' && mode !== 'tone') stopTone();
++    currentMode = mode;
++    lastTap = null;
++    Object.entries(views).forEach(([name, view]) => { view.hidden = name !== mode; });
++    modeCards.forEach((card) => {
++      const active = card.dataset.mode === mode;
++      card.classList.toggle('active', active);
++      card.setAttribute('aria-pressed', String(active));
++    });
++    $('#screen-title').textContent = modes[mode].title;
++    $('#detail-kicker').textContent = modes[mode].kicker;
++    detailText.textContent = modes[mode].text;
++    $('#control-hint').textContent = modes[mode].hint;
++    screenSecondary.textContent = modes[mode].secondary;
++    $('#visualizer').hidden = mode !== 'tone';
++    updateAction();
++  }
++
++  function updateAction() {
++    if (currentMode === 'game') {
++      const playing = game.status === 'playing';
++      const label = playing ? 'ПАУЗА' : game.status === 'paused' ? 'ПРОДОЛЖИТЬ' : game.status === 'over' ? 'ИГРАТЬ ЕЩЁ' : 'НАЧАТЬ ИГРУ';
++      actionLabel.textContent = label;
++      screenPrimary.textContent = playing ? 'ПАУЗА' : game.status === 'over' ? 'ЗАНОВО' : 'ИГРАТЬ';
++    } else if (currentMode === 'sms') {
++      actionLabel.textContent = 'СОХРАНИТЬ ЧЕРНОВИК';
++      screenPrimary.textContent = 'СОХР.';
++    } else {
++      actionLabel.textContent = tone.playing ? 'ОСТАНОВИТЬ' : 'СЛУШАТЬ РИНГТОН';
++      screenPrimary.textContent = tone.playing ? 'СТОП' : 'ИГРАТЬ';
++    }
++  }
++
++  // Snake uses the same small, discrete grid as a monochrome phone display.
++  const columns = 20;
++  const rows = 10;
++  const cellSize = 8;
++  const directions = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
++  const game = {
++    snake: [], food: { x: 15, y: 3 }, direction: directions.right, nextDirection: directions.right,
++    score: 0, best: Math.max(0, Number.parseInt(readStorage('nokia3310-best', '0'), 10) || 0),
++    status: 'ready', timer: null, turned: false
++  };
++
++  function resetGame() {
++    window.clearInterval(game.timer);
++    game.timer = null;
++    game.snake = [{ x: 7, y: 5 }, { x: 6, y: 5 }, { x: 5, y: 5 }, { x: 4, y: 5 }, { x: 4, y: 6 }, { x: 3, y: 6 }];
++    game.food = { x: 15, y: 3 };
++    game.direction = directions.right;
++    game.nextDirection = directions.right;
++    game.score = 0;
++    game.status = 'ready';
++    game.turned = false;
++    showGameOverlay('ЗМЕЙКА II', 'НАЖМИ OK');
++    drawGame();
++    updateGameScore();
++    if (currentMode === 'game') updateAction();
++  }
++
++  function showGameOverlay(title, text) {
++    $('#game-overlay-title').textContent = title;
++    $('#game-overlay-text').textContent = text;
++    $('#game-overlay').hidden = false;
++  }
++
++  function drawGame() {
++    context.fillStyle = '#b7c8a4';
++    context.fillRect(0, 0, canvas.width, canvas.height);
++    context.fillStyle = 'rgba(63, 91, 61, .13)';
++    for (let y = 0; y < rows; y++) {
++      for (let x = 0; x < columns; x++) context.fillRect(x * cellSize + 3, y * cellSize + 3, 1, 1);
++    }
++    context.fillStyle = '#304a32';
++    context.fillRect(game.food.x * cellSize + 1, game.food.y * cellSize + 1, 6, 6);
++    context.fillStyle = '#b7c8a4';
++    context.fillRect(game.food.x * cellSize + 3, game.food.y * cellSize + 3, 2, 2);
++    context.fillStyle = '#304a32';
++    game.snake.forEach((segment, index) => {
++      context.fillRect(segment.x * cellSize, segment.y * cellSize, 7, 7);
++      if (index === 0) {
++        context.fillStyle = '#b7c8a4';
++        context.fillRect(segment.x * cellSize + 2, segment.y * cellSize + 2, 2, 2);
++        context.fillStyle = '#304a32';
++      }
++    });
++  }
++
++  function updateGameScore() {
++    $('#score').textContent = String(game.score).padStart(2, '0');
++    $('#best-score').textContent = String(game.best).padStart(2, '0');
++  }
++
++  function placeFood() {
++    const empty = [];
++    for (let y = 0; y < rows; y++) {
++      for (let x = 0; x < columns; x++) {
++        if (!game.snake.some((part) => part.x === x && part.y === y)) empty.push({ x, y });
++      }
++    }
++    if (!empty.length) {
++      endGame(true);
++      return;
++    }
++    game.food = empty[Math.floor(Math.random() * empty.length)];
++  }
++
++  function gameTick() {
++    game.direction = game.nextDirection;
++    game.turned = false;
++    const head = { x: game.snake[0].x + game.direction.x, y: game.snake[0].y + game.direction.y };
++    const eating = head.x === game.food.x && head.y === game.food.y;
++    const body = eating ? game.snake : game.snake.slice(0, -1);
++    if (head.x < 0 || head.x >= columns || head.y < 0 || head.y >= rows || body.some((part) => part.x === head.x && part.y === head.y)) {
++      endGame(false);
++      return;
++    }
++    game.snake.unshift(head);
++    if (eating) {
++      game.score++;
++      if (game.score > game.best) {
++        game.best = game.score;
++        writeStorage('nokia3310-best', String(game.best));
++      }
++      updateGameScore();
++      placeFood();
++    } else {
++      game.snake.pop();
++    }
++    drawGame();
++  }
++
++  function endGame(won) {
++    window.clearInterval(game.timer);
++    game.timer = null;
++    game.status = 'over';
++    showGameOverlay(won ? 'ПОБЕДА!' : 'ИГРА ОКОНЧЕНА', `СЧЁТ: ${game.score}`);
++    updateAction();
++    announce(`${won ? 'Победа' : 'Игра окончена'}. Счёт: ${game.score}.`);
++  }
++
++  function startGame() {
++    if (game.status === 'over') resetGame();
++    game.status = 'playing';
++    $('#game-overlay').hidden = true;
++    window.clearInterval(game.timer);
++    game.timer = window.setInterval(gameTick, 165);
++    updateAction();
++  }
++
++  function pauseGame() {
++    if (game.status !== 'playing') return;
++    window.clearInterval(game.timer);
++    game.timer = null;
++    game.status = 'paused';
++    showGameOverlay('ПАУЗА', 'НАЖМИ OK');
++    if (currentMode === 'game') updateAction();
++  }
++
++  function turnSnake(name) {
++    const next = directions[name];
++    if (!next || game.turned || game.status === 'over') return;
++    if (next.x === -game.direction.x && next.y === -game.direction.y) return;
++    game.nextDirection = next;
++    game.turned = true;
++    if (game.status === 'ready') startGame();
++  }
++
++  // A phone-key press cycles through its letters while the cursor stays in place.
++  const letterKeys = {
++    '1': '.,?!', '2': 'АБВГ', '3': 'ДЕЖЗ', '4': 'ИЙКЛ', '5': 'МНОП',
++    '6': 'РСТУ', '7': 'ФХЦЧ', '8': 'ШЩЪЫ', '9': 'ЬЭЮЯ', '0': ' ', '*': '+-/:;()'
++  };
++
++  function updateSms() {
++    $('#sms-count').textContent = smsInput.value.length;
++    $('#sms-case').textContent = smsUppercase ? 'АБВ' : 'абв';
++    $('#sms-status').textContent = 'ЧЕРНОВИК';
++  }
++
++  function pressDigit(digit) {
++    if (digit === '#') {
++      smsUppercase = !smsUppercase;
++      lastTap = null;
++      updateSms();
++      return;
++    }
++    const characters = letterKeys[digit];
++    if (!characters) return;
++    const now = Date.now();
++    const start = smsInput.selectionStart;
++    const end = smsInput.selectionEnd;
++    const repeat = digit !== '0' && lastTap && lastTap.digit === digit && now - lastTap.time < 1100 && start === end && start === lastTap.index + 1;
++    const index = repeat ? lastTap.index : start;
++    const cycle = repeat ? (lastTap.cycle + 1) % characters.length : 0;
++    const character = smsUppercase ? characters[cycle] : characters[cycle].toLowerCase();
++    const replaceEnd = repeat ? index + 1 : end;
++    if (smsInput.value.length - (replaceEnd - index) + character.length > 160) return;
++    smsInput.setRangeText(character, index, replaceEnd, 'end');
++    lastTap = { digit, index, cycle, time: now };
++    updateSms();
++  }
++
++  function deleteSmsCharacter() {
++    const start = smsInput.selectionStart;
++    const end = smsInput.selectionEnd;
++    if (start !== end) smsInput.setRangeText('', start, end, 'end');
++    else if (start > 0) smsInput.setRangeText('', start - 1, start, 'end');
++    lastTap = null;
++    updateSms();
++  }
++
++  function saveSms() {
++    const saved = writeStorage('nokia3310-draft', smsInput.value);
++    const message = saved ? 'СОХРАНЕНО' : 'НЕ СОХРАНЕНО';
++    $('#sms-status').textContent = message;
++    announce(saved ? 'Черновик сохранён в этом браузере.' : 'Не удалось сохранить черновик в этом браузере.');
++    window.clearTimeout(smsStatusTimer);
++    smsStatusTimer = window.setTimeout(() => { $('#sms-status').textContent = 'ЧЕРНОВИК'; }, 2500);
++  }
++
++  smsInput.value = readStorage('nokia3310-draft', '').slice(0, 160);
++  smsInput.addEventListener('input', () => { lastTap = null; updateSms(); });
++  smsInput.addEventListener('click', () => { lastTap = null; });
++
++  // A monophonic arrangement of the familiar Nokia Tune, made with Web Audio.
++  const notes = [
++    [659.25, .16], [587.33, .16], [369.99, .32], [415.30, .32],
++    [554.37, .16], [493.88, .16], [293.66, .32], [329.63, .32],
++    [493.88, .16], [440.00, .16], [277.18, .32], [329.63, .32], [440.00, .58]
++  ];
++  const tone = { audio: null, analyser: null, master: null, filter: null, oscillators: [], playing: false, startedAt: 0, duration: notes.reduce((sum, note) => sum + note[1], 0), timer: null, frame: null };
++  const idlePattern = [4, 7, 11, 6, 14, 8, 18, 11, 7, 15, 22, 12, 8, 17, 11, 20, 9, 15, 7, 12, 19, 8, 14, 6, 10, 5, 8, 4];
++  for (let i = 0; i < idlePattern.length; i++) visualizerBars.appendChild(document.createElement('i'));
++  for (let i = 0; i < 9; i++) screenBars.appendChild(document.createElement('i'));
++
++  function drawIdleBars() {
++    Array.from(visualizerBars.children).forEach((bar, i) => { bar.style.height = `${idlePattern[i]}px`; });
++    Array.from(screenBars.children).forEach((bar, i) => { bar.style.height = `${[8, 15, 11, 24, 17, 30, 20, 13, 7][i]}px`; });
++  }
++
++  function createAudio() {
++    if (tone.audio) return true;
++    const AudioContext = window.AudioContext || window.webkitAudioContext;
++    if (!AudioContext) return false;
++    try {
++      tone.audio = new AudioContext();
++      tone.filter = tone.audio.createBiquadFilter();
++      tone.filter.type = 'lowpass';
++      tone.filter.frequency.value = 2300;
++      tone.analyser = tone.audio.createAnalyser();
++      tone.analyser.fftSize = 512;
++      tone.analyser.smoothingTimeConstant = .65;
++      tone.master = tone.audio.createGain();
++      tone.master.gain.value = isSoundOn ? .065 : 0;
++      tone.filter.connect(tone.analyser);
++      tone.analyser.connect(tone.master);
++      tone.master.connect(tone.audio.destination);
++      return true;
++    } catch (_) {
++      tone.audio = null;
++      return false;
++    }
++  }
++
++  function formatTime(seconds) {
++    return `0:${String(Math.max(0, Math.floor(seconds))).padStart(2, '0')}`;
++  }
++
++  function animateTone() {
++    if (!tone.playing) return;
++    const elapsed = Math.max(0, Math.min(tone.duration, tone.audio.currentTime - tone.startedAt));
++    $('#tone-time').textContent = formatTime(elapsed);
++    $('#visualizer-label').textContent = `NOKIA TUNE · ${formatTime(elapsed).padStart(5, '0')}`;
++    const frequencies = new Uint8Array(tone.analyser.frequencyBinCount);
++    tone.analyser.getByteFrequencyData(frequencies);
++    Array.from(visualizerBars.children).forEach((bar, i) => {
++      const value = frequencies[Math.min(frequencies.length - 1, 2 + i)] / 255;
++      bar.style.height = `${Math.max(3, Math.round(value * 29))}px`;
++    });
++    Array.from(screenBars.children).forEach((bar, i) => {
++      const value = frequencies[3 + i * 3] / 255;
++      bar.style.height = `${Math.max(4, Math.round(value * 37))}px`;
++    });
++    tone.frame = window.requestAnimationFrame(animateTone);
++  }
++
++  async function startTone() {
++    if (!createAudio()) {
++      detailText.textContent = 'К сожалению, этот браузер не поддерживает воспроизведение звука.';
++      announce('Этот браузер не поддерживает воспроизведение звука.');
++      return;
++    }
++    try {
++      await tone.audio.resume();
++    } catch (_) {
++      detailText.textContent = 'Не удалось включить звук. Попробуй ещё раз.';
++      return;
++    }
++    if (currentMode !== 'tone' || tone.playing) return;
++    tone.playing = true;
++    tone.startedAt = tone.audio.currentTime + .04;
++    let position = tone.startedAt;
++    tone.oscillators = notes.map(([frequency, duration]) => {
++      const oscillator = tone.audio.createOscillator();
++      const envelope = tone.audio.createGain();
++      oscillator.type = 'square';
++      oscillator.frequency.value = frequency;
++      envelope.gain.setValueAtTime(.0001, position);
++      envelope.gain.linearRampToValueAtTime(1, position + .012);
++      envelope.gain.setValueAtTime(1, position + Math.max(.013, duration - .035));
++      envelope.gain.exponentialRampToValueAtTime(.0001, position + duration - .005);
++      oscillator.connect(envelope);
++      envelope.connect(tone.filter);
++      oscillator.start(position);
++      oscillator.stop(position + duration);
++      position += duration;
++      return oscillator;
++    });
++    $('#tone-state').textContent = 'ВОСПРОИЗВОДИТСЯ';
++    updateAction();
++    animateTone();
++    tone.timer = window.setTimeout(() => stopTone(true), (tone.duration + .12) * 1000);
++  }
++
++  function stopTone(finished = false) {
++    if (tone.timer) window.clearTimeout(tone.timer);
++    if (tone.frame) window.cancelAnimationFrame(tone.frame);
++    tone.timer = null;
++    tone.frame = null;
++    tone.oscillators.forEach((oscillator) => {
++      try { oscillator.stop(); } catch (_) { /* Already stopped. */ }
++      oscillator.disconnect();
++    });
++    tone.oscillators = [];
++    tone.playing = false;
++    $('#tone-state').textContent = finished ? 'МЕЛОДИЯ ОКОНЧЕНА' : 'ГОТОВ К ВОСПР.';
++    $('#tone-time').textContent = finished ? formatTime(tone.duration) : '0:00';
++    $('#visualizer-label').textContent = `NOKIA TUNE · ${finished ? formatTime(tone.duration).padStart(5, '0') : '00:00'}`;
++    drawIdleBars();
++    if (currentMode === 'tone') updateAction();
++  }
++
++  function primaryAction() {
++    if (currentMode === 'game') {
++      if (game.status === 'playing') pauseGame();
++      else startGame();
++    } else if (currentMode === 'sms') {
++      saveSms();
++    } else if (tone.playing) {
++      stopTone();
++    } else {
++      startTone();
++    }
++  }
++
++  function secondaryAction() {
++    if (currentMode === 'game') resetGame();
++    else if (currentMode === 'sms') deleteSmsCharacter();
++    else stopTone();
++  }
++
++  modeCards.forEach((card) => card.addEventListener('click', () => selectMode(card.dataset.mode)));
++  $('#action-button').addEventListener('click', primaryAction);
++  $('#phone-ok').addEventListener('click', primaryAction);
++  $('#phone-back').addEventListener('click', secondaryAction);
++  $('#phone-menu').addEventListener('click', () => {
++    const names = ['game', 'sms', 'tone'];
++    selectMode(names[(names.indexOf(currentMode) + 1) % names.length]);
++  });
++  $$('.direction').forEach((button) => button.addEventListener('click', () => {
++    if (currentMode === 'game') turnSnake(button.dataset.direction);
++  }));
++  $$('[data-digit]').forEach((button) => button.addEventListener('click', () => {
++    const digit = button.dataset.digit;
++    if (currentMode === 'sms') pressDigit(digit);
++    else if (currentMode === 'game') {
++      const digitDirections = { '2': 'up', '4': 'left', '6': 'right', '8': 'down' };
++      if (digitDirections[digit]) turnSnake(digitDirections[digit]);
++      else if (digit === '5') primaryAction();
++    }
++  }));
++  soundToggle.addEventListener('click', () => {
++    isSoundOn = !isSoundOn;
++    soundToggle.setAttribute('aria-pressed', String(isSoundOn));
++    soundToggle.setAttribute('aria-label', isSoundOn ? 'Выключить звук' : 'Включить звук');
++    $('#sound-label').textContent = isSoundOn ? 'ЗВУК ВКЛЮЧЁН' : 'ЗВУК ВЫКЛЮЧЕН';
++    if (tone.master) tone.master.gain.setTargetAtTime(isSoundOn ? .065 : 0, tone.audio.currentTime, .02);
++  });
++
++  document.addEventListener('keydown', (event) => {
++    if (event.altKey || event.ctrlKey || event.metaKey || event.target === smsInput) return;
++    if (currentMode === 'game') {
++      const keyDirections = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', '2': 'up', '4': 'left', '6': 'right', '8': 'down' };
++      if (keyDirections[event.key]) {
++        event.preventDefault();
++        turnSnake(keyDirections[event.key]);
++      } else if ((event.key === ' ' || event.key === 'Enter' || event.key === '5') && event.target.tagName !== 'BUTTON') {
++        event.preventDefault();
++        primaryAction();
++      }
++    } else if (currentMode === 'sms') {
++      if (event.key === 'Backspace') {
++        event.preventDefault();
++        deleteSmsCharacter();
++      } else if (event.key.length === 1 && !(event.key === ' ' && event.target.tagName === 'BUTTON')) {
++        event.preventDefault();
++        const start = smsInput.selectionStart;
++        const end = smsInput.selectionEnd;
++        if (smsInput.value.length - (end - start) < 160) smsInput.setRangeText(event.key, start, end, 'end');
++        lastTap = null;
++        updateSms();
++        smsInput.focus({ preventScroll: true });
++      }
++    }
++  });
++  document.addEventListener('visibilitychange', () => {
++    if (document.hidden) {
++      pauseGame();
++      if (tone.playing) stopTone();
++    }
++  });
++
++  updateSms();
++  drawIdleBars();
++  resetGame();
++  selectMode('game');
++})();
+diff --git a/index.html b/index.html
+index 2a4929f..a37c313 100644
+--- a/index.html
++++ b/index.html
+@@ -3,11 +3,134 @@
+ <head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+-  <title>Nokia 3310</title>
++  <meta name="theme-color" content="#101c2a">
++  <meta name="description" content="Маленькое путешествие в 2000-е: Змейка, SMS и тот самый рингтон Nokia.">
++  <title>Nokia 3310 — снова на связи</title>
+   <link rel="stylesheet" href="style.css">
+   <script defer src="app.js"></script>
+ </head>
+ <body>
+-  <main id="app"></main>
++  <div class="site-shell">
++    <header class="topbar">
++      <a class="brand" href="#top" aria-label="Nokia 3310 — в начало">
++        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
++        <span class="brand-name">NOKIA <span>3310</span><small>В С Е Г Д А &nbsp; Н А &nbsp; С В Я З И</small></span>
++      </a>
++      <div class="topbar-center"><span></span> МАЛЕНЬКОЕ ПУТЕШЕСТВИЕ В 2000-Е</div>
++      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true" aria-label="Выключить звук">
++        <svg class="sound-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="sound-muted-line" d="m16.5 9 4 6m0-6-4 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
++        <span id="sound-label">ЗВУК ВКЛЮЧЁН</span>
++      </button>
++    </header>
++
++    <main class="experience" id="top">
++      <section class="intro" aria-labelledby="page-title">
++        <div class="eyebrow"><span></span> ЛЕГЕНДА ВОЗВРАЩАЕТСЯ</div>
++        <h1 id="page-title">Было<br> <em>время.</em></h1>
++        <p>Когда сообщения набирали кнопками, а счастье умещалось на маленьком экране.</p>
++        <div class="intro-note"><span class="note-star" aria-hidden="true">✳</span><span>Тот самый телефон.<br>Те самые чувства.</span></div>
++        <div class="year-stamp" aria-hidden="true"><span>EST.</span><strong>2000</strong><span>НЕ ВЫХОДИТ<br>ИЗ МОДЫ</span></div>
++      </section>
++
++      <section class="phone-stage" aria-label="Интерактивный телефон Nokia 3310">
++        <div class="phone-shadow"></div>
++        <div class="phone">
++          <div class="phone-highlight" aria-hidden="true"></div>
++          <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
++          <div class="phone-logo">NOKIA</div>
++          <div class="phone-face">
++            <div class="screen-surround">
++              <div class="screen" role="region" aria-label="Экран телефона">
++                <div class="screen-status" aria-hidden="true">
++                  <div class="signal"><i></i><i></i><i></i><i></i></div>
++                  <span id="screen-title">ЗМЕЙКА II</span>
++                  <div class="battery"><i></i><i></i><i></i></div>
++                </div>
++
++                <div class="screen-view game-screen" id="game-screen">
++                  <div class="game-stats"><span>СЧЁТ <b id="score">00</b></span><span>РЕКОРД <b id="best-score">00</b></span></div>
++                  <div class="game-field">
++                    <canvas id="snake-canvas" width="160" height="80" aria-label="Игровое поле Змейки"></canvas>
++                    <div class="game-overlay" id="game-overlay"><strong id="game-overlay-title">ЗМЕЙКА II</strong><span id="game-overlay-text">НАЖМИ OK</span></div>
++                  </div>
++                </div>
++
++                <div class="screen-view sms-screen" id="sms-screen" hidden>
++                  <div class="sms-meta"><span>НОВОЕ СООБЩ.</span><span id="sms-case">АБВ</span></div>
++                  <textarea id="sms-input" maxlength="160" spellcheck="false" aria-label="Текст SMS" placeholder="Привет! Как дела?"></textarea>
++                  <div class="sms-count"><span id="sms-status">ЧЕРНОВИК</span><span><b id="sms-count">0</b>/160</span></div>
++                </div>
++
++                <div class="screen-view tone-screen" id="tone-screen" hidden>
++                  <div class="tone-name">NOKIA TUNE</div>
++                  <div class="tone-graphic"><span class="music-note" aria-hidden="true">♫</span><div class="screen-bars" id="screen-bars" aria-hidden="true"></div></div>
++                  <div class="tone-time"><span id="tone-state">ГОТОВ К ВОСПР.</span><span id="tone-time">0:00</span></div>
++                </div>
++                <div class="screen-footer"><span id="screen-primary">ИГРАТЬ</span><span id="screen-secondary">СБРОС</span></div>
++              </div>
++            </div>
++
++            <div class="phone-controls" aria-label="Управление телефоном">
++              <button class="side-key left-key" id="phone-back" type="button" aria-label="Удалить или сбросить"><span>C</span></button>
++              <div class="direction-pad" aria-label="Кнопки направления">
++                <button class="direction up" data-direction="up" type="button" aria-label="Вверх"><span>▲</span></button>
++                <button class="direction left" data-direction="left" type="button" aria-label="Влево"><span>◀</span></button>
++                <button class="ok-key" id="phone-ok" type="button" aria-label="Выбрать или начать">OK</button>
++                <button class="direction right" data-direction="right" type="button" aria-label="Вправо"><span>▶</span></button>
++                <button class="direction down" data-direction="down" type="button" aria-label="Вниз"><span>▼</span></button>
++              </div>
++              <button class="side-key right-key" id="phone-menu" type="button" aria-label="Переключить режим"><span>↪</span></button>
++            </div>
++
++            <div class="keypad" aria-label="Цифровая клавиатура телефона">
++              <button type="button" data-digit="1" aria-label="1, знаки препинания"><strong>1</strong><small>.,?!</small></button>
++              <button type="button" data-digit="2" aria-label="2, А Б В Г"><strong>2</strong><small>АБВГ</small></button>
++              <button type="button" data-digit="3" aria-label="3, Д Е Ж З"><strong>3</strong><small>ДЕЖЗ</small></button>
++              <button type="button" data-digit="4" aria-label="4, И Й К Л"><strong>4</strong><small>ИЙКЛ</small></button>
++              <button type="button" data-digit="5" aria-label="5, М Н О П"><strong>5</strong><small>МНОП</small></button>
++              <button type="button" data-digit="6" aria-label="6, Р С Т У"><strong>6</strong><small>РСТУ</small></button>
++              <button type="button" data-digit="7" aria-label="7, Ф Х Ц Ч"><strong>7</strong><small>ФХЦЧ</small></button>
++              <button type="button" data-digit="8" aria-label="8, Ш Щ Ъ Ы"><strong>8</strong><small>ШЩЪЫ</small></button>
++              <button type="button" data-digit="9" aria-label="9, Ь Э Ю Я"><strong>9</strong><small>ЬЭЮЯ</small></button>
++              <button type="button" data-digit="*" aria-label="Звёздочка, символы"><strong>✱</strong><small>+ −</small></button>
++              <button type="button" data-digit="0" aria-label="0, пробел"><strong>0</strong><small>ПРОБЕЛ</small></button>
++              <button type="button" data-digit="#" aria-label="Решётка, сменить регистр"><strong>#</strong><small>Аа</small></button>
++            </div>
++          </div>
++          <div class="phone-bottom-mark" aria-hidden="true">●</div>
++        </div>
++      </section>
++
++      <section class="activities" aria-labelledby="activities-title">
++        <div class="section-overline"><span>01 — 03</span><span>ВЫБЕРИ ВОСПОМИНАНИЕ</span></div>
++        <h2 id="activities-title">Ну что, <em>вспомним?</em></h2>
++        <p class="activities-intro">Три маленькие радости в твоём телефоне.</p>
++        <div class="mode-list" aria-label="Режимы телефона">
++          <button type="button" class="mode-card active" data-mode="game" aria-pressed="true">
++            <span class="mode-icon snake-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 23h12v-6H9v-6h15" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="round"/><path d="M21 8h4v6h-4" stroke="currentColor" stroke-width="2"/><rect x="5" y="21" width="4" height="4" fill="currentColor"/></svg></span>
++            <span class="mode-copy"><strong>Змейка II</strong><small>Побей свой рекорд</small></span><span class="mode-number">01</span><span class="mode-arrow" aria-hidden="true">↗</span>
++          </button>
++          <button type="button" class="mode-card" data-mode="sms" aria-pressed="false">
++            <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="5" y="8" width="22" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="m6 10 10 8 10-8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
++            <span class="mode-copy"><strong>Новое SMS</strong><small>По буквам, как раньше</small></span><span class="mode-number">02</span><span class="mode-arrow" aria-hidden="true">↗</span>
++          </button>
++          <button type="button" class="mode-card" data-mode="tone" aria-pressed="false">
++            <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M13 21V8l12-3v13M13 11l12-3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="9.5" cy="22" rx="3.5" ry="2.5" stroke="currentColor" stroke-width="1.8"/><ellipse cx="21.5" cy="19" rx="3.5" ry="2.5" stroke="currentColor" stroke-width="1.8"/></svg></span>
++            <span class="mode-copy"><strong>Тот самый рингтон</strong><small>Мелодия, знакомая всем</small></span><span class="mode-number">03</span><span class="mode-arrow" aria-hidden="true">↗</span>
++          </button>
++        </div>
++        <div class="mode-detail">
++          <div class="detail-heading"><span class="detail-dot"></span><span id="detail-kicker">ПРАВИЛА ИГРЫ</span></div>
++          <p id="detail-text">Собирай точки и не врезайся в стены. Управляй стрелками или кнопками 2, 4, 6, 8.</p>
++          <div class="visualizer" id="visualizer" hidden aria-label="Визуализатор звука"><div class="visualizer-bars" id="visualizer-bars" aria-hidden="true"></div><span id="visualizer-label">NOKIA TUNE · 00:00</span></div>
++          <button class="action-button" id="action-button" type="button"><span id="action-label">НАЧАТЬ ИГРУ</span><span aria-hidden="true">↗</span></button>
++          <div class="control-hint"><span class="mini-key">OK</span> <span id="control-hint">или нажми центральную кнопку телефона</span></div>
++        </div>
++      </section>
++    </main>
++
++    <footer class="footer"><span>СДЕЛАНО С НОСТАЛЬГИЕЙ <span class="footer-heart">♥</span></span><span>ПРОСТЫЕ ВЕЩИ, КОТОРЫЕ МЫ ПОМНИМ</span><span>© 2000 — ∞</span></footer>
++  </div>
++  <div class="sr-only" id="announcement" aria-live="polite"></div>
+ </body>
+ </html>
+diff --git a/style.css b/style.css
+index f1dd30b..ba05b49 100644
+--- a/style.css
++++ b/style.css
+@@ -1 +1,180 @@
+-/* styles */
++:root {
++  color-scheme: dark;
++  --ink: #edf0e9;
++  --muted: #9daaa9;
++  --faint: #718384;
++  --line: rgba(215, 229, 222, .15);
++  --lime: #d7e3c9;
++  --screen-ink: #263d2c;
++  --phone-scale: 1;
++  font-family: Arial, Helvetica, sans-serif;
++  background: #101c2a;
++}
++
++* { box-sizing: border-box; }
++html { min-width: 320px; scroll-behavior: smooth; }
++body {
++  min-width: 320px;
++  min-height: 100vh;
++  margin: 0;
++  color: var(--ink);
++  background:
++    radial-gradient(ellipse at 50% 49%, rgba(59, 83, 91, .39), transparent 38%),
++    radial-gradient(ellipse at 18% 0%, rgba(46, 67, 76, .25), transparent 42%),
++    #101c2a;
++}
++button, textarea { font: inherit; }
++button { -webkit-tap-highlight-color: transparent; }
++button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 2px solid #ecf5cc; outline-offset: 4px; }
++button { cursor: pointer; }
++[hidden] { display: none !important; }
++
++.site-shell { max-width: 1600px; min-height: 100vh; margin: auto; padding: 0 5.2%; position: relative; overflow: hidden; }
++.site-shell::before { content: ""; position: absolute; width: 510px; height: 510px; top: 21%; left: calc(50% - 255px); border: 1px solid rgba(226, 238, 226, .045); border-radius: 50%; pointer-events: none; }
++.site-shell::after { content: ""; position: absolute; width: 720px; height: 720px; top: 9%; left: calc(50% - 360px); border: 1px solid rgba(226, 238, 226, .025); border-radius: 50%; pointer-events: none; }
++.topbar { height: 91px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 2; }
++.brand { color: var(--ink); text-decoration: none; display: inline-flex; gap: 12px; align-items: center; }
++.brand-mark { display: grid; grid-template-columns: repeat(2, 5px); gap: 3px; transform: rotate(-10deg); }
++.brand-mark i { width: 5px; height: 5px; display: block; background: #d9e7ce; }
++.brand-mark i:nth-child(2) { opacity: .46; }
++.brand-mark i:nth-child(3) { opacity: .7; }
++.brand-name { font-weight: 900; font-size: 15px; letter-spacing: 1.8px; line-height: 1; }
++.brand-name > span { color: #b6c4bd; font-weight: 400; }
++.brand-name small { display: block; margin-top: 6px; font-size: 6px; letter-spacing: .9px; color: #819591; font-weight: 700; }
++.topbar-center { display: flex; align-items: center; gap: 9px; color: #839491; font-size: 9px; letter-spacing: 1.5px; font-weight: 700; }
++.topbar-center span, .detail-dot { display: inline-block; height: 6px; width: 6px; border-radius: 50%; background: #c5d8b8; box-shadow: 0 0 10px rgba(206, 232, 195, .5); }
++.sound-toggle { display: flex; gap: 9px; align-items: center; border: 0; padding: 8px 0 8px 8px; background: none; color: #bdcbc4; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
++.sound-toggle:hover { color: #fff; }
++.sound-icon { width: 20px; height: 20px; }
++.sound-muted-line { display: none; }
++.sound-toggle[aria-pressed="false"] .sound-waves { display: none; }
++.sound-toggle[aria-pressed="false"] .sound-muted-line { display: block; }
++
++.experience { min-height: calc(100vh - 151px); display: grid; grid-template-columns: minmax(210px, 1fr) calc(350px * var(--phone-scale)) minmax(300px, 1fr); align-items: center; gap: clamp(35px, 6vw, 100px); position: relative; z-index: 1; }
++.intro { align-self: center; max-width: 320px; padding: 0 0 4px; }
++.eyebrow, .section-overline, .detail-heading { font-size: 9px; font-weight: 700; letter-spacing: 1.4px; }
++.eyebrow { color: #c4d5c6; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
++.eyebrow span { width: 30px; height: 1px; background: #b3c9b8; }
++h1, h2, p { margin: 0; }
++h1 { margin-top: 28px; font-size: clamp(58px, 6vw, 94px); line-height: .89; letter-spacing: -5.3px; font-weight: 800; }
++h1 em, h2 em { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
++h1 em { color: #c5d8bd; letter-spacing: -5px; }
++.intro > p { max-width: 250px; margin-top: 29px; font-size: 14px; line-height: 1.8; color: #a7b7b1; }
++.intro-note { display: flex; align-items: center; gap: 13px; margin-top: 31px; color: #d8e3d7; font-size: 11px; line-height: 1.65; }
++.note-star { font-size: 25px; line-height: 1; color: #c5d8bd; font-weight: 300; }
++.year-stamp { display: flex; align-items: center; gap: 9px; margin-top: 86px; color: #839692; }
++.year-stamp > span:first-child { align-self: flex-start; padding-top: 3px; font-size: 8px; letter-spacing: 1px; }
++.year-stamp strong { color: #d1ded4; font-size: 31px; font-weight: 400; letter-spacing: -1.5px; }
++.year-stamp > span:last-child { border-left: 1px solid #718481; padding-left: 10px; font-size: 8px; font-weight: 700; letter-spacing: .9px; line-height: 1.55; }
++
++.phone-stage { width: calc(350px * var(--phone-scale)); height: calc(675px * var(--phone-scale)); position: relative; justify-self: center; }
++.phone-shadow { position: absolute; width: 88%; height: 8%; left: 6%; bottom: -1%; background: rgba(0, 0, 0, .48); filter: blur(26px); border-radius: 50%; }
++.phone { width: 350px; height: 675px; position: absolute; top: 0; left: 0; transform: scale(var(--phone-scale)); transform-origin: top left; isolation: isolate; border: 2px solid #8192a3; border-radius: 48% 48% 39% 39% / 19% 19% 18% 18%; background: linear-gradient(105deg, #253d57 0%, #3b526c 8%, #243a54 17%, #263c55 80%, #182b41 93%, #0c1928 100%); box-shadow: inset 5px 2px 6px rgba(219, 234, 239, .32), inset -7px -3px 9px rgba(0, 0, 0, .5), 0 2px 0 #111b26, 18px 26px 35px rgba(0, 0, 0, .32), -5px 3px 12px rgba(0, 0, 0, .22); }
++.phone::before { content: ""; position: absolute; inset: 5px; border-radius: inherit; border: 1px solid rgba(221, 234, 240, .17); pointer-events: none; }
++.phone-highlight { position: absolute; top: 15px; left: 49px; width: 195px; height: 25px; border-top: 2px solid rgba(219, 231, 236, .19); border-radius: 50%; transform: rotate(-5deg); }
++.speaker { position: absolute; top: 37px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; height: 13px; }
++.speaker i { width: 3px; height: 9px; border-radius: 3px; background: #101c2b; box-shadow: 1px 0 rgba(168, 189, 202, .22); }
++.speaker i:first-child, .speaker i:last-child { height: 5px; }
++.speaker i:nth-child(2), .speaker i:nth-last-child(2) { height: 7px; }
++.phone-logo { position: absolute; top: 63px; left: 0; width: 100%; text-align: center; color: #c3d0d5; font-weight: 900; letter-spacing: 3px; font-size: 16px; text-shadow: 0 1px 2px #172638; }
++.phone-face { position: absolute; top: 103px; bottom: 42px; left: 29px; right: 29px; padding-top: 12px; border-radius: 53px 53px 105px 105px / 45px 45px 110px 110px; background: linear-gradient(105deg, #899aaa 0%, #bac5ca 12%, #d2d9d7 35%, #b4c0c3 68%, #8497a4 100%); border: 1px solid #718899; box-shadow: inset 3px 2px 4px rgba(255,255,255,.52), inset -4px -6px 6px rgba(24,43,59,.4), 0 2px 5px rgba(0,0,0,.4); }
++.screen-surround { width: 252px; height: 195px; margin: 0 auto; padding: 11px 13px; border-radius: 28px 28px 30px 30px; background: linear-gradient(130deg, #243647, #132235 65%, #344a5a); box-shadow: inset 2px 2px 4px rgba(4, 12, 21, .75), 0 1px 1px rgba(255, 255, 255, .45); }
++.screen { height: 173px; overflow: hidden; display: flex; flex-direction: column; position: relative; color: var(--screen-ink); background: #b7c8a4; border: 2px solid #81977b; box-shadow: inset 0 0 13px rgba(66, 88, 59, .25), 0 0 0 1px #0f1b1b; font-family: 'Courier New', monospace; font-weight: 700; image-rendering: pixelated; }
++.screen::after { content: ""; pointer-events: none; position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(48, 73, 42, .035) 0px, rgba(48, 73, 42, .035) 1px, transparent 1px, transparent 3px); }
++.screen-status { height: 22px; display: flex; justify-content: space-between; align-items: center; padding: 4px 7px 2px; font-size: 9px; letter-spacing: .3px; }
++.signal { display: flex; align-items: flex-end; gap: 1px; height: 10px; width: 16px; }
++.signal i { width: 3px; background: var(--screen-ink); }
++.signal i:nth-child(1) { height: 3px; }.signal i:nth-child(2) { height: 5px; }.signal i:nth-child(3) { height: 7px; }.signal i:nth-child(4) { height: 9px; }
++.battery { width: 16px; height: 8px; border: 1px solid var(--screen-ink); display: flex; gap: 1px; padding: 1px; position: relative; }
++.battery::after { content: ""; position: absolute; width: 2px; height: 4px; right: -3px; top: 1px; background: var(--screen-ink); }
++.battery i { flex: 1; background: var(--screen-ink); }
++.screen-view { flex: 1; min-height: 0; padding: 0 8px; }
++.game-stats, .sms-meta, .sms-count, .tone-time { display: flex; align-items: center; justify-content: space-between; font-size: 8px; letter-spacing: -.15px; }
++.game-stats { height: 17px; }
++.game-field { position: relative; height: 92px; border: 1px solid #526d50; overflow: hidden; }
++.game-field canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
++.game-overlay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 94px; padding: 5px 6px 4px; text-align: center; background: #b7c8a4; border: 2px solid var(--screen-ink); box-shadow: 2px 2px 0 rgba(38, 61, 44, .45); }
++.game-overlay strong, .game-overlay span { display: block; white-space: nowrap; }
++.game-overlay strong { font-size: 10px; }
++.game-overlay span { margin-top: 3px; font-size: 8px; }
++.screen-footer { display: flex; justify-content: space-between; align-items: center; height: 19px; margin: 0 7px; border-top: 1px solid rgba(38, 61, 44, .55); font-size: 9px; }
++.sms-screen { display: flex; flex-direction: column; }
++.sms-meta { height: 18px; border-bottom: 1px solid rgba(38, 61, 44, .35); }
++.sms-screen textarea { display: block; flex: 1; width: 100%; min-height: 0; padding: 5px 0; resize: none; border: 0; border-radius: 0; outline: 0; color: var(--screen-ink); background: transparent; font-family: 'Courier New', monospace; font-size: 12px; font-weight: 700; line-height: 1.18; caret-color: var(--screen-ink); }
++.sms-screen textarea::placeholder { color: #71896b; opacity: 1; }
++.sms-count { height: 16px; }
++.tone-screen { text-align: center; }
++.tone-name { padding-top: 6px; font-size: 12px; letter-spacing: 1px; }
++.tone-graphic { display: flex; align-items: flex-end; justify-content: center; gap: 12px; height: 66px; padding-bottom: 4px; }
++.music-note { font-size: 48px; line-height: .9; }
++.screen-bars { display: flex; align-items: flex-end; gap: 3px; height: 39px; }
++.screen-bars i { width: 5px; height: 5px; display: block; background: var(--screen-ink); transition: height .08s linear; }
++.tone-time { margin-top: 7px; }
++
++.phone-controls { height: 78px; display: flex; align-items: center; justify-content: space-between; width: 239px; margin: 6px auto 0; }
++.side-key { width: 43px; height: 29px; border: 1px solid #657c8b; color: #344b5c; background: linear-gradient(#e1e6e2, #a5b2b8); box-shadow: inset 0 1px 2px rgba(255,255,255,.8), 0 2px 2px rgba(32,50,62,.45); font-weight: 700; }
++.left-key { border-radius: 60% 35% 50% 45%; transform: rotate(12deg); }
++.right-key { border-radius: 35% 60% 45% 50%; transform: rotate(-12deg); font-size: 19px; }
++.side-key:active { box-shadow: inset 0 2px 4px rgba(27,45,57,.4); }
++.direction-pad { width: 123px; height: 71px; display: grid; grid-template-columns: 31px 53px 31px; grid-template-rows: 19px 29px 19px; place-content: center; border-radius: 50%; background: linear-gradient(145deg, #8397a5, #c8d1d1 50%, #8296a3); border: 1px solid #748b98; box-shadow: inset 1px 2px 3px rgba(255,255,255,.5), 0 2px 3px rgba(20,37,48,.35); }
++.direction { border: 0; padding: 0; background: transparent; color: #435c6a; font-size: 9px; line-height: 1; }
++.direction:hover { color: #172f42; }
++.direction.up { grid-column: 2; grid-row: 1; }.direction.left { grid-column: 1; grid-row: 2; }.direction.right { grid-column: 3; grid-row: 2; }.direction.down { grid-column: 2; grid-row: 3; }
++.ok-key { grid-column: 2; grid-row: 2; padding: 0; border-radius: 50%; border: 1px solid #1b3044; color: #dbe8e7; font-size: 9px; font-weight: 800; letter-spacing: 1px; background: linear-gradient(#536b7d, #263d54); box-shadow: inset 0 1px 2px rgba(218,236,237,.45), 0 2px 2px rgba(20,37,48,.45); }
++.ok-key:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(8,20,30,.6); }
++.keypad { width: 245px; margin: 5px auto 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 43px; gap: 7px 8px; }
++.keypad button { position: relative; display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 0; padding: 0 3px; border: 1px solid #758994; border-radius: 43% 43% 45% 45% / 36% 36% 48% 48%; color: #2a4354; background: linear-gradient(170deg, #e1e7e3 0%, #cbd4d2 40%, #a3b2b6 100%); box-shadow: inset 0 2px 2px rgba(255,255,255,.75), inset 0 -2px 2px rgba(79,98,107,.2), 0 2px 2px rgba(29,46,54,.43); }
++.keypad button:hover { filter: brightness(1.07); }
++.keypad button:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(44,63,73,.35); }
++.keypad strong { font-size: 19px; font-weight: 700; line-height: 1; }
++.keypad small { align-self: center; padding-top: 3px; font-size: 6px; font-weight: 700; letter-spacing: -.2px; }
++.phone-bottom-mark { position: absolute; bottom: 20px; left: 0; width: 100%; color: #7c91a0; text-align: center; font-size: 7px; text-shadow: 0 1px #162b3c; }
++
++.activities { width: 100%; max-width: 365px; justify-self: end; }
++.section-overline { display: flex; align-items: center; gap: 16px; color: #819592; }
++.section-overline span:first-child { color: #d6e5d4; }
++.section-overline span:last-child::before { content: ""; display: inline-block; width: 25px; height: 1px; background: #607575; vertical-align: middle; margin-right: 16px; }
++h2 { margin-top: 19px; font-size: clamp(27px, 2.4vw, 37px); font-weight: 700; line-height: 1.1; letter-spacing: -1.2px; white-space: nowrap; }
++h2 em { color: #c8d9c1; }
++.activities-intro { margin-top: 12px; color: #94a6a1; font-size: 12px; line-height: 1.5; }
++.mode-list { display: grid; gap: 8px; margin-top: 25px; }
++.mode-card { width: 100%; min-height: 69px; display: flex; align-items: center; gap: 13px; padding: 11px 13px; border: 1px solid rgba(216, 229, 222, .14); border-radius: 3px; text-align: left; color: #e2eae4; background: rgba(223, 237, 224, .025); transition: background .2s, color .2s, border-color .2s, transform .2s; }
++.mode-card:hover { border-color: rgba(220, 236, 218, .55); transform: translateX(3px); }
++.mode-card.active { color: #233729; border-color: #d6e2cd; background: #d6e2cd; }
++.mode-icon { flex: 0 0 43px; height: 43px; display: grid; place-items: center; border: 1px solid rgba(203, 224, 207, .27); border-radius: 50%; color: #c5d5c7; }
++.active .mode-icon { color: #344d37; border-color: rgba(46, 77, 48, .3); }
++.mode-icon svg { width: 26px; height: 26px; }
++.mode-copy { min-width: 0; flex: 1; }
++.mode-copy strong, .mode-copy small { display: block; }
++.mode-copy strong { font-size: 13px; letter-spacing: -.1px; }
++.mode-copy small { margin-top: 5px; color: #879a94; font-size: 10px; }
++.active .mode-copy small { color: #647a65; }
++.mode-number { align-self: flex-start; color: #718581; font-family: 'Courier New', monospace; font-size: 9px; }
++.active .mode-number { color: #758b75; }
++.mode-arrow { align-self: flex-end; margin-left: -17px; font-size: 15px; color: #a7bcb0; }
++.active .mode-arrow { color: #405f44; }
++.mode-detail { margin-top: 26px; }
++.detail-heading { display: flex; align-items: center; gap: 8px; color: #d1dfd2; font-size: 9px; }
++.detail-dot { width: 5px; height: 5px; }
++.mode-detail > p { margin-top: 10px; max-width: 330px; min-height: 38px; color: #95a7a1; font-size: 11px; line-height: 1.7; }
++.action-button { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-top: 18px; padding: 15px 16px; border: 1px solid #b6cbb7; color: #e4eee1; background: transparent; font-size: 10px; font-weight: 700; letter-spacing: 1.1px; transition: background .2s, color .2s; }
++.action-button span:last-child { font-size: 17px; line-height: .5; font-weight: 400; }
++.action-button:hover { color: #17291e; background: #d6e2cd; }
++.control-hint { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: #778d87; font-size: 9px; }
++.mini-key { display: grid; place-items: center; width: 21px; height: 14px; border: 1px solid #718581; border-radius: 8px; font-size: 7px; font-weight: 700; }
++.visualizer { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; margin-top: 12px; }
++.visualizer-bars { display: flex; flex: 1; align-items: flex-end; gap: 3px; height: 29px; }
++.visualizer-bars i { flex: 1; min-width: 2px; height: 3px; background: #bdd2bb; opacity: .8; transition: height .08s linear; }
++.visualizer > span { color: #81978e; white-space: nowrap; font-family: 'Courier New', monospace; font-size: 9px; }
++
++.footer { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid var(--line); color: #718783; font-size: 8px; font-weight: 700; letter-spacing: 1.2px; position: relative; z-index: 1; }
++.footer-heart { color: #c5d8bd; margin-left: 3px; }
++.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
++
++@media (max-height: 850px) and (min-width: 951px) { :root { --phone-scale: .88; } .topbar { height: 75px; } .experience { min-height: calc(100vh - 125px); } .footer { height: 50px; } .year-stamp { margin-top: 55px; } }
++@media (max-height: 700px) and (min-width: 951px) { :root { --phone-scale: .78; } .experience { min-height: 570px; } }
++@media (max-width: 1150px) and (min-width: 951px) { .site-shell { padding-inline: 4%; } .experience { gap: 30px; grid-template-columns: minmax(175px, 1fr) calc(350px * var(--phone-scale)) minmax(270px, 1fr); } h1 { font-size: 62px; } .activities { max-width: 330px; } }
++@media (max-width: 950px) { .site-shell { padding: 0 6%; } .topbar-center { display: none; } .experience { min-height: auto; grid-template-columns: calc(350px * var(--phone-scale)) minmax(280px, 1fr); justify-content: center; column-gap: 8%; row-gap: 35px; padding: 55px 0 65px; } .intro { max-width: none; grid-column: 1 / -1; text-align: center; } .eyebrow { justify-content: center; } h1 { margin-top: 17px; font-size: 63px; } h1 br { display: none; } .intro > p { max-width: 420px; margin: 17px auto 0; } .intro-note, .year-stamp { display: none; } .activities { justify-self: stretch; } .site-shell::before { top: 35%; left: -100px; } .site-shell::after { display: none; } }
++@media (max-width: 700px) { :root { --phone-scale: .9; } .site-shell { padding-inline: 20px; } .topbar { height: 72px; } .brand-name { font-size: 13px; } .sound-toggle { font-size: 8px; } .experience { grid-template-columns: minmax(0, 1fr); gap: 39px; padding: 43px 0 55px; } .intro { grid-column: auto; } h1 { font-size: 58px; letter-spacing: -3px; } h1 em { letter-spacing: -3px; } .intro > p { font-size: 13px; } .phone-stage { margin-top: 0; } .activities { max-width: 420px; justify-self: center; } .mode-list { margin-top: 20px; } .footer { height: auto; min-height: 64px; flex-wrap: wrap; padding: 19px 0; font-size: 7px; } .footer span:nth-child(2) { display: none; } }
++@media (max-width: 360px) { :root { --phone-scale: .8; } .sound-toggle span { display: none; } h1 { font-size: 51px; } .eyebrow { font-size: 8px; } }
++@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
