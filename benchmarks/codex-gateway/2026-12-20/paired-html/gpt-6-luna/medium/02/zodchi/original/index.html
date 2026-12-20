@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app" class="phone" aria-label="Nokia 3310">
+    <header class="brand">NOKIA</header>
+    <section class="screen" aria-label="Пиксельный экран телефона">
+      <div class="status"><span>▮▮▮</span><span>3310</span><span>◖</span></div>
+      <div id="display" class="display" aria-live="polite">
+        <h1>Змейка</h1>
+        <canvas id="snake" width="168" height="104" aria-label="Игра Змейка"></canvas>
+        <p id="score">Счёт: 0</p>
+      </div>
+      <div class="softkeys"><span>Меню</span><span>Назад</span></div>
+    </section>
+    <nav class="controls" aria-label="Функции телефона">
+      <button id="snakeBtn" type="button">Змейка</button>
+      <button id="smsBtn" type="button">SMS</button>
+      <button id="ringBtn" type="button">Рингтон</button>
+    </nav>
+    <section id="smsPanel" class="panel" hidden>
+      <label for="message">Составить SMS</label>
+      <textarea id="message" maxlength="160" placeholder="Введите сообщение"></textarea>
+      <div><span id="chars">0 / 160</span><button id="sendBtn" type="button">Готово</button></div>
+      <p id="smsStatus" aria-live="polite"></p>
+    </section>
+    <section id="ringPanel" class="panel" hidden>
+      <h2>Классический рингтон</h2>
+      <div id="visualizer" class="visualizer" aria-label="Визуализатор рингтона"></div>
+      <button id="ringPlay" type="button">▶ Воспроизвести</button>
+    </section>
+    <div class="keypad" aria-label="Клавиатура">
+      <button type="button">1</button><button type="button">2<br>ABC</button><button type="button">3<br>DEF</button>
+      <button type="button">4<br>GHI</button><button type="button">5<br>JKL</button><button type="button">6<br>MNO</button>
+      <button type="button">7<br>PQRS</button><button type="button">8<br>TUV</button><button type="button">9<br>WXYZ</button>
+      <button type="button">*</button><button type="button">0</button><button type="button">#</button>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "method": "zodchi",
+  "model": "gpt-6-luna",
+  "effort": "high",
+  "run": "01",
+  "base": "4081730f6deca9325beb14504e78920c35d3f3c6",
+  "prompt_sha256": "d9e94ccd46efede20f8aefb57fc555523d33666b17dd2a511fdbe8ec8cb05027",
+  "delivered": true,
+  "checked_at_utc": "2026-12-20T07:50:05.385855+00:00",
+  "status": "delivered",
+  "seconds": 95.813,
+  "usage": {
+    "inputTokens": 5058,
+    "cachedInputTokens": 3072,
+    "outputTokens": 4807,
+    "reasoningOutputTokens": 719,
+    "totalTokens": 9865
+  },
+  "visual_smoke_pass": false,
+  "functional_acceptance": null,
+  "standalone": true,
+  "transcript_scope": "Public prompt and final answer, or public artifact diff. No hidden or local logs."
+}

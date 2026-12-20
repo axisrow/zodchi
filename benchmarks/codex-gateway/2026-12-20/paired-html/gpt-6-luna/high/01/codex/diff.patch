@@ -1,0 +1,285 @@
+diff --git a/app.js b/app.js
+index 7be2f5f..21b8d05 100644
+--- a/app.js
++++ b/app.js
+@@ -1 +1,220 @@
+-// app
++const screen = document.querySelector('#screen-view');
++const clock = document.querySelector('#screen-clock');
++const status = document.querySelector('#screen-status');
++const hint = document.querySelector('#hint');
++const tabs = [...document.querySelectorAll('.mode-tab')];
++const softLeft = document.querySelector('#left-soft');
++const softRight = document.querySelector('#right-soft');
++const softLeftLabel = document.querySelector('#soft-left');
++const softRightLabel = document.querySelector('#soft-right');
++let mode = 'snake';
++let snake = [], food = {x: 10, y: 5}, direction = {x: 1, y: 0}, nextDirection = {x: 1, y: 0};
++let score = 0, gameTimer = null, gameStarted = false, gameOver = false;
++let message = '', sent = [], t9Key = '', t9Index = 0, t9Timer = null;
++let audioContext = null, ringing = false, ringTimer = null;
++
++const hints = {
++  snake: 'Управляйте стрелками или кнопками на телефоне. Соберите как можно больше точек.',
++  sms: 'Составьте сообщение: используйте клавиатуру телефона или печатайте на компьютере.',
++  ringtone: 'Нажмите на экран или центральную кнопку, чтобы услышать знакомую мелодию.'
++};
++
++function setClock() {
++  const now = new Date();
++  clock.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
++}
++setClock();
++setInterval(setClock, 15000);
++
++function chooseMode(next) {
++  if (mode === 'snake' && next !== 'snake' && gameTimer) {
++    clearInterval(gameTimer); gameTimer = null; gameStarted = false;
++  }
++  if (mode === 'ringtone' && ringing) stopRingtone();
++  mode = next;
++  tabs.forEach(tab => {
++    const active = tab.dataset.mode === mode;
++    tab.classList.toggle('active', active);
++    tab.setAttribute('aria-selected', String(active));
++  });
++  hint.textContent = hints[mode];
++  status.textContent = mode === 'snake' ? 'Игра' : mode === 'sms' ? 'Сообщения' : 'Профили';
++  render();
++}
++tabs.forEach(tab => tab.addEventListener('click', () => chooseMode(tab.dataset.mode)));
++
++function render() {
++  screen.innerHTML = '';
++  softLeft.onclick = null;
++  softRight.onclick = null;
++  if (mode === 'snake') renderSnake();
++  if (mode === 'sms') renderSms();
++  if (mode === 'ringtone') renderRingtone();
++}
++
++function newGame() {
++  snake = [{x: 4, y: 5}, {x: 3, y: 5}, {x: 2, y: 5}];
++  food = {x: 13, y: 5};
++  direction = {x: 1, y: 0};
++  nextDirection = {x: 1, y: 0};
++  score = 0; gameOver = false; gameStarted = true;
++  if (gameTimer) clearInterval(gameTimer);
++  gameTimer = setInterval(tick, 155);
++  render();
++}
++function drawGame(canvas) {
++  const ctx = canvas.getContext('2d');
++  const cell = 6, cols = 20, rows = 15;
++  ctx.clearRect(0, 0, canvas.width, canvas.height);
++  ctx.fillStyle = '#294637';
++  ctx.fillRect(food.x * cell + 1, food.y * cell + 1, 4, 4);
++  snake.forEach((part, i) => {
++    ctx.fillStyle = i ? '#355b43' : '#203e2e';
++    ctx.fillRect(part.x * cell, part.y * cell, cell - 1, cell - 1);
++  });
++  ctx.fillStyle = '#34513c';
++  ctx.fillRect(0, 0, cols * cell, 1);
++  ctx.fillRect(0, 0, 1, rows * cell);
++  ctx.fillRect(0, rows * cell - 1, cols * cell, 1);
++  ctx.fillRect(cols * cell - 1, 0, 1, rows * cell);
++}
++function renderSnake() {
++  const info = document.createElement('div');
++  info.className = 'snake-info';
++  info.innerHTML = `<span>ОЧКИ <b>${score}</b></span><span>${gameOver ? 'ИГРА ОКОНЧЕНА' : 'SNAKE II'}</span>`;
++  screen.append(info);
++  const canvas = document.createElement('canvas');
++  canvas.className = 'game-canvas'; canvas.width = 120; canvas.height = 90;
++  screen.append(canvas);
++  drawGame(canvas);
++  if (!gameStarted || gameOver) {
++    const overlay = document.createElement('div');
++    overlay.className = 'snake-overlay';
++    overlay.innerHTML = `<div><strong>${gameOver ? 'КОНЕЦ ИГРЫ' : 'SNAKE II'}</strong><span>${gameOver ? `Счёт ${score} · нажмите ●` : 'Нажмите ●, чтобы начать'}</span></div>`;
++    screen.append(overlay);
++  }
++  softLeftLabel.textContent = 'Играть'; softRightLabel.textContent = 'Меню';
++  softLeft.onclick = newGame;
++  softRight.onclick = () => { if (gameTimer) clearInterval(gameTimer); gameStarted = false; gameOver = false; score = 0; render(); };
++}
++function tick() {
++  direction = nextDirection;
++  const head = {x: snake[0].x + direction.x, y: snake[0].y + direction.y};
++  const hit = head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 15 || snake.some(p => p.x === head.x && p.y === head.y);
++  if (hit) {
++    clearInterval(gameTimer); gameTimer = null; gameOver = true; gameStarted = false; render(); return;
++  }
++  snake.unshift(head);
++  if (head.x === food.x && head.y === food.y) {
++    score += 10;
++    do { food = {x: Math.floor(Math.random() * 18) + 1, y: Math.floor(Math.random() * 13) + 1}; }
++    while (snake.some(p => p.x === food.x && p.y === food.y));
++  } else snake.pop();
++  const canvas = screen.querySelector('canvas');
++  if (canvas) drawGame(canvas);
++  screen.querySelector('.snake-info b')?.replaceChildren(String(score));
++}
++function setDirection(x, y) {
++  if (mode !== 'snake' || !gameStarted) return;
++  if (x + direction.x === 0 && y + direction.y === 0) return;
++  nextDirection = {x, y};
++}
++
++const letters = {'2':'ABC','3':'DEF','4':'GHI','5':'JKL','6':'MNO','7':'PQRS','8':'TUV','9':'WXYZ','1':'.,!?' };
++function addKey(key) {
++  if (key === '0') { message += ' '; clearTimeout(t9Timer); t9Key = ''; }
++  else if (key === '*') { message = message.slice(0, -1); clearTimeout(t9Timer); t9Key = ''; }
++  else if (letters[key]) {
++    const chars = letters[key];
++    if (t9Key === key && Date.now() - (addKey.last || 0) < 850) {
++      t9Index = (t9Index + 1) % chars.length;
++      message = message.slice(0, -1) + chars[t9Index].toLowerCase();
++    } else {
++      t9Key = key; t9Index = 0; message += chars[0].toLowerCase();
++    }
++    addKey.last = Date.now();
++    clearTimeout(t9Timer); t9Timer = setTimeout(() => { t9Key = ''; }, 850);
++  } else if (key === '#') { message += '#'; t9Key = ''; }
++  render();
++}
++function renderSms() {
++  const box = document.createElement('div'); box.className = 'sms-compose';
++  box.innerHTML = `<div class="sms-label">КОМУ: МАМА</div><div class="sms-text"></div><div class="sms-count">${message.length}/160</div><div class="sms-actions"><button type="button" class="send-sms">Отправить</button><button type="button" class="clear-sms">Стереть</button></div>`;
++  box.querySelector('.sms-text').textContent = message || (sent.length ? `Последнее: ${sent[sent.length - 1]}` : 'Напишите сообщение…');
++  box.querySelector('.send-sms').onclick = sendSms;
++  box.querySelector('.clear-sms').onclick = () => { message = ''; render(); };
++  screen.append(box);
++  softLeftLabel.textContent = 'Отправить'; softRightLabel.textContent = 'Стереть';
++  softLeft.onclick = sendSms;
++  softRight.onclick = () => { message = message.slice(0, -1); render(); };
++}
++function sendSms() {
++  if (!message.trim()) { showToast('Сначала напишите сообщение'); return; }
++  sent.push(message); message = ''; render(); showToast('Сообщение отправлено ✓');
++}
++
++function renderRingtone() {
++  const box = document.createElement('div'); box.className = `ring-screen${ringing ? ' playing' : ''}`;
++  const bars = Array.from({length: 23}, (_, i) => `<i style="--h:${7 + ((i * 13) % 29)}px"></i>`).join('');
++  box.innerHTML = `<div class="ring-title">NOKIA TUNE</div><div class="ring-sub">${ringing ? '♪ играет' : 'классический рингтон'}</div><div class="bars" aria-hidden="true">${bars}</div><div class="ring-sub">${ringing ? '● остановить' : '● прослушать'}</div>`;
++  box.onclick = toggleRingtone;
++  screen.append(box);
++  softLeftLabel.textContent = ringing ? 'Стоп' : 'Играть'; softRightLabel.textContent = 'Назад';
++  softLeft.onclick = toggleRingtone; softRight.onclick = () => { if (ringing) stopRingtone(); else showToast('Настроение: классика'); };
++}
++const tune = [[783.99,.18],[698.46,.18],[440,.36],[493.88,.36],[587.33,.18],[523.25,.18],[392,.18],[440,.18],[523.25,.36],[493.88,.18],[392,.18],[440,.65]];
++function toggleRingtone() { ringing ? stopRingtone() : playRingtone(); }
++function playRingtone() {
++  const AudioCtx = window.AudioContext || window.webkitAudioContext;
++  if (!AudioCtx) { showToast('Звук недоступен в этом браузере'); return; }
++  audioContext ||= new AudioCtx();
++  audioContext.resume(); ringing = true; render();
++  let at = audioContext.currentTime + .06;
++  const cycle = () => {
++    if (!ringing) return;
++    tune.forEach(([frequency, length]) => {
++      const oscillator = audioContext.createOscillator();
++      const gain = audioContext.createGain();
++      oscillator.type = 'square'; oscillator.frequency.value = frequency;
++      gain.gain.setValueAtTime(.0001, at); gain.gain.exponentialRampToValueAtTime(.045, at + .015); gain.gain.exponentialRampToValueAtTime(.0001, at + length - .015);
++      oscillator.connect(gain); gain.connect(audioContext.destination); oscillator.start(at); oscillator.stop(at + length);
++      at += length + .035;
++    });
++    ringTimer = setTimeout(cycle, 2800);
++  };
++  cycle();
++}
++function stopRingtone() { ringing = false; clearTimeout(ringTimer); render(); }
++function showToast(text) {
++  document.querySelector('.toast')?.remove();
++  const toast = document.createElement('div'); toast.className = 'toast'; toast.textContent = text;
++  document.querySelector('.phone').append(toast); setTimeout(() => toast.remove(), 2100);
++}
++
++document.querySelector('#nav-up').addEventListener('click', () => setDirection(0, -1));
++document.querySelector('#nav-down').addEventListener('click', () => setDirection(0, 1));
++document.querySelector('#nav-left').addEventListener('click', () => setDirection(-1, 0));
++document.querySelector('#nav-right').addEventListener('click', () => setDirection(1, 0));
++document.querySelector('#nav-select').addEventListener('click', () => {
++  if (mode === 'snake') gameStarted ? null : newGame();
++  else if (mode === 'ringtone') toggleRingtone();
++  else showToast('Введите текст с клавиатуры');
++});
++document.querySelector('#left-soft').addEventListener('click', () => {});
++document.querySelector('#right-soft').addEventListener('click', () => {});
++document.querySelectorAll('.keypad button').forEach(button => button.addEventListener('click', () => {
++  if (mode === 'sms') addKey(button.dataset.key);
++  else if (mode === 'snake' && button.dataset.key === '5') gameStarted ? null : newGame();
++}));
++document.addEventListener('keydown', event => {
++  if (mode === 'snake') {
++    const dirs = {ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
++    if (dirs[event.key]) { event.preventDefault(); setDirection(...dirs[event.key]); }
++    if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); if (!gameStarted) newGame(); }
++  } else if (mode === 'sms') {
++    if (event.key === 'Backspace') { event.preventDefault(); message = message.slice(0, -1); render(); }
++    else if (event.key === 'Enter') { event.preventDefault(); sendSms(); }
++    else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey) { message += event.key; render(); }
++  } else if (mode === 'ringtone' && (event.key === ' ' || event.key === 'Enter')) { event.preventDefault(); toggleRingtone(); }
++});
++render();
+diff --git a/index.html b/index.html
+index 2a4929f..87a5960 100644
+--- a/index.html
++++ b/index.html
+@@ -3,11 +3,41 @@
+ <head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+-  <title>Nokia 3310</title>
++  <meta name="theme-color" content="#c9d0c0">
++  <title>Nokia 3310 — телефон, который всё ещё с нами</title>
+   <link rel="stylesheet" href="style.css">
+   <script defer src="app.js"></script>
+ </head>
+ <body>
+-  <main id="app"></main>
++  <main class="page" id="app">
++    <header class="topline"><a class="wordmark" href="#" aria-label="Nokia — главная"><span class="brand-mark">N</span> NOKIA</a><span class="edition">REMASTERED · 2000 / 2026</span></header>
++    <section class="intro" aria-labelledby="page-title">
++      <div class="intro-copy"><p class="eyebrow"><span class="live-dot"></span> классика на связи</p><h1 id="page-title">Маленький<br>телефон.<br><em>Большая</em> история.</h1><p class="intro-note">На удивление прочный. На редкость простой.<br>И всё ещё хочется набрать «Snake».</p>
++        <div class="feature-list"><span><b>01</b> Змейка</span><span><b>02</b> Сообщения</span><span><b>03</b> Рингтон</span></div>
++      </div>
++      <div class="device-stage">
++        <div class="stage-label"><span>MODEL 3310</span><span>FINLAND · EST. 2000</span></div>
++        <div class="phone" aria-label="Интерактивный телефон Nokia 3310">
++          <div class="phone-top"><div class="speaker"></div><span class="model-name">NOKIA</span><div class="ir-port"></div></div>
++          <div class="screen-bezel">
++            <div class="screen-head"><span class="signal-icon">▂▄▆</span><span class="screen-brand">NOKIA</span><span class="battery"><i></i></span></div>
++            <div class="screen-window"><div class="statusline"><span id="screen-clock">12:00</span><span id="screen-status">Готово</span></div><div id="screen-view" class="screen-view" aria-live="polite"></div><div class="screen-softkeys"><span id="soft-left">Выбрать</span><span id="soft-right">Назад</span></div></div>
++          </div>
++          <div class="nav-row"><button class="softkey" id="left-soft" aria-label="Левая функциональная кнопка"></button><button class="navkey" id="nav-left" aria-label="Влево">◀</button><button class="navkey" id="nav-up" aria-label="Вверх">▲</button><button class="navkey select-key" id="nav-select" aria-label="Выбрать">●</button><button class="navkey" id="nav-down" aria-label="Вниз">▼</button><button class="navkey" id="nav-right" aria-label="Вправо">▶</button><button class="softkey" id="right-soft" aria-label="Правая функциональная кнопка"></button></div>
++          <div class="keypad" aria-label="Клавиатура телефона">
++            <button data-key="1"><strong>1</strong><small>.,?!</small></button><button data-key="2"><strong>2</strong><small>ABC</small></button><button data-key="3"><strong>3</strong><small>DEF</small></button>
++            <button data-key="4"><strong>4</strong><small>GHI</small></button><button data-key="5"><strong>5</strong><small>JKL</small></button><button data-key="6"><strong>6</strong><small>MNO</small></button>
++            <button data-key="7"><strong>7</strong><small>PQRS</small></button><button data-key="8"><strong>8</strong><small>TUV</small></button><button data-key="9"><strong>9</strong><small>WXYZ</small></button>
++            <button data-key="*"><strong>*</strong><small>+</small></button><button data-key="0"><strong>0</strong><small>пробел</small></button><button data-key="#"><strong>#</strong><small>режим</small></button>
++          </div>
++          <div class="phone-bottom"><span>MADE IN FINLAND</span><span>3310</span></div>
++        </div>
++        <div class="stage-foot"><span>01 — OBJECTS OF EVERYDAY LIFE</span><span>↓ <a href="#experience">ПОПРОБОВАТЬ</a></span></div>
++      </div>
++      <aside class="side-note"><span class="vertical-line"></span><span>Примерно 126 миллионов<br>проданных устройств</span></aside>
++    </section>
++    <section class="experience" id="experience"><div class="experience-title"><p class="eyebrow">ВЫБЕРИТЕ СВОЙ РЕЖИМ</p><h2>Всё знакомо?</h2></div><div class="mode-tabs" role="tablist" aria-label="Режим телефона"><button class="mode-tab active" role="tab" aria-selected="true" data-mode="snake"><span>01</span> Snake <b>↗</b></button><button class="mode-tab" role="tab" aria-selected="false" data-mode="sms"><span>02</span> SMS <b>↗</b></button><button class="mode-tab" role="tab" aria-selected="false" data-mode="ringtone"><span>03</span> Рингтон <b>↗</b></button></div><p class="hint" id="hint">Управляйте стрелками или кнопками на телефоне. Соберите как можно больше точек.</p></section>
++    <footer><span>THE NOKIA 3310 EXPERIENCE</span><span>Никаких облаков. Только пиксели.</span><span>© 2000 — FOREVER</span></footer>
++  </main>
+ </body>
+ </html>
+diff --git a/style.css b/style.css
+index f1dd30b..a7fea3d 100644
+--- a/style.css
++++ b/style.css
+@@ -1 +1,5 @@
+-/* styles */
++:root{--ink:#1f2925;--muted:#758078;--paper:#e9ece5;--rule:#cbd1c7;--green:#327b55;--lcd:#a8b99a;--lcd-ink:#223c30;--shell:#aeb8a9;--dark:#202824;--mono:'DM Mono',monospace;--display:'Space Grotesk',sans-serif;--body:'DM Sans',sans-serif}
++*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--paper);font-family:var(--body);min-width:320px}.page{max-width:1440px;margin:auto;padding:0 6.25vw}.topline{height:82px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between}.wordmark{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:.14em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:11px}.brand-mark{display:grid;place-items:center;width:25px;height:25px;background:var(--green);color:#eff1ea;border-radius:50%;font-size:14px;letter-spacing:0}.edition,.eyebrow,.stage-label,.stage-foot,.feature-list,.side-note,footer,.mode-tab>span{font:10px var(--mono);letter-spacing:.08em}.edition{color:#717b73}.intro{position:relative;display:grid;grid-template-columns:1fr 1.03fr;gap:4vw;align-items:center;min-height:685px;padding:48px 6.5% 46px}.intro-copy{align-self:center;padding-bottom:26px}.eyebrow{display:flex;align-items:center;gap:9px;color:#68756b;text-transform:uppercase;margin:0 0 23px}.live-dot{width:7px;height:7px;border-radius:50%;background:#428359;box-shadow:0 0 0 4px #d2ded0}h1{font:500 clamp(54px,6.1vw,88px)/.93 var(--display);letter-spacing:-.075em;margin:0;color:#222d27}h1 em{font-style:normal;color:var(--green)}.intro-note{font-size:15px;line-height:1.75;color:#657168;margin:27px 0 37px}.feature-list{display:flex;gap:24px;padding-top:19px;border-top:1px solid var(--rule);max-width:430px;color:#48564d}.feature-list span{white-space:nowrap}.feature-list b{font-size:9px;color:#8b958c;margin-right:6px;font-weight:400}.device-stage{width:min(100%,520px);justify-self:center;position:relative}.stage-label,.stage-foot{display:flex;justify-content:space-between;color:#7a857c;font-size:9px}.stage-label{margin-bottom:13px}.stage-foot{margin-top:14px}.stage-foot a{color:var(--ink);text-decoration:none}.phone{margin:auto;position:relative;width:min(100%,340px);min-height:576px;border-radius:37px 37px 43px 43px;background:linear-gradient(112deg,#bac4b5 0%,#aeb9a9 48%,#9da99c 100%);box-shadow:inset 4px 3px 4px #f4f4ed8c,inset -4px -6px 6px #7886796b,0 30px 55px #3a473b24,0 8px 14px #3b463b28;padding:17px 26px 15px;border:1px solid #8e9a8d}.phone:before{content:"";position:absolute;inset:5px;border:1px solid #d5dacd59;border-radius:32px 32px 38px 38px;pointer-events:none}.phone-top{height:50px;display:flex;justify-content:center;align-items:center;position:relative}.speaker{height:8px;width:66px;background:linear-gradient(#69746b,#7c887c);border-radius:8px;box-shadow:inset 0 1px 2px #353d37;position:absolute;top:7px}.speaker:after{content:"";position:absolute;inset:2px 6px;background:repeating-linear-gradient(90deg,#adb8a8 0 2px,transparent 2px 4px);opacity:.5}.model-name{position:absolute;bottom:2px;font:700 13px var(--display);letter-spacing:.12em;color:#3e5342;text-shadow:0 1px #d8ddcf}.ir-port{position:absolute;width:8px;height:5px;right:4px;top:9px;border-radius:5px;background:#737e72}.screen-bezel{background:#37453b;border-radius:9px;padding:8px 9px 10px;box-shadow:inset 0 2px 5px #1c261f,0 1px 1px #cdd2c8}.screen-head{height:17px;display:flex;align-items:center;justify-content:space-between;color:#a8b99a;font:8px var(--mono);padding:0 3px}.screen-brand{font:700 9px var(--display);letter-spacing:.08em}.signal-icon{letter-spacing:-2px;font-size:7px}.battery{width:13px;height:7px;border:1px solid #a8b99a;position:relative}.battery:before{content:"";position:absolute;right:-3px;top:1px;width:2px;height:3px;background:#a8b99a}.battery i{display:block;width:8px;height:3px;margin:1px;background:#a8b99a}.screen-window{height:168px;background:var(--lcd);color:var(--lcd-ink);padding:7px 8px 0;font:10px var(--mono);position:relative;overflow:hidden;box-shadow:inset 0 0 13px #788d7355}.statusline{display:flex;justify-content:space-between;font-size:8px;opacity:.8;border-bottom:1px solid #607b604f;padding-bottom:4px;height:15px}.screen-view{height:127px;position:relative;overflow:hidden}.screen-softkeys{display:flex;justify-content:space-between;font-size:8px;position:absolute;bottom:4px;left:8px;right:8px;z-index:2}.screen-view canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.snake-overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#a8b99ade;z-index:1}.snake-overlay strong{display:block;font:10px var(--mono);margin-bottom:5px}.snake-overlay span{font-size:8px}.nav-row{height:83px;display:flex;align-items:center;justify-content:space-between;padding:0 0}.nav-row button{border:0;cursor:pointer;color:#eef0e9}.softkey{width:37px;height:21px;border-radius:12px;background:linear-gradient(#59645a,#37423a);box-shadow:0 3px 1px #27302a, inset 0 1px #879185}.navkey{width:30px;height:27px;background:linear-gradient(#556156,#354138);border-radius:12px;box-shadow:0 3px 1px #29332b, inset 0 1px #879285;font:10px var(--body);padding:0}.select-key{width:43px;height:37px;border-radius:45%;background:linear-gradient(#657164,#344137);font-size:12px}.nav-row button:active,.keypad button:active{transform:translateY(2px);box-shadow:0 1px 0 #27302a}.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 11px;padding:0 3px}.keypad button{height:39px;border:0;border-radius:8px;background:linear-gradient(160deg,#536057,#39443c);color:#f2f0e8;box-shadow:0 3px 0 #28322b,inset 0 1px #879286;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0}.keypad strong{font:500 17px var(--display)}.keypad small{font:7px var(--mono);letter-spacing:.05em;color:#c1cabc}.phone-bottom{display:flex;justify-content:space-between;color:#576457;font:7px var(--mono);letter-spacing:.12em;padding:12px 4px 0}.side-note{position:absolute;right:-2.3%;top:48%;color:#748077;line-height:1.8;display:flex;align-items:center;gap:12px}.vertical-line{height:35px;width:1px;background:#a5aea3}.experience{display:grid;grid-template-columns:1fr 1.4fr;align-items:end;border-top:1px solid var(--rule);padding:46px 6.5% 44px;gap:35px}.experience-title .eyebrow{margin-bottom:11px}.experience h2{font:500 31px var(--display);letter-spacing:-.05em;margin:0}.mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #adb7ac}.mode-tab{height:48px;display:flex;align-items:center;gap:11px;text-align:left;background:none;border:0;border-bottom:2px solid transparent;color:#7a847c;font:500 14px var(--display);cursor:pointer;padding:0 10px}.mode-tab>span{font-size:9px;color:#929b92}.mode-tab b{margin-left:auto;font-size:13px;font-weight:400;opacity:0}.mode-tab.active{color:var(--ink);border-color:var(--green)}.mode-tab.active>span{color:var(--green)}.mode-tab.active b{opacity:1}.hint{grid-column:2;margin:-25px 0 0 10px;color:#758078;font:11px var(--mono)}footer{min-height:64px;border-top:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;color:#7b857c;font-size:9px}.toast{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#294335;color:#e5e9dd;padding:7px 11px;font:8px var(--mono);z-index:3;animation:fade 2s forwards}@keyframes fade{0%,75%{opacity:1}100%{opacity:0}}.sms-compose{padding-top:7px}.sms-label{font-size:8px;opacity:.72;margin-bottom:4px}.sms-text{font-size:10px;line-height:1.35;min-height:48px;overflow-wrap:anywhere;white-space:pre-wrap}.sms-count{font-size:8px;opacity:.7}.sms-actions{display:flex;gap:12px;margin-top:8px;font-size:8px}.sms-actions button{background:none;border:1px solid #567156;color:var(--lcd-ink);font:8px var(--mono);padding:3px 6px;cursor:pointer}.ring-screen{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px}.ring-title{font-size:10px}.ring-sub{font-size:8px;opacity:.75}.bars{height:48px;display:flex;align-items:center;gap:3px}.bars i{display:block;width:4px;height:5px;background:var(--lcd-ink);transition:height .1s}.ring-screen.playing .bars i{animation:bars .55s ease-in-out infinite alternate}.ring-screen.playing .bars i:nth-child(3n){animation-delay:.15s}.ring-screen.playing .bars i:nth-child(2n){animation-delay:.3s}@keyframes bars{to{height:var(--h,22px)}}.snake-info{display:flex;justify-content:space-between;font-size:8px;padding:6px 3px}.snake-info b{font-weight:400}.sms-preview{font-size:8px;opacity:.8;max-height:38px;overflow:hidden;white-space:pre-wrap}.screen-view .game-canvas{position:absolute;left:0;right:0;top:17px;width:100%;height:calc(100% - 17px)}
++@media(max-width:850px){.page{padding:0 5vw}.intro{padding-left:2%;padding-right:2%;gap:2vw;min-height:620px}.side-note{right:-2%;font-size:8px}.phone{transform:scale(.92)}.experience{padding-left:2%;padding-right:2%}.intro h1{font-size:clamp(50px,7vw,72px)}}
++@media(max-width:620px){.page{padding:0 22px}.topline{height:66px}.edition{font-size:8px}.intro{display:flex;flex-direction:column;align-items:stretch;padding:46px 0 30px;gap:28px}.intro-copy{padding:0}.intro h1{font-size:58px}.intro-note{margin:20px 0 23px;font-size:13px}.feature-list{gap:13px;font-size:8px;padding-top:13px}.device-stage{width:100%;max-width:420px}.phone{transform:none;width:min(100%,320px);min-height:550px}.screen-window{height:161px}.nav-row{height:76px}.keypad{gap:7px 10px}.keypad button{height:36px}.side-note{display:none}.stage-label{font-size:8px}.stage-foot{font-size:8px}.experience{display:block;padding:32px 0}.experience h2{font-size:26px}.mode-tabs{margin-top:23px}.mode-tab{padding:0 4px;gap:6px;font-size:12px}.hint{margin:12px 2px 0;font-size:9px;line-height:1.5}footer{min-height:60px;gap:8px;font-size:7px}footer span:nth-child(2){display:none}}
++@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important}}

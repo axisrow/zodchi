@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101510">
+  <title>Nokia 3310 — телефон вне времени</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar"><a class="wordmark" href="#home"><span class="mark">N</span> NOKIA</a><span class="edition">A CLASSIC, REIMAGINED <i></i> WEB EDITION</span><a class="top-link" href="#phone">THE 3310 <span>↘</span></a></header>
+  <main id="app">
+    <section class="hero" id="home">
+      <div class="hero-copy"><p class="eyebrow"><b>01</b> / A LITTLE PIECE OF HISTORY</p><h1>Small phone.<br><em>Big memories.</em></h1><p class="intro">Помните тот самый момент, когда<br>«ещё одну партию»?</p><div class="hero-note"><span class="note-line"></span><span>THE PHONE THAT STARTED IT ALL</span></div></div>
+      <div class="product-stage" id="phone">
+        <div class="stage-glow"></div><span class="stage-label label-top">EST. 2000</span><span class="stage-label label-side">MODEL 3310&nbsp; / &nbsp;CLASSIC</span>
+        <div class="phone-shell">
+          <div class="phone-top"><div class="speaker"></div><span class="ir-dot"></span><div class="status-lights"><i></i><i></i></div></div>
+          <div class="brand">NOKIA</div>
+          <div class="screen-frame"><div class="lcd" id="lcd"><div class="lcd-top"><span id="clock">09:41</span><span class="signal">▂▄▆ <span>▰</span></span></div><div class="screen-content" id="screen-content"></div><div class="lcd-bottom"><span id="left-soft">Menu</span><span id="right-soft">Names</span></div></div></div>
+          <div class="controls"><div class="soft-row"><button class="soft" id="soft-left" aria-label="Левая клавиша">◀</button><button class="nav-key" id="nav" aria-label="Выбор">↕</button><button class="soft" id="soft-right" aria-label="Правая клавиша">▶</button></div><div class="keypad" aria-label="Клавиатура телефона">
+            <button data-key="1"><strong>1</strong><small>.,?!</small></button><button data-key="2"><strong>2</strong><small>ABC</small></button><button data-key="3"><strong>3</strong><small>DEF</small></button>
+            <button data-key="4"><strong>4</strong><small>GHI</small></button><button data-key="5"><strong>5</strong><small>JKL</small></button><button data-key="6"><strong>6</strong><small>MNO</small></button>
+            <button data-key="7"><strong>7</strong><small>PQRS</small></button><button data-key="8"><strong>8</strong><small>TUV</small></button><button data-key="9"><strong>9</strong><small>WXYZ</small></button>
+            <button data-key="*"><strong>*</strong><small>+</small></button><button data-key="0"><strong>0</strong><small>␣</small></button><button data-key="#"><strong>#</strong><small></small></button>
+          </div><div class="bottom-keys"><button class="call-key" aria-label="Вызов">⌕</button><span>●</span><button class="end-key" aria-label="Завершить">◉</button></div></div>
+        </div><span class="stage-label label-bottom">30 HOURS OF TALK TIME <b>✳</b></span>
+      </div>
+      <div class="hero-index"><span>01</span><span class="index-rule"></span><span>03</span></div>
+      <div class="scroll-hint"><span>SCROLL TO EXPLORE</span><b>↓</b></div>
+    </section>
+    <section class="features" id="explore"><div class="section-heading"><p class="eyebrow"><b>02</b> / BUILT DIFFERENT</p><h2>Three little<br><em>time machines.</em></h2></div><div class="feature-list">
+      <button class="feature-card active" data-mode="snake"><span class="card-index">01 — THE GAME</span><span class="feature-icon snake-icon">↝</span><span class="card-title">Snake</span><span class="card-desc">Just one more try.</span><span class="card-arrow">↗</span></button>
+      <button class="feature-card" data-mode="sms"><span class="card-index">02 — THE MESSAGE</span><span class="feature-icon sms-icon">✉</span><span class="card-title">SMS</span><span class="card-desc">Say it in 160.</span><span class="card-arrow">↗</span></button>
+      <button class="feature-card" data-mode="ringtone"><span class="card-index">03 — THE SOUND</span><span class="feature-icon ring-icon">♫</span><span class="card-title">Nokia tune</span><span class="card-desc">You know the one.</span><span class="card-arrow">↗</span></button>
+    </div></section>
+    <footer><span>BUILT TO LAST. BUILT TO PLAY.</span><span>3310 <b>✳</b> ALWAYS ICONIC</span><span>SCROLL LESS. LIVE MORE.</span></footer>
+  </main>
+</body>
+</html>

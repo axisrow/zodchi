@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at center,#40534e,#15201d 75%);font-family:Arial,sans-serif;color:#14251e}.phone-shell{width:min(360px,94vw);padding:18px 22px 24px;background:linear-gradient(115deg,#d8d1b5,#a9a58d 45%,#e0d9bd);border:3px solid #797b68;border-radius:38px 38px 48px 48px;box-shadow:inset 4px 4px 8px #f4edcf,8px 18px 30px #0008}.phone-header{display:flex;justify-content:space-between;align-items:center;margin:0 10px 12px;color:#28352d}.brand{font-weight:900;font-size:23px;letter-spacing:2px;font-style:italic}.signal{font-size:12px}.screen{padding:10px;background:#252b24;border-radius:13px 13px 24px 24px;box-shadow:inset 0 0 8px #000}.status{display:flex;justify-content:space-between;background:#a5b88a;padding:3px 8px;font:11px monospace}.display{height:300px;overflow:auto;background:#a5b88a;padding:8px 10px;font-family:monospace;text-align:center}.display h1{font-size:17px;margin:2px 0 5px}canvas{display:block;max-width:100%;margin:auto;border:1px solid #56664a;image-rendering:pixelated}#snake{width:168px;height:112px;background:#bfce9d}#game-status{margin:4px;font-size:11px}.controls{display:flex;justify-content:center;gap:6px}.display button{border:1px solid #607253;border-radius:4px;background:#d0d9b2;color:#253322;padding:4px 8px;font:11px monospace;cursor:pointer}.dpad{margin:6px auto;display:grid;justify-items:center;gap:2px}.dpad div{display:flex;gap:4px}label{display:block;text-align:left;font-size:12px;font-weight:bold;margin-top:6px}textarea{width:100%;height:44px;resize:none;background:#d3deb4;border:1px solid #6b795c;font:12px monospace;padding:4px}.sms-info{text-align:right;font-size:10px;margin-bottom:4px}#ring{width:100%}#visualizer{margin-top:5px;width:168px;height:32px;background:#bdca9d}footer{display:flex;justify-content:space-between;padding:5px 8px;color:#d4dec1;font-size:10px}.keypad{padding:13px 8px 0;display:grid;justify-items:center;gap:12px}.nav-key{width:66px;height:30px;border:0;border-radius:16px;background:linear-gradient(#647067,#303a34);color:#e6e2ce;font-size:18px;box-shadow:0 3px 2px #5d5c4c}.number-keys{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.number-keys button{height:34px;border:0;border-radius:16px;background:linear-gradient(#59645b,#303a34);color:#eee9d5;font-size:17px;font-weight:bold;box-shadow:0 3px 2px #77735e}.number-keys small{margin-left:5px;font-size:7px;color:#c1c6b3}@media(max-height:700px){body{padding:10px}.phone-shell{transform:scale(.88)}}
+
+</style>
+  <script>
+const canvas=document.getElementById('snake'),ctx=canvas.getContext('2d'),status=document.getElementById('game-status');const size=8,cols=21,rows=14;let snake,food,dir,nextDir,timer,playing=false,score=0;function reset(){snake=[{x:10,y:7},{x:9,y:7},{x:8,y:7}];food={x:15,y:7};dir={x:1,y:0};nextDir=dir;score=0;draw()}function draw(){ctx.fillStyle='#bfce9d';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#334a35';snake.forEach(p=>ctx.fillRect(p.x*size,p.y*size,size-1,size-1));ctx.fillStyle='#667a3c';ctx.fillRect(food.x*size,food.y*size,size-1,size-1)}function tick(){dir=nextDir;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.y<0||head.x>=cols||head.y>=rows||snake.some(p=>p.x===head.x&&p.y===head.y)){playing=false;clearInterval(timer);status.textContent=`Игра окончена · ${score}`;return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){score++;food={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)}}else snake.pop();status.textContent=`Счёт: ${score}`;draw()}document.getElementById('start').onclick=()=>{if(!playing){reset();playing=true;status.textContent='Счёт: 0';clearInterval(timer);timer=setInterval(tick,150)}};document.getElementById('pause').onclick=()=>{playing=!playing;clearInterval(timer);if(playing)timer=setInterval(tick,150);status.textContent=playing?'Игра продолжается':'Пауза'};function turn(d){const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}},n=dirs[d];if(n.x!==-dir.x||n.y!==-dir.y)nextDir=n}document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>turn(b.dataset.dir));document.addEventListener('keydown',e=>{const d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];if(d){e.preventDefault();turn(d)}});reset();const sms=document.getElementById('sms');sms.oninput=()=>document.getElementById('count').textContent=sms.value.length;const vc=document.getElementById('visualizer'),vctx=vc.getContext('2d');let audio,playingTone=false,anim;function bars(t){vctx.clearRect(0,0,vc.width,vc.height);vctx.fillStyle='#3d573b';for(let i=0;i<14;i++){const h=4+Math.abs(Math.sin(t/150+i*1.7))*23;vctx.fillRect(i*12+2,30-h,7,h)}if(playingTone)anim=requestAnimationFrame(bars)}document.getElementById('ring').onclick=()=>{if(playingTone){playingTone=false;cancelAnimationFrame(anim);if(audio)audio.close();return}audio=new(window.AudioContext||window.webkitAudioContext)();playingTone=true;bars(0);const notes=[659,587,523,587,659,659,659,587,587,587,659,784,784];notes.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.035,audio.currentTime+i*.22);g.gain.setValueAtTime(0,audio.currentTime+i*.22+.18);o.connect(g);g.connect(audio.destination);o.start(audio.currentTime+i*.22);o.stop(audio.currentTime+i*.22+.2)});setTimeout(()=>{playingTone=false;cancelAnimationFrame(anim);audio.close()},notes.length*220)}
+
+</script>
+</head>
+<body>
+  <main id="app" class="phone-shell" aria-label="Nokia 3310">
+  <header class="phone-header"><span class="brand">NOKIA</span><span class="signal">▂ ▄ ▆</span></header>
+  <section class="screen" aria-label="Экран телефона">
+    <div class="status"><span>▰▰▰</span><span>12:00</span><span>▰</span></div>
+    <div class="display" id="display">
+      <h1>Змейка</h1>
+      <canvas id="snake" width="168" height="112" aria-label="Игровое поле Змейки"></canvas>
+      <p id="game-status">Нажмите «Старт»</p>
+      <div class="controls"><button id="start">Старт</button><button id="pause">Пауза</button></div>
+      <div class="dpad"><button data-dir="up" aria-label="Вверх">▲</button><div><button data-dir="left" aria-label="Влево">◀</button><button data-dir="down" aria-label="Вниз">▼</button><button data-dir="right" aria-label="Вправо">▶</button></div></div>
+      <label for="sms">SMS</label><textarea id="sms" maxlength="160" placeholder="Введите сообщение"></textarea><div class="sms-info"><span id="count">0</span>/160</div>
+      <button id="ring">Классический рингтон: воспроизвести</button>
+      <canvas id="visualizer" width="168" height="32" aria-label="Визуализатор рингтона"></canvas>
+    </div>
+    <footer><span>Меню</span><span>Назад</span></footer>
+  </section>
+  <div class="keypad" aria-label="Клавиатура телефона">
+    <button class="nav-key" aria-label="Выбрать">●</button>
+    <div class="number-keys">${['1','2','3','4','5','6','7','8','9','*','0','#'].map((key, i) => `<button>${key}<small>${['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ','','+',''][i]}</small></button>`).join('')}</div>
+  </div>
+</main>
+</body>
+</html>

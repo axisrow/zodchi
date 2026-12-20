@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101619">
+  <title>Nokia 3310 — телефон, который всё помнит</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <header class="topbar"><a class="wordmark" href="#home" aria-label="Nokia 3310, наверх"><span class="nokia-mark">NOKIA</span><span class="wordmark-dot">●</span></a><span class="top-caption">THE PHONE THAT STARTED IT ALL</span><span class="top-index">EST. 2000&nbsp; / &nbsp;01—03</span></header>
+    <section class="hero" id="home">
+      <div class="hero-copy"><div class="eyebrow"><i></i> REWIND TO 2000</div><h1>Легенда,<br>которая <em>выжила.</em></h1><p>Пока смартфоны спешат в будущее, мы ненадолго вернулись туда, где одного заряда хватало на неделю, а сообщение стоило целого предложения.</p><div class="hero-links"><a class="cta" href="#experience">Исследовать телефон <span>↓</span></a><span class="micro-note">◆ &nbsp; 3310. ПРОСТО РАБОТАЕТ.</span></div></div>
+      <div class="phone-wrap" aria-label="Интерактивный телефон Nokia 3310">
+        <div class="phone-shadow"></div><div class="phone">
+          <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div><div class="brand">NOKIA</div>
+          <div class="screen-frame"><div class="screen" id="screen"><div class="screen-top"><span>▰ <span id="battery">100%</span></span><span>◉ ◉</span></div><div class="screen-content" id="screen-content"></div><div class="screen-foot"><span>01:33</span><span>▮ ▮ ▮</span></div></div></div>
+          <div class="softkeys"><button data-key="back" aria-label="Назад">◀</button><button data-key="select" aria-label="Выбрать">OK</button><button data-key="back" aria-label="Назад">▶</button></div>
+          <div class="nav-pad"><button class="nav-up" data-key="up" aria-label="Вверх">▲</button><button class="nav-left" data-key="left" aria-label="Влево">◀</button><button class="nav-center" data-key="select" aria-label="Выбрать">●</button><button class="nav-right" data-key="right" aria-label="Вправо">▶</button><button class="nav-down" data-key="down" aria-label="Вниз">▼</button></div>
+          <div class="keypad" id="keypad"></div><div class="phone-bottom"><span>◌</span><span>3310</span><span>◌</span></div>
+        </div><span class="float-tag tag-left">NO APPS.<br>NO PROBLEM.</span><span class="float-tag tag-right">SERPENT<br>IS WAITING ↗</span>
+      </div>
+      <div class="hero-foot"><span>01 &nbsp; / &nbsp; ДИЗАЙН, КОТОРЫЙ НЕ НУЖНО ОБЪЯСНЯТЬ</span><span>ПРОКРУТИТЕ, ЧТОБЫ ВСПОМНИТЬ ↓</span></div>
+    </section>
+    <section class="intro" id="experience"><div class="section-label">01 / THE GOOD OLD DAYS</div><div><h2>Интернет подождёт.<br><em>Тут есть дела.</em></h2><p>Три вещи, ради которых мы всё ещё скучаем. Никаких обновлений — только ваши пальцы и немного свободного времени.</p></div><div class="intro-meta"><span>3 МИНИ-ПРИКЛЮЧЕНИЯ</span><span>~ 2000 КБ ВОСПОМИНАНИЙ</span></div></section>
+    <section class="features"><article class="feature feature-game"><div class="feature-top"><span>01 — ARCADE</span><span>↑ ↓ ← →</span></div><div class="feature-art snake-art"><div class="pixel-score">SCORE <b id="card-score">0000</b></div><div class="snake-grid" id="snake-preview"></div><span class="art-label">1998—∞</span></div><div class="feature-info"><div><h3>Змейка</h3><p>Ешь яблоки. Не ешь себя.</p></div><button class="round-play" data-action="snake" aria-label="Играть в Змейку">↗</button></div></article>
+      <article class="feature feature-sms"><div class="feature-top"><span>02 — MESSAGING</span><span>160 ЗНАКОВ</span></div><div class="feature-art sms-art"><span class="sms-time">12:04</span><div class="bubble">Ты где?<br>Мы уже у подъезда.</div><span class="bubble-reply">Иду! ↓</span><span class="sms-stamp">Т9<br>OFF</span></div><div class="feature-info"><div><h3>SMS</h3><p>Коротко. По делу. До 160.</p></div><button class="round-play" data-action="sms" aria-label="Написать SMS">↗</button></div></article>
+      <article class="feature feature-tune"><div class="feature-top"><span>03 — INCOMING CALL</span><span>RINGTONE #01</span></div><div class="feature-art tune-art"><span class="tune-note n1">♪</span><span class="tune-note n2">♫</span><span class="tune-note n3">♪</span><div class="wave" id="wave"></div><span class="tune-title">Nokia Tune</span><span class="tune-sub">GRAN VALS · 1902</span></div><div class="feature-info"><div><h3>Рингтон</h3><p>Услышал — узнал.</p></div><button class="round-play tune-play" data-action="tune" aria-label="Слушать рингтон">▶</button></div></article></section>
+    <section class="quote"><span>«</span><p>Connecting people.<br><em>Остальное — детали.</em></p><span class="quote-credit">NOKIA · 3310</span></section>
+    <footer><span class="footer-mark">NOKIA</span><span>СДЕЛАНО, ЧТОБЫ ПОМНИТЬ.</span><span>БЕЗ ТРЕСКА ЭКРАНА · 2000—2025</span></footer>
+    <div class="modal" id="modal" aria-hidden="true"><div class="modal-card"><button class="modal-close" aria-label="Закрыть">×</button><div id="modal-body"></div></div></div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101619">
+  <title>Nokia 3310 — pocket classics</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="experience" id="app">
+    <header class="topline">
+      <a class="wordmark" href="#home" aria-label="Nokia 3310, на главный экран">
+        <span class="wordmark-mark" aria-hidden="true">N</span>
+        <span>NOKIA<span class="wordmark-dot">.</span></span>
+      </a>
+      <span class="topline-note">Легенда всегда на связи <i></i></span>
+      <span class="edition">3310 / 2000—∞</span>
+    </header>
+
+    <section class="stage" aria-label="Интерактивный телефон Nokia 3310">
+      <div class="device-wrap">
+        <div class="device-shadow"></div>
+        <article class="phone" aria-label="Телефон Nokia 3310">
+          <div class="phone-ridge ridge-top"></div>
+          <div class="phone-top">
+            <div class="ir-port"></div>
+            <div class="speaker" aria-label="Динамик"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="nokia-logo">NOKIA</span>
+          </div>
+          <div class="screen-frame">
+            <div class="screen-bezel-label"><span>3310</span><span>MONOCHROME</span></div>
+            <div class="display" id="phone-display" aria-live="polite">
+              <div class="display-status"><span class="signal"><i></i><i></i><i></i><i></i><i></i></span><span class="status-network">NOKIA</span><time id="phone-clock">12:00</time><span class="battery"><i></i></span></div>
+              <div class="screen-content" id="screen-content"></div>
+              <div class="screen-softkeys"><span id="soft-left">Меню</span><span id="soft-right">Имена</span></div>
+            </div>
+          </div>
+          <div class="nav-area">
+            <button class="softkey soft-left" data-action="back" aria-label="Назад">◀</button>
+            <div class="dpad" role="group" aria-label="Навигация">
+              <button class="dpad-up" data-action="up" aria-label="Вверх">▲</button>
+              <button class="dpad-left" data-action="left" aria-label="Влево">◀</button>
+              <button class="dpad-select" data-action="select" aria-label="Выбрать"><span>OK</span></button>
+              <button class="dpad-right" data-action="right" aria-label="Вправо">▶</button>
+              <button class="dpad-down" data-action="down" aria-label="Вниз">▼</button>
+            </div>
+            <button class="softkey soft-right" data-action="select" aria-label="Выбрать">▶</button>
+          </div>
+          <div class="keypad" aria-label="Клавиатура телефона">
+            <button class="phone-key" data-key="1"><b>1</b><small>.,?!</small></button>
+            <button class="phone-key" data-key="2"><b>2</b><small>ABC</small></button>
+            <button class="phone-key" data-key="3"><b>3</b><small>DEF</small></button>
+            <button class="phone-key" data-key="4"><b>4</b><small>GHI</small></button>
+            <button class="phone-key" data-key="5"><b>5</b><small>JKL</small></button>
+            <button class="phone-key" data-key="6"><b>6</b><small>MNO</small></button>
+            <button class="phone-key" data-key="7"><b>7</b><small>PQRS</small></button>
+            <button class="phone-key" data-key="8"><b>8</b><small>TUV</small></button>
+            <button class="phone-key" data-key="9"><b>9</b><small>WXYZ</small></button>
+            <button class="phone-key key-star" data-key="*"><b>✳</b><small>+</small></button>
+            <button class="phone-key" data-key="0"><b>0</b><small>␣</small></button>
+            <button class="phone-key key-hash" data-key="#"><b>#</b><small>ABC</small></button>
+          </div>
+          <div class="phone-foot"><span>CLASSIC / SOLID / SIMPLE</span><span>MADE TO LAST</span></div>
+          <div class="phone-ridge ridge-bottom"></div>
+        </article>
+      </div>
+
+      <aside class="console">
+        <div class="intro">
+          <div class="eyebrow"><span class="live-dot"></span> КАРМАННОЕ ВРЕМЯ</div>
+          <h1>Ничего лишнего.<br><em>Всё знакомое.</em></h1>
+          <p>Пиксельный экран, быстрый набор и та самая мелодия. Возьмите легенду в руки — или просто нажмите.</p>
+        </div>
+
+        <div class="quick-launch" aria-label="Открыть приложение">
+          <button class="launch-card snake-launch" data-open="snake">
+            <span class="launch-icon snake-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span><small>ИГРА / 01</small><strong>Змейка</strong></span>
+            <span class="launch-arrow">↗</span>
+          </button>
+          <button class="launch-card sms-launch" data-open="sms">
+            <span class="launch-icon sms-icon" aria-hidden="true">✉</span>
+            <span><small>СООБЩЕНИЕ / 02</small><strong>Новое SMS</strong></span>
+            <span class="launch-arrow">↗</span>
+          </button>
+        </div>
+
+        <section class="composer panel" aria-labelledby="sms-title">
+          <div class="panel-heading">
+            <div><span class="panel-kicker">КОРОТКО И ПО ДЕЛУ</span><h2 id="sms-title">Составить SMS</h2></div>
+            <span class="panel-badge">SMS <b>160</b></span>
+          </div>
+          <label class="sr-only" for="sms-input">Текст сообщения</label>
+          <textarea id="sms-input" maxlength="160" placeholder="Напишите что-нибудь тёплое…" spellcheck="false"></textarea>
+          <div class="composer-bottom">
+            <span class="sms-hint"><span>↵</span> Текст появится и на экране телефона</span>
+            <span class="counter"><b id="sms-count">0</b> / 160</span>
+          </div>
+        </section>
+
+        <section class="ring-panel panel" aria-labelledby="ring-title">
+          <div class="panel-heading ring-heading">
+            <div><span class="panel-kicker">ВХОДЯЩИЙ ВЫЗОВ / 03</span><h2 id="ring-title">Nokia Tune</h2></div>
+            <button class="play-button" id="ring-toggle" aria-label="Воспроизвести рингтон"><span class="play-symbol">▶</span></button>
+          </div>
+          <div class="wavebox"><canvas id="ring-wave" width="480" height="70" aria-label="Визуализация рингтона"></canvas><span class="wave-time" id="ring-time">0:00</span></div>
+          <div class="ring-meta"><span><i class="ring-led"></i> МЕЛОДИЯ СОЕДИНЯЕТ</span><span>MONO / 1994</span></div>
+        </section>
+
+        <footer class="console-footer"><span>ЗВУК ПОЯВИТСЯ ПОСЛЕ НАЖАТИЯ</span><span>● ● ●</span></footer>
+      </aside>
+    </section>
+    <div class="bottom-line"><span>СОЗДАНО ДЛЯ ТЕХ, КТО ПОМНИТ</span><span class="bottom-line-center">ПРОСТО СВЯЗЬ.</span><span>© NOKIA 3310 EXPERIENCE</span></div>
+  </main>
+</body>
+</html>

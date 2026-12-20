@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8e5dc">
+  <title>Nokia 3310 — телефон, который всё помнит</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="stage">
+    <header class="intro">
+      <a class="wordmark" href="#home" aria-label="Nokia 3310, главная"><span class="nokia-mark">N</span> NOKIA</a>
+      <p class="edition">CLASSIC · 2000</p>
+    </header>
+
+    <section class="experience" aria-label="Интерактивный Nokia 3310">
+      <aside class="side-note note-left"><span class="note-index">01 / 03</span><strong>Остаться<br>на связи.</strong><span>160 символов<br>и ни одного лишнего.</span></aside>
+
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="earpiece"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="brand">NOKIA</div>
+          <div class="screen-frame">
+            <div class="screen-glass">
+              <div class="screen-top"><span id="status-label">NOKIA</span><span id="clock">12:00</span></div>
+              <div id="screen" class="screen" aria-live="polite"></div>
+              <div class="soft-labels"><button id="soft-left" type="button">Меню</button><button id="soft-right" type="button">Выход</button></div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="soft-key" id="left-key" aria-label="Левая клавиша">●</button>
+            <div class="nav-pad" aria-label="Навигация">
+              <button class="nav up" data-dir="up" aria-label="Вверх">▲</button>
+              <button class="nav left" data-dir="left" aria-label="Влево">◀</button>
+              <button class="nav select" id="select-key" aria-label="Выбрать">OK</button>
+              <button class="nav right" data-dir="right" aria-label="Вправо">▶</button>
+              <button class="nav down" data-dir="down" aria-label="Вниз">▼</button>
+            </div>
+            <button class="soft-key" id="right-key" aria-label="Правая клавиша">●</button>
+          </div>
+
+          <div class="keypad" aria-label="Клавиатура телефона">
+            <button data-key="1"><b>1</b><small>.,?!</small></button>
+            <button data-key="2"><b>2</b><small>ABC</small></button>
+            <button data-key="3"><b>3</b><small>DEF</small></button>
+            <button data-key="4"><b>4</b><small>GHI</small></button>
+            <button data-key="5"><b>5</b><small>JKL</small></button>
+            <button data-key="6"><b>6</b><small>MNO</small></button>
+            <button data-key="7"><b>7</b><small>PQRS</small></button>
+            <button data-key="8"><b>8</b><small>TUV</small></button>
+            <button data-key="9"><b>9</b><small>WXYZ</small></button>
+            <button data-key="*"><b>*</b><small>+</small></button>
+            <button data-key="0"><b>0</b><small>␣</small></button>
+            <button data-key="#"><b>#</b><small></small></button>
+          </div>
+          <div class="chin"><span>3310</span><span class="chin-dot">●</span></div>
+        </div>
+      </div>
+
+      <aside class="side-note note-right"><span class="note-index">RINGTONE / 01</span><strong>Звук<br>эпохи.</strong><span>Нажми play.<br>Сразу узнаешь.</span></aside>
+    </section>
+
+    <footer class="footer"><span>РАЗГОВОРЫ БЕЗ КОНЦА</span><span class="footer-line"></span><span>ИГРА · СООБЩЕНИЕ · МЕЛОДИЯ</span></footer>
+  </main>
+</body>
+</html>

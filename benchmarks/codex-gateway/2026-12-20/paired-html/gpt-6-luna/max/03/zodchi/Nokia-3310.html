@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #17231d;
+  --muted: #607066;
+  --lcd: #b9cf86;
+  --lcd-dark: #193b27;
+  --shell: #273139;
+  --lime: #d7ef9a;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 290px;
+  background: radial-gradient(circle at 50% 0, #f8fbf2, #e4ecdc 58%, #d7e2d1);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+#app { width: min(100% - 32px, 980px); margin: 0 auto; padding: 38px 0 52px; }
+.intro { max-width: 650px; margin: 0 auto 28px; text-align: center; }
+.eyebrow { margin: 0 0 8px; color: #4c7053; font-size: .73rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+.intro h1 { margin: 0; color: #1c3325; font-size: clamp(2.4rem, 8vw, 4.2rem); letter-spacing: -.07em; line-height: 1; }
+.intro h1 span { color: #6b8b4e; }
+.intro > p:last-child { max-width: 510px; margin: 14px auto 0; color: var(--muted); line-height: 1.55; }
+.phone {
+  position: relative;
+  width: min(100%, 390px);
+  margin: 0 auto;
+  padding: 23px 24px 24px;
+  overflow: hidden;
+  border: 1px solid #11181d;
+  border-radius: 37px;
+  background: linear-gradient(145deg, #39434a, #20282e 60%, #171e23);
+  box-shadow: 0 24px 48px #29382c35, inset 0 2px 2px #ffffff18, inset 0 -7px 12px #00000035;
+}
+.speaker { display: flex; justify-content: center; gap: 5px; height: 9px; margin: 0 auto 10px; }
+.speaker i { width: 23px; height: 5px; border-radius: 8px; background: #101619; box-shadow: inset 0 1px 2px #000; }
+.brand { margin: 0 0 16px; color: #d1d6d4; font-size: 1.2rem; font-weight: 900; letter-spacing: .23em; text-align: center; text-shadow: 0 1px 2px #000; }
+.brand small { display: block; margin-top: 2px; color: #8d9996; font-size: .48rem; letter-spacing: .3em; }
+.screen-frame { padding: 9px; border: 1px solid #0e1417; border-radius: 10px; background: #11191b; box-shadow: inset 0 2px 6px #000a, 0 1px 1px #ffffff14; }
+.screen-glass { padding: 7px 9px 5px; border: 1px solid #637856; border-radius: 4px; background: var(--lcd); box-shadow: inset 0 0 22px #586f3c38; }
+.screen-status, .screen-footer { display: flex; align-items: center; justify-content: space-between; color: #23432b; font-family: 'Courier New', monospace; font-size: .68rem; font-weight: 700; }
+.screen-status { height: 17px; padding: 0 2px 4px; }
+.signal { letter-spacing: .1em; }
+.display {
+  min-height: 278px;
+  max-height: 350px;
+  overflow-y: auto;
+  padding: 11px 9px 8px;
+  border: 1px solid #6f8851;
+  background-color: #b9cf86;
+  background-image: linear-gradient(#1b452008 1px, transparent 1px), linear-gradient(90deg, #1b452008 1px, transparent 1px);
+  background-size: 5px 5px;
+  color: var(--lcd-dark);
+  font-family: 'Courier New', Courier, monospace;
+  image-rendering: pixelated;
+  scrollbar-color: #6a8451 #aec57d;
+  scrollbar-width: thin;
+}
+.screen-footer { height: 18px; padding: 3px 2px 0; font-size: .58rem; letter-spacing: .08em; }
+.softkeys { display: flex; justify-content: space-between; margin: 9px 2px 12px; }
+.softkey { min-width: 73px; padding: 6px 12px; border: 0; border-radius: 5px; background: linear-gradient(#52616a, #303b42); color: #f0f3ee; font-size: .72rem; font-weight: 750; box-shadow: 0 3px 0 #11181b; }
+.softkey:active, .key:active, .app-nav button:active { transform: translateY(2px); }
+.app-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 15px; }
+.app-nav button { display: grid; gap: 2px; justify-items: center; padding: 7px 2px; border: 1px solid #11181d; border-radius: 8px; background: linear-gradient(#46535b, #303a41); color: #e7ece8; box-shadow: 0 3px 0 #11181b; }
+.app-nav button[aria-pressed='true'] { border-color: #9dbb75; background: linear-gradient(#829d62, #536d43); color: #fff; }
+.app-nav button span { font-size: 1.1rem; line-height: 1; }
+.app-nav button small { font-size: .64rem; font-weight: 700; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 11px; max-width: 255px; margin: 0 auto; }
+.key { display: grid; min-height: 43px; align-content: center; justify-items: center; padding: 3px; border: 1px solid #182126; border-radius: 11px; background: linear-gradient(155deg, #53616a, #303b43 72%); color: #f3f5f2; box-shadow: 0 4px 0 #11181b, inset 0 1px 1px #ffffff29; }
+.key span { font-size: 1.05rem; font-weight: 800; line-height: 1; }
+.key small { min-height: 10px; color: #c4cfca; font-size: .48rem; letter-spacing: .06em; line-height: 1.1; }
+.phone-foot { display: flex; justify-content: space-between; margin: 17px 9px 0; color: #94a09b; font-size: .57rem; font-weight: 800; letter-spacing: .26em; }
+.phone-foot span:first-child, .phone-foot span:last-child { width: 35px; height: 3px; margin-top: 4px; border-radius: 3px; background: #141a1e; }
+.display button { border: 1px solid #36563a; border-radius: 3px; background: #24482f; color: #e1efc6; font-family: inherit; font-size: .72rem; font-weight: 700; }
+.display button:hover { background: #315d3d; }
+.display button:focus-visible, .softkey:focus-visible, .key:focus-visible, textarea:focus-visible { outline: 3px solid #e8f4bc; outline-offset: 2px; }
+.lcd-kicker { margin: 0 0 3px; font-size: .59rem; font-weight: 700; letter-spacing: .15em; }
+.display h2 { margin: 0 0 9px; font-size: 1.13rem; letter-spacing: -.04em; }
+.menu-list { display: grid; gap: 5px; }
+.menu-item { display: grid; grid-template-columns: 24px 1fr 12px; align-items: center; gap: 6px; width: 100%; padding: 7px 8px; text-align: left; }
+.menu-item .menu-icon { font-size: 1rem; text-align: center; }
+.menu-item b, .menu-item small { display: block; }
+.menu-item b { font-size: .78rem; }
+.menu-item small { margin-top: 1px; color: #c1d9a1; font-size: .59rem; }
+.menu-item .arrow { font-size: 1.15rem; text-align: right; }
+.screen-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 7px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; }
+.score-chip { padding: 3px 5px; border: 1px solid #65834e; background: #a9c477; font-size: .63rem; letter-spacing: 0; }
+.snake-canvas { display: block; width: min(100%, 200px); height: auto; margin: 0 auto 6px; border: 1px solid #66804d; image-rendering: pixelated; }
+.game-status { min-height: 17px; margin: 3px 0 6px; font-size: .66rem; font-weight: 700; text-align: center; }
+.game-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+.game-toolbar button, .sms-actions button, .tone-button { min-height: 29px; padding: 4px 9px; }
+.game-help { font-size: .56rem; }
+.dpad { display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 25px); gap: 2px; justify-content: center; margin: 7px auto 0; }
+.dpad button { padding: 0; font-size: .8rem; }
+.dpad-center { display: grid; place-items: center; font-size: .58rem; }
+.sms-label { display: block; margin: 0 0 5px; font-size: .72rem; font-weight: 700; }
+#sms-text { display: block; width: 100%; min-height: 100px; resize: vertical; padding: 8px; border: 1px solid #718a54; border-radius: 2px; background: #c8d99d; color: #183a26; font-family: 'Courier New', monospace; font-size: .76rem; line-height: 1.35; }
+.sms-meta { display: flex; justify-content: space-between; gap: 6px; margin: 5px 0 8px; font-size: .59rem; }
+.sms-actions { display: flex; gap: 7px; }
+.sms-note { margin-top: 8px; padding: 6px; border: 1px solid #6c854e; background: #c9d99d; font-size: .64rem; overflow-wrap: anywhere; }
+.sms-note p { margin: 4px 0 0; white-space: pre-wrap; }
+.tone-canvas { display: block; width: 100%; height: auto; margin: 9px 0 8px; border: 1px solid #66804d; background: #a9c477; image-rendering: pixelated; }
+.tone-copy { margin: 4px 0 8px; font-size: .65rem; line-height: 1.4; }
+.tone-button { width: 100%; }
+.tone-status { min-height: 16px; margin: 6px 0 0; font-size: .61rem; text-align: center; }
+.help-card { width: min(100%, 440px); margin: 22px auto 0; padding: 16px 19px; border: 1px solid #d0dccb; border-radius: 16px; background: #f5f8f1b8; box-shadow: 0 9px 22px #2635250b; }
+.help-card h2 { margin: 0 0 7px; font-size: 1rem; }
+.help-card p { margin: 5px 0; color: #526357; font-size: .84rem; line-height: 1.45; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 430px) {
+  #app { width: min(100% - 20px, 390px); padding-top: 25px; }
+  .phone { padding: 19px 17px 21px; border-radius: 31px; }
+  .display { min-height: 265px; padding: 9px 7px 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+</style>
+  <script>
+(() => {
+  const app = document.querySelector('#app');
+  if (!app) return;
+
+  app.innerHTML = `
+    <header class='intro'>
+      <p class='eyebrow'>КАРМАННЫЙ РЕТРО-ОПЫТ</p>
+      <h1>Nokia <span>3310</span></h1>
+      <p>Пиксельный экран, знакомые кнопки и три функции: Змейка, SMS и визуализация рингтона.</p>
+    </header>
+    <section class='phone' aria-label='Интерактивный телефон Nokia 3310'>
+      <div class='speaker' aria-hidden='true'><i></i><i></i><i></i><i></i><i></i></div>
+      <div class='brand'>NOKIA<small>3310</small></div>
+      <div class='screen-frame'>
+        <div class='screen-glass'>
+          <div class='screen-status'><span>3310</span><span class='signal' aria-label='Индикатор сигнала'>▂▄▆ ▰</span></div>
+          <div id='display' class='display' role='region' aria-live='polite' aria-label='Пиксельный экран телефона'></div>
+          <div class='screen-footer'><span id='screen-label'>ГЛАВНОЕ МЕНЮ</span><span aria-hidden='true'>●</span></div>
+        </div>
+      </div>
+      <div class='softkeys'>
+        <button type='button' class='softkey' data-view='home' aria-label='Главное меню'>Меню</button>
+        <button type='button' class='softkey' data-action='back'>Назад</button>
+      </div>
+      <nav class='app-nav' aria-label='Функции телефона'>
+        <button type='button' data-view='home' aria-pressed='false'><span aria-hidden='true'>⌂</span><small>Меню</small></button>
+        <button type='button' data-view='snake' aria-pressed='false'><span aria-hidden='true'>▦</span><small>Змейка</small></button>
+        <button type='button' data-view='sms' aria-pressed='false'><span aria-hidden='true'>✉</span><small>SMS</small></button>
+        <button type='button' data-view='ringtone' aria-pressed='false'><span aria-hidden='true'>♫</span><small>Рингтон</small></button>
+      </nav>
+      <div class='keypad' aria-label='Цифровая клавиатура'>
+        <button type='button' class='key' data-key='1'><span>1</span><small>.,?!</small></button>
+        <button type='button' class='key' data-key='2'><span>2</span><small>ABC</small></button>
+        <button type='button' class='key' data-key='3'><span>3</span><small>DEF</small></button>
+        <button type='button' class='key' data-key='4'><span>4</span><small>GHI</small></button>
+        <button type='button' class='key' data-key='5'><span>5</span><small>JKL</small></button>
+        <button type='button' class='key' data-key='6'><span>6</span><small>MNO</small></button>
+        <button type='button' class='key' data-key='7'><span>7</span><small>PQRS</small></button>
+        <button type='button' class='key' data-key='8'><span>8</span><small>TUV</small></button>
+        <button type='button' class='key' data-key='9'><span>9</span><small>WXYZ</small></button>
+        <button type='button' class='key' data-key='*'><span>*</span><small></small></button>
+        <button type='button' class='key' data-key='0'><span>0</span><small>+</small></button>
+        <button type='button' class='key' data-key='#'><span>#</span><small></small></button>
+      </div>
+      <div class='phone-foot' aria-hidden='true'><span></span><span>3310</span><span></span></div>
+    </section>
+    <aside class='help-card' aria-label='Подсказки по управлению'>
+      <h2>Управление</h2>
+      <p><strong>Змейка:</strong> стрелки клавиатуры или кнопки телефона 2, 4, 6 и 8.</p>
+      <p><strong>SMS:</strong> печатайте текст или добавляйте цифры клавишами телефона.</p>
+    </aside>`;
+
+  const display = document.querySelector('#display');
+  const screenLabel = document.querySelector('#screen-label');
+  const labels = { home: 'ГЛАВНОЕ МЕНЮ', snake: 'ИГРА', sms: 'СООБЩЕНИЕ', ringtone: 'МЕЛОДИЯ' };
+  const grid = { columns: 20, rows: 12, cell: 10 };
+  let view = 'home';
+  let draftSms = '';
+  let savedSms = '';
+  let smsStatus = '';
+  let game = {
+    snake: [{ x: 8, y: 6 }, { x: 7, y: 6 }, { x: 6, y: 6 }],
+    food: { x: 14, y: 6 },
+    direction: { x: 1, y: 0 },
+    nextDirection: { x: 1, y: 0 },
+    score: 0,
+    running: false,
+    over: false,
+    won: false
+  };
+  let toneRunning = false;
+  let toneIndex = 0;
+  let toneTimer = null;
+  let audioContext = null;
+  let activeOscillator = null;
+  const melody = [
+    { hz: 659.25, ms: 180 }, { hz: 587.33, ms: 180 }, { hz: 369.99, ms: 340 },
+    { hz: 415.30, ms: 340 }, { hz: 554.37, ms: 340 }, { hz: 493.88, ms: 340 },
+    { hz: 293.66, ms: 340 }, { hz: 329.63, ms: 500 }, { hz: 493.88, ms: 180 },
+    { hz: 440.00, ms: 180 }, { hz: 277.18, ms: 340 }, { hz: 329.63, ms: 340 },
+    { hz: 440.00, ms: 520 }
+  ];
+
+  function escapeHtml(value) {
+    return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function homeMarkup() {
+    return `<p class='lcd-kicker'>ГОТОВ К РАБОТЕ</p>
+      <h2>Чем займёмся?</h2>
+      <div class='menu-list'>
+        <button type='button' class='menu-item' data-view='snake'><span class='menu-icon' aria-hidden='true'>▦</span><span><b>Змейка</b><small>Пиксельная аркада</small></span><span class='arrow' aria-hidden='true'>›</span></button>
+        <button type='button' class='menu-item' data-view='sms'><span class='menu-icon' aria-hidden='true'>✉</span><span><b>Новое SMS</b><small>Составить сообщение</small></span><span class='arrow' aria-hidden='true'>›</span></button>
+        <button type='button' class='menu-item' data-view='ringtone'><span class='menu-icon' aria-hidden='true'>♫</span><span><b>Рингтон</b><small>Пиксельный визуализатор</small></span><span class='arrow' aria-hidden='true'>›</span></button>
+      </div>`;
+  }
+
+  function snakeMarkup() {
+    const status = game.won ? 'Поле заполнено!' : game.over ? 'Игра окончена' : game.running ? 'Игра идёт' : 'Нажмите старт или стрелку';
+    const buttonText = game.running ? 'Пауза' : game.over ? 'Заново' : 'Старт';
+    return `<div class='screen-heading'><span>ЗМЕЙКА</span><span class='score-chip'>СЧЁТ <b>${game.score}</b></span></div>
+      <canvas id='snake-canvas' class='snake-canvas' width='200' height='120' role='img' aria-label='Пиксельное поле игры Змейка'></canvas>
+      <p class='game-status'>${status}</p>
+      <div class='game-toolbar'><button type='button' data-action='game-toggle'>${buttonText}</button><span class='game-help'>Стрелки · 2/4/6/8</span></div>
+      <div class='dpad' aria-label='Направление движения'>
+        <span></span><button type='button' data-direction='up' aria-label='Вверх'>▲</button><span></span>
+        <button type='button' data-direction='left' aria-label='Влево'>◀</button><span class='dpad-center' aria-hidden='true'>●</span><button type='button' data-direction='right' aria-label='Вправо'>▶</button>
+        <span></span><button type='button' data-direction='down' aria-label='Вниз'>▼</button><span></span>
+      </div>`;
+  }
+
+  function smsMarkup() {
+    const note = smsStatus ? `<div class='sms-note' role='status'><b>${escapeHtml(smsStatus)}</b>${savedSms ? `<p>${escapeHtml(savedSms)}</p>` : ''}</div>` : '';
+    return `<div class='screen-heading'><span>НОВОЕ SMS</span><span>160</span></div>
+      <label class='sms-label' for='sms-text'>Текст сообщения</label>
+      <textarea id='sms-text' maxlength='160' placeholder='Напишите сообщение…'>${escapeHtml(draftSms)}</textarea>
+      <div class='sms-meta'><span>Максимум 160 символов</span><output id='sms-count'>${draftSms.length} / 160</output></div>
+      <div class='sms-actions'><button type='button' data-action='sms-finish'>Готово</button><button type='button' data-action='sms-clear'>Очистить</button></div>
+      ${note}`;
+  }
+
+  function ringtoneMarkup() {
+    return `<div class='screen-heading'><span>КЛАССИЧЕСКИЙ РИНГТОН</span></div>
+      <canvas id='tone-canvas' class='tone-canvas' width='240' height='76' role='img' aria-label='Пиксельная визуализация мелодии'></canvas>
+      <p class='tone-copy'>Визуализация классической мелодии Nokia. Нажмите, чтобы включить или остановить.</p>
+      <button type='button' class='tone-button' data-action='tone-toggle'>${toneRunning ? '■ Остановить' : '▶ Включить рингтон'}</button>
+      <p class='tone-status' role='status'>${toneRunning ? 'Рингтон звучит' : 'Ожидание запуска'}</p>`;
+  }
+
+  function render() {
+    screenLabel.textContent = labels[view];
+    document.querySelectorAll('[data-view]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.view === view));
+    });
+    if (view === 'home') display.innerHTML = homeMarkup();
+    if (view === 'snake') display.innerHTML = snakeMarkup();
+    if (view === 'sms') display.innerHTML = smsMarkup();
+    if (view === 'ringtone') display.innerHTML = ringtoneMarkup();
+    if (view === 'snake') drawSnake();
+    if (view === 'ringtone') drawTone();
+  }
+
+  function setView(nextView) {
+    if (!labels[nextView]) return;
+    if (view === 'snake' && nextView !== 'snake') game.running = false;
+    if (view === 'ringtone' && nextView !== 'ringtone') stopTone();
+    view = nextView;
+    render();
+  }
+
+  function resetGame(startNow) {
+    game = {
+      snake: [{ x: 8, y: 6 }, { x: 7, y: 6 }, { x: 6, y: 6 }],
+      food: { x: 14, y: 6 },
+      direction: { x: 1, y: 0 },
+      nextDirection: { x: 1, y: 0 },
+      score: 0,
+      running: Boolean(startNow),
+      over: false,
+      won: false
+    };
+  }
+
+  function randomFood() {
+    for (let attempt = 0; attempt < grid.columns * grid.rows; attempt += 1) {
+      const point = { x: Math.floor(Math.random() * grid.columns), y: Math.floor(Math.random() * grid.rows) };
+      if (!game.snake.some(part => part.x === point.x && part.y === point.y)) return point;
+    }
+    return null;
+  }
+
+  function drawSnake() {
+    const canvas = document.querySelector('#snake-canvas');
+    if (!canvas) return;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.fillStyle = '#b9cf86';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.strokeStyle = '#77945a55';
+    context.lineWidth = 1;
+    for (let x = 0; x <= grid.columns; x += 1) {
+      context.beginPath(); context.moveTo(x * grid.cell + .5, 0); context.lineTo(x * grid.cell + .5, canvas.height); context.stroke();
+    }
+    for (let y = 0; y <= grid.rows; y += 1) {
+      context.beginPath(); context.moveTo(0, y * grid.cell + .5); context.lineTo(canvas.width, y * grid.cell + .5); context.stroke();
+    }
+    context.fillStyle = '#244c31';
+    game.snake.forEach((part, index) => {
+      context.fillRect(part.x * grid.cell + 1, part.y * grid.cell + 1, grid.cell - 2, grid.cell - 2);
+      if (index === 0) {
+        context.fillStyle = '#d4eaa4';
+        context.fillRect(part.x * grid.cell + 6, part.y * grid.cell + 3, 2, 2);
+        context.fillStyle = '#244c31';
+      }
+    });
+    if (game.food) {
+      context.fillStyle = '#466d37';
+      context.fillRect(game.food.x * grid.cell + 2, game.food.y * grid.cell + 2, 6, 6);
+    }
+  }
+
+  function turn(dx, dy) {
+    if (game.over) resetGame(false);
+    const current = game.nextDirection;
+    if (dx === -current.x && dy === -current.y) return;
+    game.nextDirection = { x: dx, y: dy };
+    game.running = true;
+    render();
+  }
+
+  function stepGame() {
+    game.direction = game.nextDirection;
+    const head = game.snake[0];
+    const next = { x: head.x + game.direction.x, y: head.y + game.direction.y };
+    const eating = game.food && next.x === game.food.x && next.y === game.food.y;
+    const hitsBody = game.snake.some((part, index) => part.x === next.x && part.y === next.y && (eating || index < game.snake.length - 1));
+    if (next.x < 0 || next.y < 0 || next.x >= grid.columns || next.y >= grid.rows || hitsBody) {
+      game.running = false;
+      game.over = true;
+      render();
+      return;
+    }
+    game.snake.unshift(next);
+    if (eating) {
+      game.score += 10;
+      game.food = randomFood();
+      if (!game.food) { game.running = false; game.over = true; game.won = true; }
+      render();
+      return;
+    }
+    game.snake.pop();
+    drawSnake();
+  }
+
+  function updateSmsCount() {
+    const count = document.querySelector('#sms-count');
+    if (count) count.textContent = `${draftSms.length} / 160`;
+  }
+
+  function drawTone() {
+    const canvas = document.querySelector('#tone-canvas');
+    if (!canvas) return;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.fillStyle = '#a9c477';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = '#73905255';
+    for (let y = 18; y < canvas.height; y += 18) context.fillRect(0, y, canvas.width, 1);
+    const time = toneRunning ? Date.now() / 120 : 0;
+    for (let index = 0; index < 24; index += 1) {
+      const wave = toneRunning ? (Math.sin(time + index * .72) + 1) / 2 : (Math.sin(index * .65) + 1) / 4;
+      const height = Math.max(5, Math.round(7 + wave * 43));
+      context.fillStyle = index % 4 === 0 ? '#214b30' : '#37663c';
+      context.fillRect(7 + index * 9, canvas.height - height - 4, 5, height);
+    }
+  }
+
+  function playToneNote() {
+    if (!toneRunning) return;
+    const note = melody[toneIndex % melody.length];
+    toneIndex += 1;
+    if (audioContext) {
+      try {
+        const oscillator = audioContext.createOscillator();
+        const volume = audioContext.createGain();
+        const now = audioContext.currentTime;
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(note.hz, now);
+        volume.gain.setValueAtTime(.0001, now);
+        volume.gain.exponentialRampToValueAtTime(.045, now + .025);
+        volume.gain.exponentialRampToValueAtTime(.0001, now + note.ms / 1000);
+        oscillator.connect(volume);
+        volume.connect(audioContext.destination);
+        activeOscillator = oscillator;
+        oscillator.onended = () => { if (activeOscillator === oscillator) activeOscillator = null; };
+        oscillator.start(now);
+        oscillator.stop(now + note.ms / 1000);
+      } catch (error) { activeOscillator = null; }
+    }
+    toneTimer = window.setTimeout(playToneNote, note.ms);
+  }
+
+  function stopTone() {
+    toneRunning = false;
+    if (toneTimer) window.clearTimeout(toneTimer);
+    toneTimer = null;
+    if (activeOscillator) {
+      try { activeOscillator.stop(); } catch (error) { /* Уже остановлен */ }
+      activeOscillator = null;
+    }
+  }
+
+  function toggleTone() {
+    if (toneRunning) {
+      stopTone();
+      render();
+      return;
+    }
+    toneRunning = true;
+    toneIndex = 0;
+    const AudioContextType = window.AudioContext || window.webkitAudioContext;
+    if (!audioContext && AudioContextType) {
+      try { audioContext = new AudioContextType(); } catch (error) { audioContext = null; }
+    }
+    if (audioContext && audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    playToneNote();
+    render();
+  }
+
+  function toggleGame() {
+    if (game.running) game.running = false;
+    else {
+      if (game.over) resetGame(false);
+      game.running = true;
+    }
+    render();
+  }
+
+  document.addEventListener('click', event => {
+    const viewButton = event.target.closest('[data-view]');
+    if (viewButton) { setView(viewButton.dataset.view); return; }
+
+    const directionButton = event.target.closest('[data-direction]');
+    if (directionButton && view === 'snake') {
+      const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+      const [dx, dy] = directions[directionButton.dataset.direction];
+      turn(dx, dy);
+      return;
+    }
+
+    const keyButton = event.target.closest('[data-key]');
+    if (keyButton) {
+      const key = keyButton.dataset.key;
+      if (view === 'sms') {
+        const field = document.querySelector('#sms-text');
+        if (!field) return;
+        const start = field.selectionStart;
+        const end = field.selectionEnd;
+        const nextValue = field.value.slice(0, start) + key + field.value.slice(end);
+        if (nextValue.length <= 160) {
+          field.value = nextValue;
+          field.setSelectionRange(start + key.length, start + key.length);
+          draftSms = nextValue;
+          savedSms = '';
+          smsStatus = '';
+          const note = document.querySelector('.sms-note');
+          if (note) note.remove();
+          updateSmsCount();
+        }
+        field.focus();
+      } else if (view === 'snake') {
+        const directions = { '2': [0, -1], '4': [-1, 0], '6': [1, 0], '8': [0, 1] };
+        if (directions[key]) turn(directions[key][0], directions[key][1]);
+      }
+      return;
+    }
+
+    const actionButton = event.target.closest('[data-action]');
+    if (!actionButton) return;
+    const action = actionButton.dataset.action;
+    if (action === 'back') setView('home');
+    if (action === 'game-toggle') toggleGame();
+    if (action === 'game-reset') { resetGame(false); render(); }
+    if (action === 'sms-clear') {
+      draftSms = ''; savedSms = ''; smsStatus = '';
+      render();
+      document.querySelector('#sms-text').focus();
+    }
+    if (action === 'sms-finish') {
+      if (!draftSms.trim()) { savedSms = ''; smsStatus = 'Сначала наберите текст.'; }
+      else { savedSms = draftSms.trim(); smsStatus = 'Сообщение составлено'; }
+      render();
+    }
+    if (action === 'tone-toggle') toggleTone();
+  });
+
+  document.addEventListener('input', event => {
+    if (event.target.id !== 'sms-text') return;
+    draftSms = event.target.value.slice(0, 160);
+    savedSms = '';
+    smsStatus = '';
+    const note = document.querySelector('.sms-note');
+    if (note) note.remove();
+    updateSmsCount();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { setView('home'); return; }
+    if (view !== 'snake' || event.target.matches('textarea, input, [contenteditable=true]')) return;
+    if (event.key === ' ' || event.code === 'Space') {
+      event.preventDefault();
+      toggleGame();
+      return;
+    }
+    const directions = {
+      ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+      w: [0, -1], W: [0, -1], s: [0, 1], S: [0, 1], a: [-1, 0], A: [-1, 0], d: [1, 0], D: [1, 0],
+      '2': [0, -1], '8': [0, 1], '4': [-1, 0], '6': [1, 0]
+    };
+    const direction = directions[event.key];
+    if (direction) { event.preventDefault(); turn(direction[0], direction[1]); }
+  });
+
+  window.setInterval(() => {
+    if (view === 'snake' && game.running) stepGame();
+    if (view === 'ringtone' && toneRunning) drawTone();
+  }, 150);
+
+  render();
+})();
+
+</script>
+</head>
+<body>
+  <main id="app"></main>
+</body>
+</html>

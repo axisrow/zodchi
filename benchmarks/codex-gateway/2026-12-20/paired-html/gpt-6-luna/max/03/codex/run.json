@@ -1,0 +1,24 @@
+{
+  "method": "codex",
+  "model": "gpt-6-luna",
+  "effort": "max",
+  "run": "03",
+  "base": "4081730f6deca9325beb14504e78920c35d3f3c6",
+  "prompt_sha256": "d9e94ccd46efede20f8aefb57fc555523d33666b17dd2a511fdbe8ec8cb05027",
+  "delivered": true,
+  "checked_at_utc": "2026-12-20T07:33:18.006900+00:00",
+  "harness_preamble_utf8_bytes": 362,
+  "status": "delivered",
+  "seconds": 706.797,
+  "usage": {
+    "inputTokens": 839368,
+    "cachedInputTokens": 791330,
+    "outputTokens": 34885,
+    "reasoningOutputTokens": 12450,
+    "totalTokens": 874253
+  },
+  "visual_smoke_pass": true,
+  "functional_acceptance": null,
+  "standalone": true,
+  "transcript_scope": "Public prompt and final answer, or public artifact diff. No hidden or local logs."
+}

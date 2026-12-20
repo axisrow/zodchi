@@ -1,0 +1,59 @@
+diff --git a/app.js b/app.js
+index 7be2f5f..50c1149 100644
+--- a/app.js
++++ b/app.js
+@@ -1 +1 @@
+-// app
++const canvas=document.querySelector('#snake'),ctx=canvas.getContext('2d'),scoreEl=document.querySelector('#score');let snake=[{x:5,y:5},{x:4,y:5},{x:3,y:5}],food={x:10,y:5},dir={x:1,y:0},score=0,timer;const cell=8,cols=21,rows=13;function draw(){ctx.fillStyle='#b9c99a';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#385b35';snake.forEach(p=>ctx.fillRect(p.x*cell,p.y*cell,cell-1,cell-1));ctx.fillStyle='#6d342e';ctx.fillRect(food.x*cell+2,food.y*cell+2,4,4)}function tick(){const head={x:(snake[0].x+dir.x+cols)%cols,y:(snake[0].y+dir.y+rows)%rows};if(snake.some(p=>p.x===head.x&&p.y===head.y)){snake=[{x:5,y:5},{x:4,y:5},{x:3,y:5}];score=0;dir={x:1,y:0}}snake.unshift(head);if(head.x===food.x&&head.y===food.y){score++;food={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)}}else snake.pop();scoreEl.textContent=`Счёт: ${score}`;draw()}function show(panel){document.querySelectorAll('.panel').forEach(p=>p.hidden=p!==panel);canvas.parentElement.style.display=panel?'none':'block'}document.querySelector('#snakeBtn').onclick=()=>show(null);document.querySelector('#smsBtn').onclick=()=>show(document.querySelector('#smsPanel'));document.querySelector('#ringBtn').onclick=()=>show(document.querySelector('#ringPanel'));document.querySelector('#message').addEventListener('input',e=>document.querySelector('#chars').textContent=`${e.target.value.length} / 160`);document.querySelector('#sendBtn').onclick=()=>document.querySelector('#smsStatus').textContent=document.querySelector('#message').value?'SMS готово к отправке':'Введите текст сообщения';document.addEventListener('keydown',e=>{const keys={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};if(keys[e.key]&&keys[e.key].x!==-dir.x&&keys[e.key].y!==-dir.y)dir=keys[e.key]});document.querySelectorAll('.keypad button').forEach((b,i)=>b.onclick=()=>{const moves=[null,null,{x:0,y:-1},null,{x:-1,y:0},null,{x:1,y:0},null,{x:0,y:1}];if(moves[i])dir=moves[i]});const viz=document.querySelector('#visualizer');for(let i=0;i<16;i++)viz.append(document.createElement('i'));document.querySelector('#ringPlay').onclick=()=>{viz.classList.toggle('playing');document.querySelector('#ringPlay').textContent=viz.classList.contains('playing')?'■ Стоп':'▶ Воспроизвести'};draw();timer=setInterval(tick,180);
+diff --git a/index.html b/index.html
+index 2a4929f..8283968 100644
+--- a/index.html
++++ b/index.html
+@@ -8,6 +8,39 @@
+   <script defer src="app.js"></script>
+ </head>
+ <body>
+-  <main id="app"></main>
++  <main id="app" class="phone" aria-label="Nokia 3310">
++    <header class="brand">NOKIA</header>
++    <section class="screen" aria-label="Пиксельный экран телефона">
++      <div class="status"><span>▮▮▮</span><span>3310</span><span>◖</span></div>
++      <div id="display" class="display" aria-live="polite">
++        <h1>Змейка</h1>
++        <canvas id="snake" width="168" height="104" aria-label="Игра Змейка"></canvas>
++        <p id="score">Счёт: 0</p>
++      </div>
++      <div class="softkeys"><span>Меню</span><span>Назад</span></div>
++    </section>
++    <nav class="controls" aria-label="Функции телефона">
++      <button id="snakeBtn" type="button">Змейка</button>
++      <button id="smsBtn" type="button">SMS</button>
++      <button id="ringBtn" type="button">Рингтон</button>
++    </nav>
++    <section id="smsPanel" class="panel" hidden>
++      <label for="message">Составить SMS</label>
++      <textarea id="message" maxlength="160" placeholder="Введите сообщение"></textarea>
++      <div><span id="chars">0 / 160</span><button id="sendBtn" type="button">Готово</button></div>
++      <p id="smsStatus" aria-live="polite"></p>
++    </section>
++    <section id="ringPanel" class="panel" hidden>
++      <h2>Классический рингтон</h2>
++      <div id="visualizer" class="visualizer" aria-label="Визуализатор рингтона"></div>
++      <button id="ringPlay" type="button">▶ Воспроизвести</button>
++    </section>
++    <div class="keypad" aria-label="Клавиатура">
++      <button type="button">1</button><button type="button">2<br>ABC</button><button type="button">3<br>DEF</button>
++      <button type="button">4<br>GHI</button><button type="button">5<br>JKL</button><button type="button">6<br>MNO</button>
++      <button type="button">7<br>PQRS</button><button type="button">8<br>TUV</button><button type="button">9<br>WXYZ</button>
++      <button type="button">*</button><button type="button">0</button><button type="button">#</button>
++    </div>
++  </main>
+ </body>
+ </html>
+diff --git a/style.css b/style.css
+index f1dd30b..6abcfb8 100644
+--- a/style.css
++++ b/style.css
+@@ -1 +1 @@
+-/* styles */
++*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(#dce7dc,#89978e);font-family:Arial,sans-serif;color:#17231b}.phone{width:min(360px,94vw);padding:22px 24px 28px;border:5px solid #d5d8c8;border-radius:38px 38px 52px 52px;background:linear-gradient(120deg,#f3f4e8,#c9cebd);box-shadow:inset 0 0 0 2px #fff,0 18px 35px #26352b66}.brand{text-align:center;font-size:26px;font-weight:900;letter-spacing:5px;color:#253b49;margin-bottom:12px}.screen{height:220px;padding:8px 10px 6px;background:#a5b38a;border:8px solid #343b35;border-radius:8px;box-shadow:inset 0 0 12px #475536}.status,.softkeys{display:flex;justify-content:space-between;font-size:11px;font-weight:bold}.display{text-align:center;height:162px;overflow:hidden;font-family:monospace}.display h1{font-size:15px;margin:3px}.display canvas{display:block;width:168px;height:104px;margin:auto;background:#b9c99a;border:1px solid #60754d;image-rendering:pixelated}.display p{font-size:11px;margin:2px}.controls{display:flex;justify-content:center;gap:8px;margin:14px 0}.button,button{font:inherit}button{cursor:pointer}.controls button,.panel button{border:0;border-radius:14px;padding:8px 12px;background:#354d57;color:white;font-size:12px}.panel{padding:10px;margin-bottom:10px;border-radius:8px;background:#e6eadb;box-shadow:inset 0 1px 5px #8e9984}.panel[hidden]{display:none}.panel h2,.panel label{display:block;font-size:14px;margin:2px 0 8px}textarea{width:100%;height:62px;resize:vertical;padding:7px;border:1px solid #89977f;border-radius:5px;background:#f7f8ef}.panel>div{display:flex;justify-content:space-between;align-items:center;font-size:11px}.panel p{font-size:11px;margin:5px 0 0}.visualizer{height:48px;display:flex;align-items:end;justify-content:center;gap:4px;padding:4px;margin-bottom:8px;background:#293b30}.visualizer i{display:block;width:8px;height:10px;background:#9bd66d}.visualizer.playing i{animation:bars .55s ease-in-out infinite alternate}.visualizer i:nth-child(3n){animation-delay:.2s}.visualizer i:nth-child(2n){animation-delay:.4s}@keyframes bars{to{height:40px}}.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;padding:2px 12px}.keypad button{height:36px;border:0;border-radius:50%;background:linear-gradient(#fff,#d5d9cd);box-shadow:0 2px 3px #718071;font-weight:bold;color:#314047;font-size:12px}.keypad button br{line-height:8px}

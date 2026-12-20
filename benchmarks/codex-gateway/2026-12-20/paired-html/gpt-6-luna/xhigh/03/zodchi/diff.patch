@@ -1,0 +1,741 @@
+diff --git a/app.js b/app.js
+index 7be2f5f..60f5ddd 100644
+--- a/app.js
++++ b/app.js
+@@ -1 +1,411 @@
+-// app
++(() => {
++  const app = document.getElementById("app");
++  app.innerHTML =
++    '<section class="phone" aria-label="Телефон Nokia 3310">' +
++      '<div class="antenna" aria-hidden="true"><span></span></div>' +
++      '<div class="brand-row">NOKIA <small>3310</small></div>' +
++      '<div class="earpiece" aria-hidden="true"></div>' +
++      '<div class="screen-bezel"><div class="screen">' +
++        '<div class="screen-top"><span id="screen-time">12:00</span><span class="status-icons" aria-label="Сеть и заряд">▮▮▮ ▰</span></div>' +
++        '<div id="screen-content" aria-live="polite"></div>' +
++      '</div></div>' +
++      '<div class="softkeys">' +
++        '<button class="softkey" id="soft-left" type="button">Меню</button>' +
++        '<div class="center-key" aria-hidden="true"></div>' +
++        '<button class="softkey" id="soft-right" type="button">Назад</button>' +
++      '</div>' +
++      '<div class="controls-row">' +
++        '<button class="call-key" type="button" aria-label="Вызов">●</button>' +
++        '<div class="dpad" aria-label="Клавиши управления">' +
++          '<button class="direction up" data-dir="up" type="button" aria-label="Вверх">▲</button>' +
++          '<button class="direction left" data-dir="left" type="button" aria-label="Влево">◀</button>' +
++          '<button class="direction ok" type="button" id="select-key" aria-label="Выбрать">OK</button>' +
++          '<button class="direction right" data-dir="right" type="button" aria-label="Вправо">▶</button>' +
++          '<button class="direction down" data-dir="down" type="button" aria-label="Вниз">▼</button>' +
++        '</div>' +
++        '<button class="call-key end" type="button" aria-label="Завершить">■</button>' +
++      '</div>' +
++      '<div class="digit-grid" aria-label="Цифровая клавиатура">' +
++        '<button class="digit" type="button" data-key="1"><strong>1</strong><span> </span></button>' +
++        '<button class="digit" type="button" data-key="2"><strong>2</strong><span>ABC</span></button>' +
++        '<button class="digit" type="button" data-key="3"><strong>3</strong><span>DEF</span></button>' +
++        '<button class="digit" type="button" data-key="4"><strong>4</strong><span>GHI</span></button>' +
++        '<button class="digit" type="button" data-key="5"><strong>5</strong><span>JKL</span></button>' +
++        '<button class="digit" type="button" data-key="6"><strong>6</strong><span>MNO</span></button>' +
++        '<button class="digit" type="button" data-key="7"><strong>7</strong><span>PQRS</span></button>' +
++        '<button class="digit" type="button" data-key="8"><strong>8</strong><span>TUV</span></button>' +
++        '<button class="digit" type="button" data-key="9"><strong>9</strong><span>WXYZ</span></button>' +
++        '<button class="digit" type="button" data-key="*"><strong>*</strong><span> </span></button>' +
++        '<button class="digit" type="button" data-key="0"><strong>0</strong><span>+</span></button>' +
++        '<button class="digit" type="button" data-key="#"><strong>#</strong><span> </span></button>' +
++      '</div>' +
++    '</section>' +
++    '<nav class="mode-dock" aria-label="Функции телефона">' +
++      '<button class="mode-button" type="button" data-mode="home" aria-pressed="true">⌂ Главная</button>' +
++      '<button class="mode-button" type="button" data-mode="snake" aria-pressed="false">Змейка</button>' +
++      '<button class="mode-button" type="button" data-mode="sms" aria-pressed="false">SMS</button>' +
++      '<button class="mode-button" type="button" data-mode="ring" aria-pressed="false">Рингтон</button>' +
++    '</nav>';
++
++  const screenContent = document.getElementById("screen-content");
++  const softLeft = document.getElementById("soft-left");
++  const softRight = document.getElementById("soft-right");
++  let mode = "home";
++  let snakeTimer = null;
++  let ringTimer = null;
++  let ringPlaying = false;
++  let ringIndex = 0;
++  let audioContext = null;
++  const melody = [659.25, 587.33, 740, 830.61, 554.37, 493.88, 587.33, 659.25, 493.88, 440, 554.37, 659.25, 440];
++
++  function updateClock() {
++    document.getElementById("screen-time").textContent =
++      new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" }).format(new Date());
++  }
++  updateClock();
++  setInterval(updateClock, 30000);
++
++  function setMode(nextMode) {
++    stopSnake();
++    stopRingtone();
++    mode = nextMode;
++    renderMode();
++  }
++
++  function renderMode() {
++    document.querySelectorAll(".mode-button").forEach((button) => {
++      button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
++    });
++    if (mode === "snake") renderSnake();
++    else if (mode === "sms") renderSms();
++    else if (mode === "ring") renderRingtone();
++    else renderHome();
++
++    if (mode === "home") softLeft.textContent = "Меню";
++    if (mode === "snake") softLeft.textContent = snake.running ? "Пауза" : "Старт";
++    if (mode === "sms") softLeft.textContent = "Фокус";
++    if (mode === "ring") softLeft.textContent = ringPlaying ? "Стоп" : "Играть";
++    softRight.textContent = "Назад";
++  }
++
++  function renderHome() {
++    screenContent.innerHTML =
++      '<div class="home-screen">' +
++        '<div class="pixel-badge" aria-hidden="true">3310</div>' +
++        '<div class="home-caption">Привет, Nokia</div>' +
++        '<div class="home-hint">Выберите функцию ниже</div>' +
++      '</div>';
++  }
++
++  let snake = makeSnake();
++  function makeSnake() {
++    return {
++      body: [{ x: 8, y: 5 }, { x: 7, y: 5 }, { x: 6, y: 5 }],
++      dir: { x: 1, y: 0 },
++      nextDir: { x: 1, y: 0 },
++      food: { x: 15, y: 5 },
++      score: 0,
++      running: false,
++      over: false
++    };
++  }
++
++  function renderSnake() {
++    screenContent.innerHTML =
++      '<div class="mode-title">Змейка</div>' +
++      '<div class="game-meta"><span id="snake-state">Готово</span><span>Счёт: <b id="snake-score">0</b></span></div>' +
++      '<canvas class="pixel-canvas" id="snake-canvas" width="168" height="80" aria-label="Игровое поле Змейки"></canvas>' +
++      '<div class="screen-actions">' +
++        '<button class="screen-button" id="snake-toggle" type="button">Старт</button>' +
++        '<button class="screen-button" id="snake-reset" type="button">Заново</button>' +
++      '</div><p class="screen-note">Стрелки или крестовина</p>';
++    document.getElementById("snake-toggle").addEventListener("click", toggleSnake);
++    document.getElementById("snake-reset").addEventListener("click", resetSnake);
++    paintSnake();
++    updateSnakeLabels();
++  }
++
++  function paintSnake() {
++    const canvas = document.getElementById("snake-canvas");
++    if (!canvas) return;
++    const context = canvas.getContext("2d");
++    const cell = 8;
++    context.fillStyle = "#b7ce98";
++    context.fillRect(0, 0, canvas.width, canvas.height);
++    context.fillStyle = "#263b2d";
++    snake.body.forEach((part, index) => {
++      context.fillRect(part.x * cell + 1, part.y * cell + 1, cell - 2, cell - 2);
++      if (index === 0) {
++        context.fillStyle = "#b7ce98";
++        context.fillRect(part.x * cell + 2, part.y * cell + 2, 1, 1);
++        context.fillStyle = "#263b2d";
++      }
++    });
++    context.fillStyle = "#304934";
++    context.fillRect(snake.food.x * cell + 1, snake.food.y * cell + 1, cell - 2, cell - 2);
++    context.fillRect(snake.food.x * cell + 3, snake.food.y * cell - 1, 2, 3);
++    if (snake.over) {
++      context.fillStyle = "rgba(195, 213, 166, .88)";
++      context.fillRect(18, 30, 132, 20);
++      context.fillStyle = "#263b2d";
++      context.font = "bold 11px monospace";
++      context.textAlign = "center";
++      context.fillText("ИГРА ОКОНЧЕНА", 84, 43);
++    }
++  }
++
++  function updateSnakeLabels() {
++    const state = document.getElementById("snake-state");
++    const score = document.getElementById("snake-score");
++    const toggle = document.getElementById("snake-toggle");
++    if (!state) return;
++    state.textContent = snake.over ? "Конец игры" : snake.running ? "Игра идет" : "Готово";
++    score.textContent = String(snake.score);
++    toggle.textContent = snake.running ? "Пауза" : snake.over ? "Еще раз" : "Старт";
++    softLeft.textContent = snake.running ? "Пауза" : "Старт";
++  }
++
++  function startSnake() {
++    if (snake.over) snake = makeSnake();
++    if (snake.running) return;
++    snake.running = true;
++    snakeTimer = setInterval(stepSnake, 155);
++    updateSnakeLabels();
++    paintSnake();
++  }
++
++  function stopSnake() {
++    if (snakeTimer) clearInterval(snakeTimer);
++    snakeTimer = null;
++    snake.running = false;
++  }
++
++  function toggleSnake() {
++    if (snake.running) {
++      stopSnake();
++      updateSnakeLabels();
++    } else startSnake();
++  }
++
++  function resetSnake() {
++    stopSnake();
++    snake = makeSnake();
++    paintSnake();
++    updateSnakeLabels();
++  }
++
++  function setDirection(name) {
++    if (mode !== "snake") return;
++    const map = {
++      up: { x: 0, y: -1 }, down: { x: 0, y: 1 },
++      left: { x: -1, y: 0 }, right: { x: 1, y: 0 }
++    };
++    const next = map[name];
++    if (!next || (next.x === -snake.dir.x && next.y === -snake.dir.y)) return;
++    snake.nextDir = next;
++  }
++
++  function stepSnake() {
++    snake.dir = snake.nextDir;
++    const head = { x: snake.body[0].x + snake.dir.x, y: snake.body[0].y + snake.dir.y };
++    const ate = head.x === snake.food.x && head.y === snake.food.y;
++    const bodyToCheck = ate ? snake.body : snake.body.slice(0, -1);
++    if (head.x < 0 || head.x >= 21 || head.y < 0 || head.y >= 10 ||
++        bodyToCheck.some((part) => part.x === head.x && part.y === head.y)) {
++      snake.over = true;
++      stopSnake();
++      updateSnakeLabels();
++      paintSnake();
++      return;
++    }
++    snake.body.unshift(head);
++    if (ate) {
++      snake.score += 10;
++      let food;
++      do {
++        food = { x: Math.floor(Math.random() * 21), y: Math.floor(Math.random() * 10) };
++      } while (snake.body.some((part) => part.x === food.x && part.y === food.y));
++      snake.food = food;
++    } else snake.body.pop();
++    updateSnakeLabels();
++    paintSnake();
++  }
++
++  function renderSms() {
++    screenContent.innerHTML =
++      '<div class="mode-title">Новое SMS</div>' +
++      '<form class="sms-form" id="sms-form">' +
++        '<label class="sms-label" for="sms-text">Текст сообщения</label>' +
++        '<textarea class="sms-input" id="sms-text" maxlength="160" placeholder="Напишите сообщение..."></textarea>' +
++        '<div class="sms-footer"><span id="sms-count">0 / 160</span><button class="screen-button" type="submit">Подготовить</button></div>' +
++        '<p class="sms-status" id="sms-status" aria-live="polite">Черновик не отправляется.</p>' +
++        '<div class="sms-preview" id="sms-preview" hidden></div>' +
++      '</form>';
++    const form = document.getElementById("sms-form");
++    const input = document.getElementById("sms-text");
++    const count = document.getElementById("sms-count");
++    const status = document.getElementById("sms-status");
++    const preview = document.getElementById("sms-preview");
++    input.addEventListener("input", () => { count.textContent = input.value.length + " / 160"; });
++    form.addEventListener("submit", (event) => {
++      event.preventDefault();
++      if (!input.value.trim()) {
++        status.textContent = "Сначала введите текст.";
++        preview.hidden = true;
++        return;
++      }
++      status.textContent = "Черновик SMS подготовлен";
++      preview.textContent = input.value;
++      preview.hidden = false;
++    });
++  }
++
++  function insertKey(value) {
++    const input = document.getElementById("sms-text");
++    if (!input || mode !== "sms") return;
++    const start = input.selectionStart;
++    const end = input.selectionEnd;
++    input.setRangeText(value, start, end, "end");
++    input.dispatchEvent(new Event("input", { bubbles: true }));
++    input.focus();
++  }
++
++  function renderRingtone() {
++    screenContent.innerHTML =
++      '<div class="mode-title">Классический рингтон</div>' +
++      '<div class="game-meta"><span id="ring-state">Готов</span><span>♪ Nokia tune</span></div>' +
++      '<canvas class="pixel-canvas" id="ring-canvas" width="168" height="80" aria-label="Визуализатор мелодии"></canvas>' +
++      '<div class="screen-actions"><button class="screen-button" id="ring-toggle" type="button">Играть</button></div>' +
++      '<p class="screen-note">Нажмите «Играть» для мелодии</p>';
++    document.getElementById("ring-toggle").addEventListener("click", toggleRingtone);
++    paintRingtone();
++    updateRingLabels();
++  }
++
++  function paintRingtone() {
++    const canvas = document.getElementById("ring-canvas");
++    if (!canvas) return;
++    const context = canvas.getContext("2d");
++    context.fillStyle = "#b7ce98";
++    context.fillRect(0, 0, canvas.width, canvas.height);
++    context.strokeStyle = "#91aa7d";
++    context.lineWidth = 1;
++    for (let y = 16; y < 72; y += 14) {
++      context.beginPath();
++      context.moveTo(5, y);
++      context.lineTo(163, y);
++      context.stroke();
++    }
++    const barWidth = 8;
++    for (let i = 0; i < melody.length; i++) {
++      const height = 12 + Math.round((melody[i] / 830.61) * 44);
++      const x = 5 + i * 12;
++      context.fillStyle = ringPlaying && i === ringIndex ? "#1f3a2a" : "#536f4d";
++      context.fillRect(x, 72 - height, barWidth, height);
++      if (ringPlaying && i === ringIndex) {
++        context.fillStyle = "#203328";
++        context.fillRect(x + 2, 8, 4, 3);
++      }
++    }
++    context.fillStyle = "#293c2e";
++    context.font = "8px monospace";
++    context.fillText("E  D  F# G# C# B  D  E  B  A  C# E  A", 5, 78);
++  }
++
++  function updateRingLabels() {
++    const state = document.getElementById("ring-state");
++    const button = document.getElementById("ring-toggle");
++    if (state) state.textContent = ringPlaying ? "Играет" : "Готов";
++    if (button) button.textContent = ringPlaying ? "Стоп" : "Играть";
++    if (mode === "ring") softLeft.textContent = ringPlaying ? "Стоп" : "Играть";
++  }
++
++  function playTone(frequency) {
++    const Audio = window.AudioContext || window.webkitAudioContext;
++    if (!Audio) return;
++    try {
++      if (!audioContext) audioContext = new Audio();
++      if (audioContext.state === "suspended") audioContext.resume();
++      const oscillator = audioContext.createOscillator();
++      const gain = audioContext.createGain();
++      const now = audioContext.currentTime;
++      oscillator.type = "square";
++      oscillator.frequency.setValueAtTime(frequency, now);
++      gain.gain.setValueAtTime(0.035, now);
++      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
++      oscillator.connect(gain);
++      gain.connect(audioContext.destination);
++      oscillator.start(now);
++      oscillator.stop(now + 0.19);
++    } catch (error) {
++      // Визуализация продолжает работать, если звук недоступен.
++    }
++  }
++
++  function toggleRingtone() {
++    if (ringPlaying) {
++      stopRingtone();
++      updateRingLabels();
++      paintRingtone();
++      return;
++    }
++    ringPlaying = true;
++    playTone(melody[ringIndex]);
++    ringTimer = setInterval(() => {
++      ringIndex = (ringIndex + 1) % melody.length;
++      playTone(melody[ringIndex]);
++      paintRingtone();
++    }, 210);
++    updateRingLabels();
++    paintRingtone();
++  }
++
++  function stopRingtone() {
++    if (ringTimer) clearInterval(ringTimer);
++    ringTimer = null;
++    ringPlaying = false;
++  }
++
++  document.querySelectorAll(".mode-button").forEach((button) => {
++    button.addEventListener("click", () => setMode(button.dataset.mode));
++  });
++  document.querySelectorAll("[data-dir]").forEach((button) => {
++    button.addEventListener("click", () => setDirection(button.dataset.dir));
++  });
++  document.querySelectorAll("[data-key]").forEach((button) => {
++    button.addEventListener("click", () => insertKey(button.dataset.key));
++  });
++  document.getElementById("select-key").addEventListener("click", () => {
++    if (mode === "snake") toggleSnake();
++    else if (mode === "ring") toggleRingtone();
++    else if (mode === "sms") document.getElementById("sms-text").focus();
++    else setMode("snake");
++  });
++  softLeft.addEventListener("click", () => {
++    if (mode === "snake") toggleSnake();
++    else if (mode === "ring") toggleRingtone();
++    else if (mode === "sms") document.getElementById("sms-text").focus();
++    else setMode("snake");
++  });
++  softRight.addEventListener("click", () => setMode("home"));
++  document.querySelector(".call-key").addEventListener("click", () => {
++    if (mode === "sms") document.getElementById("sms-text").focus();
++    else if (mode === "home") setMode("sms");
++    else if (mode === "ring") toggleRingtone();
++    else toggleSnake();
++  });
++  document.querySelector(".call-key.end").addEventListener("click", () => setMode("home"));
++  document.addEventListener("keydown", (event) => {
++    if (mode !== "snake" || event.target.matches("textarea, input")) return;
++    const directions = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
++    if (directions[event.key]) {
++      event.preventDefault();
++      setDirection(directions[event.key]);
++    } else if (event.code === "Space") {
++      event.preventDefault();
++      toggleSnake();
++    }
++  });
++
++  renderMode();
++})();
+diff --git a/style.css b/style.css
+index f1dd30b..5fef090 100644
+--- a/style.css
++++ b/style.css
+@@ -1 +1,318 @@
+-/* styles */
++:root {
++  color-scheme: light;
++  font-family: Arial, Helvetica, sans-serif;
++  background: #d7e0e8;
++  color: #172635;
++}
++* { box-sizing: border-box; }
++body {
++  margin: 0;
++  min-height: 100vh;
++  display: grid;
++  place-items: center;
++  padding: 22px 14px;
++  background:
++    radial-gradient(ellipse at 50% 20%, #f5f8fa 0, #e1e9ee 48%, #cbd6df 100%);
++}
++#app { width: min(100%, 440px); }
++.phone {
++  position: relative;
++  width: 100%;
++  padding: 20px 24px 24px;
++  border: 2px solid #8797a2;
++  border-radius: 46px 46px 58px 58px;
++  background: linear-gradient(115deg, #f8faf8, #dce4e3 48%, #bdc9cb);
++  box-shadow: 0 18px 35px #34465635, inset 3px 4px 5px #fff, inset -4px -6px 8px #87969a80;
++}
++.antenna {
++  position: absolute;
++  top: -12px;
++  left: 47px;
++  width: 24px;
++  height: 21px;
++  border: 2px solid #89969c;
++  border-radius: 9px 9px 2px 2px;
++  background: linear-gradient(90deg, #dce3e0, #fff, #b8c5c6);
++}
++.antenna span {
++  display: block;
++  width: 5px;
++  height: 12px;
++  margin: 3px auto;
++  border-radius: 4px;
++  background: #a7b3b4;
++}
++.brand-row {
++  height: 35px;
++  display: flex;
++  align-items: flex-start;
++  justify-content: center;
++  color: #283b47;
++  font-size: 15px;
++  font-weight: 800;
++  letter-spacing: 3px;
++  text-shadow: 0 1px #fff;
++}
++.brand-row small {
++  margin-left: 5px;
++  font-size: 7px;
++  letter-spacing: 0;
++  align-self: center;
++  margin-top: -4px;
++}
++.earpiece {
++  width: 88px;
++  height: 8px;
++  margin: -4px auto 13px;
++  border-radius: 7px;
++  background: #42505a;
++  box-shadow: inset 0 2px 3px #1f2c34, 0 1px 1px #fff;
++}
++.screen-bezel {
++  padding: 10px;
++  border: 2px solid #738188;
++  border-radius: 9px;
++  background: linear-gradient(135deg, #68767a, #a5b1ae 20%, #77847f 82%, #59696d);
++  box-shadow: inset 0 2px 4px #354348, 0 2px 2px #fff;
++}
++.screen {
++  height: 205px;
++  overflow: hidden;
++  padding: 7px 9px 8px;
++  border: 2px solid #3c5044;
++  border-radius: 3px;
++  background: #c3d5a6;
++  color: #203328;
++  box-shadow: inset 0 0 14px #7f9977;
++  font-family: "Courier New", monospace;
++  image-rendering: pixelated;
++}
++.screen-top {
++  height: 17px;
++  display: flex;
++  justify-content: space-between;
++  align-items: flex-start;
++  border-bottom: 1px solid #819878;
++  font-size: 11px;
++  font-weight: 700;
++}
++.status-icons { letter-spacing: 2px; }
++#screen-content {
++  height: calc(100% - 17px);
++  overflow: auto;
++  scrollbar-width: thin;
++  scrollbar-color: #708568 transparent;
++}
++.home-screen {
++  height: 100%;
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  justify-content: center;
++  text-align: center;
++}
++.pixel-badge {
++  position: relative;
++  margin: 1px 0 7px;
++  padding: 5px 10px;
++  border: 3px solid #25392c;
++  outline: 2px solid #809875;
++  background: #a8c28e;
++  color: #25392c;
++  font-size: 24px;
++  font-weight: 900;
++  line-height: 1;
++  letter-spacing: 3px;
++  box-shadow: 5px 5px 0 #536c53;
++}
++.home-caption { margin: 4px 0 0; font-size: 11px; font-weight: 700; }
++.home-hint { margin: 9px 0 0; font-size: 9px; }
++.mode-title {
++  margin: 4px 0 6px;
++  font-size: 12px;
++  font-weight: 700;
++  text-align: center;
++  text-transform: uppercase;
++  letter-spacing: 1px;
++}
++.game-meta {
++  display: flex;
++  justify-content: space-between;
++  margin: 0 auto 4px;
++  max-width: 220px;
++  font-size: 10px;
++  font-weight: 700;
++}
++.pixel-canvas {
++  display: block;
++  width: min(100%, 210px);
++  height: auto;
++  margin: 0 auto;
++  border: 2px solid #536a50;
++  background: #b7ce98;
++  image-rendering: pixelated;
++}
++.screen-actions {
++  display: flex;
++  justify-content: center;
++  gap: 7px;
++  margin-top: 5px;
++}
++.screen-button {
++  padding: 3px 9px;
++  border: 1px solid #52694e;
++  border-radius: 2px;
++  background: #adbf91;
++  color: #24352b;
++  font: 700 10px "Courier New", monospace;
++  cursor: pointer;
++}
++.screen-button:hover, .screen-button:focus-visible { background: #d4e2b9; outline: 2px solid #344d37; }
++.screen-note { margin: 4px 0 0; text-align: center; font-size: 9px; }
++.sms-form { display: flex; flex-direction: column; gap: 5px; }
++.sms-label { font-size: 10px; font-weight: 700; }
++.sms-input {
++  width: 100%;
++  min-height: 68px;
++  resize: vertical;
++  padding: 5px;
++  border: 2px inset #91a783;
++  border-radius: 0;
++  background: #d0deb8;
++  color: #203328;
++  font: 11px/1.35 "Courier New", monospace;
++}
++.sms-footer { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 9px; }
++.sms-status { min-height: 12px; margin: 2px 0 0; font-size: 9px; }
++.sms-preview {
++  max-height: 34px;
++  overflow: auto;
++  margin-top: 3px;
++  padding: 3px 5px;
++  border-left: 3px solid #637d58;
++  background: #b2c797;
++  overflow-wrap: anywhere;
++  font-size: 9px;
++}
++.softkeys {
++  display: grid;
++  grid-template-columns: 1fr 54px 1fr;
++  align-items: center;
++  gap: 7px;
++  padding: 9px 4px 7px;
++}
++.softkey {
++  min-height: 34px;
++  border: 1px solid #72818a;
++  border-radius: 10px;
++  background: linear-gradient(#f7f9f8, #b7c2c2);
++  color: #243441;
++  font-size: 10px;
++  font-weight: 800;
++  box-shadow: 0 3px 0 #879399, inset 0 1px #fff;
++  cursor: pointer;
++}
++.softkey:active, .call-key:active, .digit:active, .direction:active { transform: translateY(2px); }
++.center-key {
++  width: 45px;
++  height: 33px;
++  justify-self: center;
++  border: 1px solid #6c7d80;
++  border-radius: 13px;
++  background: linear-gradient(#c4cfcc, #899999);
++  box-shadow: inset 0 1px #f8ffff, 0 2px #758386;
++}
++.controls-row {
++  display: grid;
++  grid-template-columns: 1fr 112px 1fr;
++  align-items: center;
++  gap: 8px;
++  margin: 2px 0 9px;
++}
++.call-key {
++  width: 43px;
++  height: 29px;
++  justify-self: center;
++  border: 1px solid #63747b;
++  border-radius: 16px;
++  background: linear-gradient(#eef3f1, #aebbbc);
++  color: #1e5942;
++  font-size: 13px;
++  font-weight: 900;
++  box-shadow: 0 2px #7a888b;
++  cursor: pointer;
++}
++.call-key.end { color: #963f3b; }
++.dpad {
++  display: grid;
++  grid-template: 22px 24px 22px / 30px 30px 30px;
++  justify-content: center;
++  align-items: center;
++  justify-items: center;
++}
++.direction {
++  width: 28px;
++  height: 23px;
++  border: 1px solid #879497;
++  border-radius: 6px;
++  background: linear-gradient(#fafcfb, #b8c3c2);
++  color: #263943;
++  font-size: 12px;
++  font-weight: 900;
++  box-shadow: 0 2px #889498;
++  cursor: pointer;
++}
++.direction.up { grid-area: 1 / 2; }
++.direction.left { grid-area: 2 / 1; }
++.direction.ok {
++  grid-area: 2 / 2;
++  width: 27px;
++  height: 23px;
++  border-radius: 50%;
++  font-size: 8px;
++}
++.direction.right { grid-area: 2 / 3; }
++.direction.down { grid-area: 3 / 2; }
++.digit-grid {
++  display: grid;
++  grid-template-columns: repeat(3, 1fr);
++  gap: 7px 13px;
++  padding: 0 10px;
++}
++.digit {
++  min-height: 36px;
++  border: 1px solid #879397;
++  border-radius: 17px;
++  background: linear-gradient(145deg, #fafcfa, #c0cbca 70%, #aebabb);
++  color: #263843;
++  font-weight: 700;
++  box-shadow: 0 3px 0 #899497, inset 0 1px 1px #fff;
++  cursor: pointer;
++}
++.digit strong { display: block; font-size: 15px; line-height: 15px; }
++.digit span { display: block; margin-top: 1px; color: #54636a; font-size: 7px; letter-spacing: 1px; }
++.mode-dock {
++  display: flex;
++  justify-content: center;
++  flex-wrap: wrap;
++  gap: 7px;
++  margin: 15px 0 0;
++}
++.mode-button {
++  padding: 7px 10px;
++  border: 1px solid #8a9ba4;
++  border-radius: 20px;
++  background: #edf2f2;
++  color: #314652;
++  font-size: 11px;
++  font-weight: 700;
++  cursor: pointer;
++}
++.mode-button[aria-pressed="true"] { border-color: #254c5b; background: #345b69; color: white; }
++.mode-button:hover, .mode-button:focus-visible { outline: 2px solid #527d8a; outline-offset: 2px; }
++button:focus-visible, textarea:focus-visible { outline: 2px solid #1d7288; outline-offset: 2px; }
++@media (max-width: 360px) {
++  .phone { padding: 18px 16px 21px; border-radius: 38px 38px 48px 48px; }
++  .digit-grid { gap: 6px 8px; padding: 0 4px; }
++  .screen { height: 200px; }
++}

@@ -1,0 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root{color-scheme:light;--green:#a9bc83;--dark:#18241d;--ink:#17231b;--lime:#d5e6ae;--shell:#c6c9bf;--shell-dark:#92978b;--blue:#193a54}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 35%,#dce7dc 0,#abbcaf 42%,#6a7d71 100%);color:var(--ink);font:14px/1.5 system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+#app{width:min(100%,520px)}
+.phone{background:linear-gradient(135deg,#e1e3d9,#b6baaf 48%,#d6d8cf);border:1px solid #f4f4eb;border-radius:34px 34px 48px 48px;padding:24px 28px 30px;box-shadow:inset 4px 4px 7px #fff9,inset -5px -5px 10px #7778,0 24px 55px #18251d70;position:relative}
+.phone:before{content:'NOKIA';display:block;text-align:center;font-size:12px;letter-spacing:5px;font-weight:900;color:#4b514a;margin:0 0 16px;text-shadow:0 1px #fff}
+.phone:after{content:'3310';position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:4px;color:#666b63}
+.display{min-height:330px;background:var(--green);border:8px solid #30362f;border-radius:11px;padding:13px 14px 12px;box-shadow:inset 0 0 18px #36442d80,0 2px 3px #fff9;position:relative;overflow:hidden;font-family:'Press Start 2P',monospace;font-size:9px;line-height:1.75;color:#1d2b1d}
+.display:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#fff0 0 3px,#22361a0b 4px);opacity:.6}
+.status{height:20px;display:flex;justify-content:space-between;border-bottom:1px solid #4052387a;padding-bottom:5px;font-size:7px}
+.screen-title{font-size:10px;margin:13px 0 8px;letter-spacing:.3px}
+.screen-copy{font-size:7px;line-height:1.8}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.menu button,.softkeys button,.action,.control button{font:inherit;color:inherit;border:1px solid #405238;background:#b8ca91;border-radius:2px;box-shadow:1px 2px 0 #536244;padding:8px 6px;cursor:pointer}
+button:hover{filter:brightness(1.08)}button:active{transform:translateY(1px);box-shadow:none}
+.menu button{font-family:inherit;font-size:7px;text-align:left;min-height:42px}
+.menu button span{display:block;font-size:6px;opacity:.72;margin-top:3px}
+.softkeys{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:7px}
+.softkeys button{min-width:76px;padding:6px;font-size:7px}
+.keypad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 14px;width:min(78%,270px);margin:18px auto 0}
+.keypad button{height:35px;border:0;border-radius:18px;background:linear-gradient(#69736a,#343d36);color:#e8e9df;box-shadow:0 3px 0 #222a23, inset 0 1px #aab0a5;font-weight:700;cursor:pointer}
+.keypad button small{display:block;font-size:7px;opacity:.75;font-weight:400}
+.navpad{display:flex;justify-content:center;align-items:center;margin:15px auto 0}
+.navpad button{width:39px;height:29px;border:0;background:linear-gradient(#737b70,#3c443c);color:#fff;font-size:15px;cursor:pointer}
+.navpad .center{height:38px;border-radius:50%;width:43px;background:linear-gradient(#858d80,#465047);font-size:8px;font-weight:bold}
+.navpad .up{border-radius:8px 8px 0 0}.navpad .down{border-radius:0 0 8px 8px}.navrow{display:flex;flex-direction:column;gap:0}.navpad .left{border-radius:8px 0 0 8px}.navpad .right{border-radius:0 8px 8px 0}
+.board{display:grid;grid-template-columns:repeat(15,1fr);gap:2px;width:min(100%,260px);margin:8px auto;background:#71875c;padding:4px;border:1px solid #596a4c}
+.cell{aspect-ratio:1;background:#b9ca92}.cell.snake{background:#263b24}.cell.food{background:#253924;border-radius:50%;box-shadow:0 0 0 2px #a9bc83 inset}
+.game-meta{display:flex;justify-content:space-between;font-size:7px;margin:5px 0}
+.control{display:flex;justify-content:center;gap:6px;margin-top:7px}.control button{font-size:7px;padding:6px 9px}
+.sms-thread{height:104px;overflow:auto;border:1px solid #596a4c;background:#b9ca92;padding:7px;font-size:7px;line-height:1.8;margin:8px 0}
+.bubble{margin:4px 0;padding:5px;background:#d0dfaa;border:1px solid #65764f;overflow-wrap:anywhere}.bubble.out{margin-left:18px;background:#9fb47c}
+textarea{width:100%;height:62px;resize:vertical;border:1px solid #526147;background:#d0dfaa;color:#1d2b1d;padding:7px;font:7px/1.6 'Press Start 2P',monospace}
+.sms-form{display:grid;gap:6px}.sms-form button{font:7px 'Press Start 2P',monospace;background:#b8ca91;color:#1d2b1d;border:1px solid #405238;padding:7px;cursor:pointer}
+.visualizer{height:98px;display:flex;align-items:end;justify-content:center;gap:5px;margin:15px 0 12px;border-bottom:1px solid #566849;padding:0 12px 4px}
+.bar{width:10%;height:15%;background:#32482b;transform-origin:bottom;border:1px solid #263923}.visualizer.playing .bar{animation:equalize .55s ease-in-out infinite alternate}.visualizer.playing .bar:nth-child(2n){animation-duration:.73s;animation-delay:-.4s}.visualizer.playing .bar:nth-child(3n){animation-duration:.42s;animation-delay:-.15s}
+@keyframes equalize{from{transform:scaleY(.28)}to{transform:scaleY(5.5)}}
+.footnote{font-size:6px;opacity:.78;line-height:1.7}
+@media(max-width:420px){body{padding:10px}.phone{padding:20px 18px 28px;border-radius:27px 27px 38px 38px}.display{min-height:315px;padding:11px}.keypad{width:85%}}
+

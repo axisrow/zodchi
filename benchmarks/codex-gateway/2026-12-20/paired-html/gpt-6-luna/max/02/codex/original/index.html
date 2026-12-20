@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8eddf">
+  <title>Nokia 3310 — карманное будущее</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="#top" aria-label="Nokia 3310 — наверх">
+      <span class="mark-icon" aria-hidden="true">N</span>
+      <span><strong>NOKIA</strong><small>POCKET MEMORIES</small></span>
+    </a>
+    <div class="top-note"><span class="signal-dot"></span> ПЕРЕЗАГРУЗКА 2001 ГОДА</div>
+    <a class="top-link" href="#phone">ВЕРНУТЬСЯ В СЕТЬ <span aria-hidden="true">↘</span></a>
+  </header>
+
+  <main id="top">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow"><span>КОЛЛЕКЦИЯ ЛИЧНЫХ ВЕЩЕЙ</span><i></i> 01 / 03</p>
+        <h1 id="page-title">Мир в твоём<br><em>кармане.</em></h1>
+        <p class="intro-text">Один звонок, три коротких гудка — и ты уже на связи. Вспомните телефон, который пережил всё.</p>
+      </div>
+      <div class="intro-stamp" aria-label="Модель Nokia 3310, 2000 год">
+        <span class="stamp-overline">FINNISH DESIGN</span>
+        <strong>3310</strong>
+        <span class="stamp-rule"></span>
+        <span>EST. 2000<br>MADE TO LAST</span>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Интерактивный телефон Nokia 3310">
+      <aside class="spec-card">
+        <div class="side-index"><span>01</span><span class="index-line"></span><span>THE ORIGINAL</span></div>
+        <div class="spec-heading">
+          <span class="mini-label">НЕПРОБИВАЕМЫЙ</span>
+          <h2>Просто<br>на связи.</h2>
+          <p>Проверено падениями, долгими разговорами и одним очень упрямым битом.</p>
+        </div>
+        <div class="spec-list">
+          <div class="spec-item"><span class="spec-number">126<span> г</span></span><span class="spec-caption">легче, чем кажется</span></div>
+          <div class="spec-item"><span class="spec-number">4</span><span class="spec-caption">строки на экране</span></div>
+          <div class="spec-item"><span class="spec-number">∞</span><span class="spec-caption">историй в памяти</span></div>
+        </div>
+        <blockquote>«Connecting<br>people»<span>— фраза, которая всё ещё работает</span></blockquote>
+      </aside>
+
+      <div class="device-column" id="phone">
+        <div class="device-shadow" aria-hidden="true"></div>
+        <div class="phone" aria-label="Синий Nokia 3310">
+          <div class="phone-face">
+            <div class="phone-topline"><span class="ir-port"></span><span class="speaker"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="camera-dot"></span></div>
+            <div class="nokia-logo">NOKIA<span>®</span></div>
+            <div class="screen-surround">
+              <div class="screen-bezel">
+                <canvas id="phone-screen" width="84" height="48" role="img" aria-label="Пиксельный экран Nokia 3310"></canvas>
+              </div>
+              <span class="screen-glint" aria-hidden="true"></span>
+            </div>
+            <div class="phone-controls">
+              <div class="soft-row">
+                <button class="soft-key" data-action="menu" aria-label="Меню">◀</button>
+                <button class="nav-center" data-action="select" aria-label="Выбрать"><span></span></button>
+                <button class="soft-key" data-action="back" aria-label="Назад">▶</button>
+              </div>
+              <div class="dpad" aria-label="Клавиши навигации">
+                <button class="direction direction-up" data-action="up" aria-label="Вверх">⌃</button>
+                <button class="direction direction-left" data-action="left" aria-label="Влево">‹</button>
+                <button class="direction direction-down" data-action="down" aria-label="Вниз">⌄</button>
+                <button class="direction direction-right" data-action="right" aria-label="Вправо">›</button>
+                <span class="dpad-center" aria-hidden="true"></span>
+              </div>
+              <div class="number-pad" aria-label="Цифровая клавиатура">
+                <button data-digit="1"><strong>1</strong><small>.,?!</small></button>
+                <button data-digit="2"><strong>2</strong><small>АБВГ</small></button>
+                <button data-digit="3"><strong>3</strong><small>ДЕЁЖЗ</small></button>
+                <button data-digit="4"><strong>4</strong><small>ИЙКЛ</small></button>
+                <button data-digit="5"><strong>5</strong><small>МНОП</small></button>
+                <button data-digit="6"><strong>6</strong><small>РСТУ</small></button>
+                <button data-digit="7"><strong>7</strong><small>ФХЦЧ</small></button>
+                <button data-digit="8"><strong>8</strong><small>ШЩЪЫ</small></button>
+                <button data-digit="9"><strong>9</strong><small>ЬЭЮЯ</small></button>
+                <button data-digit="*"><strong>*</strong><small>+</small></button>
+                <button data-digit="0"><strong>0</strong><small>␣</small></button>
+                <button data-digit="#"><strong>#</strong><small>↵</small></button>
+              </div>
+              <div class="phone-foot"><span>3310</span><span>MADE IN FINLAND</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="device-caption"><span>3310 / CLASSIC BLUE</span><span><i></i> ЖИВОЙ ЭКРАН</span></div>
+      </div>
+
+      <section class="control-panel" aria-labelledby="panel-title">
+        <div class="panel-topline"><span class="panel-kicker">МИНИ-ЭКСПЕРИМЕНТ</span><span class="panel-status"><i></i> ОНЛАЙН</span></div>
+        <div class="panel-title-row"><div><h2 id="panel-title">Что попробуем?</h2><p>Выберите пункт меню телефона</p></div><span class="panel-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        <nav class="mode-tabs" aria-label="Приложения телефона">
+          <button type="button" class="mode-tab is-active" data-mode="home"><span>⌂</span>Главная</button>
+          <button type="button" class="mode-tab" data-mode="snake"><span>〰</span>Змейка</button>
+          <button type="button" class="mode-tab" data-mode="sms"><span>✉</span>SMS</button>
+          <button type="button" class="mode-tab" data-mode="tone"><span>♫</span>Рингтон</button>
+        </nav>
+        <div id="mode-content" class="mode-content" aria-live="polite"></div>
+        <div class="panel-footer"><span class="footer-key"><kbd>↑</kbd><kbd>↓</kbd></span><span>НАВИГАЦИЯ ПО ТЕЛЕФОНУ</span><span class="footer-seal">N</span></div>
+      </section>
+    </section>
+
+    <footer class="page-footer">
+      <span>ДЛЯ ТЕХ, КТО ПОМНИТ ЗВУК ПОДКЛЮЧЕНИЯ</span>
+      <span>ФИНЛЯНДИЯ <i>·</i> 2000 <i>·</i> НАВСЕГДА</span>
+    </footer>
+  </main>
+</body>
+</html>

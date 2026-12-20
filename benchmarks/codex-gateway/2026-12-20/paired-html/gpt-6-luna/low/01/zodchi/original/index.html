@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app" class="phone-shell" aria-label="Nokia 3310">
+  <header class="phone-header"><span class="brand">NOKIA</span><span class="signal">▂ ▄ ▆</span></header>
+  <section class="screen" aria-label="Экран телефона">
+    <div class="status"><span>▰▰▰</span><span>12:00</span><span>▰</span></div>
+    <div class="display" id="display">
+      <h1>Змейка</h1>
+      <canvas id="snake" width="168" height="112" aria-label="Игровое поле Змейки"></canvas>
+      <p id="game-status">Нажмите «Старт»</p>
+      <div class="controls"><button id="start">Старт</button><button id="pause">Пауза</button></div>
+      <div class="dpad"><button data-dir="up" aria-label="Вверх">▲</button><div><button data-dir="left" aria-label="Влево">◀</button><button data-dir="down" aria-label="Вниз">▼</button><button data-dir="right" aria-label="Вправо">▶</button></div></div>
+      <label for="sms">SMS</label><textarea id="sms" maxlength="160" placeholder="Введите сообщение"></textarea><div class="sms-info"><span id="count">0</span>/160</div>
+      <button id="ring">Классический рингтон: воспроизвести</button>
+      <canvas id="visualizer" width="168" height="32" aria-label="Визуализатор рингтона"></canvas>
+    </div>
+    <footer><span>Меню</span><span>Назад</span></footer>
+  </section>
+  <div class="keypad" aria-label="Клавиатура телефона">
+    <button class="nav-key" aria-label="Выбрать">●</button>
+    <div class="number-keys">${['1','2','3','4','5','6','7','8','9','*','0','#'].map((key, i) => `<button>${key}<small>${['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ','','+',''][i]}</small></button>`).join('')}</div>
+  </div>
+</main>
+</body>
+</html>

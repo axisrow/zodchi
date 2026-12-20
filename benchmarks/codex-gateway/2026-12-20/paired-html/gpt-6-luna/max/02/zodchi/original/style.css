@@ -1,0 +1,208 @@
+/* styles */
+:root {
+  color-scheme: light;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #10191d;
+  color: #17241d;
+}
+* { box-sizing: border-box; }
+body {
+  min-width: 290px;
+  min-height: 100vh;
+  margin: 0;
+  padding: 26px 14px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 20%, #32474a 0, #18272b 46%, #0c1316 100%);
+}
+button { font: inherit; }
+#app { width: 100%; display: grid; place-items: center; }
+.phone {
+  position: relative;
+  width: min(100%, 370px);
+  padding: 19px 24px 20px;
+  overflow: hidden;
+  border: 1px solid #9eb8a9;
+  border-radius: 42px 42px 54px 54px;
+  background: linear-gradient(132deg, #d6e4cc 0%, #a9c8b3 22%, #6f9c8c 56%, #4f796f 100%);
+  box-shadow: inset 4px 5px 10px #f1f5df, inset -8px -10px 18px #355d55, 0 26px 55px #0009;
+}
+.antenna {
+  position: absolute;
+  top: 10px;
+  right: 51px;
+  width: 8px;
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #668477, #d5e0cb, #617b70);
+}
+.brand {
+  height: 33px;
+  color: #eef4df;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 3px;
+  text-shadow: 1px 2px 1px #36574d;
+}
+.screen-frame {
+  padding: 9px;
+  border: 3px solid #435b53;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #738c7c, #3b554d);
+  box-shadow: inset 0 2px 7px #182720, 0 2px 3px #d9e3ce;
+}
+.lcd {
+  min-height: 256px;
+  padding: 10px 11px 9px;
+  overflow: hidden;
+  border: 2px solid #273c2b;
+  border-radius: 4px;
+  color: #1d3420;
+  background: #c9dc9b;
+  box-shadow: inset 0 0 15px #758b57;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  image-rendering: pixelated;
+}
+.lcd-top {
+  min-height: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #7d925e;
+  font-size: 10px;
+  letter-spacing: .35px;
+}
+.battery { position: relative; display: inline-flex; gap: 1px; align-items: center; padding: 2px; border: 1px solid #263d20; }
+.battery i { width: 4px; height: 7px; background: #263d20; }
+.battery b { position: absolute; right: -3px; width: 2px; height: 4px; background: #263d20; }
+.home-display { min-height: 178px; display: grid; align-content: center; justify-items: center; }
+.pixel-mark { width: 58px; height: 36px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-bottom: 6px; }
+.pixel-mark i { background: #293e27; }
+.pixel-mark i:nth-child(2), .pixel-mark i:nth-child(4), .pixel-mark i:nth-child(6), .pixel-mark i:nth-child(8) { opacity: .46; }
+.home-nokia { font-size: 28px; font-weight: 900; letter-spacing: 2px; text-shadow: 2px 2px #8ba36b; }
+.home-model { margin-top: 2px; font-size: 17px; letter-spacing: 4px; }
+.lcd-foot { padding-top: 5px; font-size: 9px; text-align: center; letter-spacing: .4px; }
+.menu-list { display: grid; gap: 5px; padding: 13px 0 6px; }
+.menu-item {
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  color: #1c331e;
+  background: transparent;
+  text-align: left;
+  font: 700 14px "Courier New", monospace;
+}
+.menu-item.selected { border-color: #304b29; background: #aec781; box-shadow: inset 3px 0 #294225; }
+.menu-icon { width: 24px; font-size: 17px; text-align: center; }
+.menu-arrow { margin-left: auto; font-size: 20px; }
+.menu-list + .lcd-foot { padding-top: 0; }
+.soft-row { height: 42px; display: flex; justify-content: space-between; align-items: center; padding: 0 12px; }
+.soft-key {
+  min-width: 79px;
+  padding: 6px 5px;
+  border: 0;
+  color: #e9f1dc;
+  background: transparent;
+  text-shadow: 1px 1px #38584d;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .3px;
+}
+.soft-caption { color: #4a6b60; font-size: 8px; font-weight: 900; letter-spacing: 1px; }
+.nav-pad {
+  width: 138px;
+  height: 96px;
+  margin: 0 auto 9px;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+}
+.nav-key {
+  width: 36px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #66877b;
+  border-radius: 8px;
+  color: #eff5e5;
+  background: linear-gradient(#9fb9a9, #668b7d);
+  box-shadow: 0 3px 2px #3e6659, inset 0 1px #d4e1cf;
+  font-size: 13px;
+  font-weight: 900;
+  text-shadow: 0 1px #426257;
+}
+.nav-up { grid-area: 1 / 2; }
+.nav-left { grid-area: 2 / 1; }
+.nav-center { grid-area: 2 / 2; width: 49px; height: 35px; border-radius: 11px; font-size: 10px; }
+.nav-right { grid-area: 2 / 3; }
+.nav-down { grid-area: 3 / 2; }
+.keypad { width: 224px; max-width: 100%; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 13px; }
+.keypad button {
+  min-height: 34px;
+  padding: 2px 4px;
+  border: 1px solid #78998c;
+  border-radius: 15px;
+  color: #eff4e8;
+  background: linear-gradient(150deg, #7d9e90, #456c61);
+  box-shadow: 0 3px 3px #34574c, inset 0 1px 2px #d5e2d4;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 14px;
+  text-shadow: 0 1px #3a5b51;
+}
+.keypad small { display: block; font-size: 6px; letter-spacing: 1px; }
+.phone-mark { margin-top: 16px; color: #dce8d8; text-align: center; font-size: 7px; font-weight: 800; letter-spacing: 2px; text-shadow: 1px 1px #48695d; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #fff4a8; outline-offset: 2px; }
+button:active { transform: translateY(1px); }
+#snakeCanvas { display: block; width: 100%; height: auto; margin: 7px 0 4px; border: 1px solid #47623d; background: #c9dc9b; image-rendering: pixelated; }
+.game-bottom { min-height: 21px; display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 9px; }
+.lcd-button {
+  padding: 5px 9px;
+  border: 1px solid #324b2b;
+  border-radius: 2px;
+  color: #d8e6b2;
+  background: #30472b;
+  font: 700 10px "Courier New", monospace;
+}
+.field-label { display: block; margin: 9px 0 3px; font-size: 9px; }
+.lcd-input {
+  width: 100%;
+  min-height: 30px;
+  padding: 5px 7px;
+  border: 1px solid #536a3d;
+  border-radius: 2px;
+  color: #172d1b;
+  background: #d8e8ad;
+  font: 12px "Courier New", monospace;
+}
+.lcd-input::placeholder { color: #65794b; opacity: 1; }
+.sms-text { height: 78px; resize: none; }
+.sms-footer { display: flex; justify-content: space-between; align-items: center; }
+.sms-footer .lcd-foot { text-align: left; }
+.counter { padding-top: 5px; font-size: 9px; }
+.preview-button { display: block; margin: 8px auto 0; }
+.preview-card { min-height: 135px; padding: 10px 3px 4px; }
+.preview-line { display: grid; grid-template-columns: 42px 1fr; gap: 6px; padding-bottom: 8px; border-bottom: 1px dashed #7d925e; overflow-wrap: anywhere; }
+.preview-message { padding-top: 9px; }
+.preview-message p { max-height: 73px; margin: 5px 0 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 500; }
+.preview-note { text-align: center; font-size: 9px; }
+.ring-name { margin: 15px 0 4px; text-align: center; font-size: 14px; letter-spacing: 1px; }
+.visualizer { height: 125px; display: flex; align-items: flex-end; justify-content: space-between; gap: 2px; padding: 8px 3px 0; border-bottom: 1px solid #536a3d; }
+.note-bar { height: 100%; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.note-bar i { width: 100%; max-width: 12px; min-height: 10px; background: #526e3e; border: 1px solid #38542d; transition: background .12s, transform .12s; }
+.note-bar small { height: 13px; font-size: 7px; white-space: nowrap; }
+.note-bar.active i { background: #f0c84b; transform: scaleX(1.2); }
+.ring-status { margin-top: 8px; text-align: center; font-size: 9px; }
+@media (max-width: 360px) {
+  body { padding: 12px 8px; }
+  .phone { padding-right: 17px; padding-left: 17px; border-radius: 34px 34px 45px 45px; }
+  .lcd { min-height: 246px; padding-right: 8px; padding-left: 8px; }
+}

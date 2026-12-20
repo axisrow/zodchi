@@ -1,0 +1,105 @@
+diff --git a/app.js b/app.js
+index 7be2f5f..ef59764 100644
+--- a/app.js
++++ b/app.js
+@@ -1 +1,51 @@
+-// app
++const app = document.querySelector('#app');
++const state = { view: 'home', score: 0, running: false, over: false, snake: [{x:7,y:6},{x:6,y:6},{x:5,y:6}], food: {x:10,y:6}, direction: 'right', nextDirection: 'right', messages: [], playing: false, audio: null, timer: null };
++const W = 15, H = 12;
++const labels = {home:'Главное меню', snake:'Змейка', sms:'Сообщения', tune:'Рингтон'};
++
++function shell(content) {
++  app.innerHTML = `<section class="phone" aria-label="Телефон Nokia 3310"><div class="display"><div class="status"><span>▰ NOKIA</span><span>◖ ▰ 12:48</span></div>${content}<div class="softkeys"><button data-view="home">Меню</button><span>Выбор</span><button data-view="home">Назад</button></div></div><div class="navpad" aria-label="Навигация"><button class="up" data-dir="up" aria-label="Вверх">▲</button></div><div class="navpad"><button class="left" data-dir="left" aria-label="Влево">◀</button><button class="center" data-view="home">OK</button><button class="right" data-dir="right" aria-label="Вправо">▶</button></div><div class="navpad"><button class="down" data-dir="down" aria-label="Вниз">▼</button></div><div class="keypad"><button data-view="sms">1<small>.,?!</small></button><button data-view="sms">2<small>ABC</small></button><button data-view="sms">3<small>DEF</small></button><button data-view="snake">4<small>GHI</small></button><button data-view="snake">5<small>JKL</small></button><button data-view="tune">6<small>MNO</small></button><button data-view="home">7<small>PQRS</small></button><button data-view="home">8<small>TUV</small></button><button data-view="home">9<small>WXYZ</small></button></div></section>`;
++}
++function home() { return `<h1 class="screen-title">${labels.home}</h1><p class="screen-copy">Выберите функцию:</p><div class="menu"><button data-view="snake">▣ Змейка<span>Классическая игра</span></button><button data-view="sms">✉ SMS<span>Новое сообщение</span></button><button data-view="tune">♫ Рингтон<span>Мелодия Nokia</span></button><button data-view="home">◉ Настройки<span>Ваш телефон</span></button></div>`; }
++function game() {
++  let cells = '';
++  for (let y=0;y<H;y++) for(let x=0;x<W;x++) { const snake=state.snake.some(p=>p.x===x&&p.y===y), food=state.food.x===x&&state.food.y===y; cells += `<i class="cell${snake?' snake':''}${food?' food':''}"></i>`; }
++  return `<h1 class="screen-title">Змейка</h1><div class="game-meta"><span>СЧЁТ ${state.score}</span><span>${state.over?'ИГРА ОКОНЧЕНА':state.running?'ИГРАЕТ':'ПАУЗА'}</span></div><div class="board" aria-label="Игровое поле">${cells}</div><div class="screen-copy">Управляйте стрелками или 2 / 4 / 6 / 8</div><div class="control"><button data-game="start">${state.running?'Пауза':state.over?'Заново':'Старт'}</button></div>`;
++}
++function sms() {
++  const messages = state.messages.length ? state.messages.map(m=>`<div class="bubble out">${escapeHtml(m)}</div>`).join('') : '<span>Пока нет сообщений.<br>Напишите SMS ниже.</span>';
++  return `<h1 class="screen-title">Новое SMS</h1><div class="sms-thread" aria-live="polite">${messages}</div><form class="sms-form"><textarea maxlength="160" placeholder="Введите сообщение..." aria-label="Текст SMS"></textarea><button type="submit">Отправить ▸</button></form><p class="footnote">До 160 символов</p>`;
++}
++function tune() { return `<h1 class="screen-title">Рингтон Nokia</h1><p class="screen-copy">Классическая мелодия</p><div class="visualizer${state.playing?' playing':''}" aria-label="Визуализатор звука">${Array.from({length:9},()=>'<i class="bar"></i>').join('')}</div><div class="control"><button data-tune="toggle">${state.playing?'■ Стоп':'▶ Слушать'}</button></div><p class="footnote">Мелодия звучит прямо в браузере</p>`; }
++function render() { const content = state.view==='snake'?game():state.view==='sms'?sms():state.view==='tune'?tune():home(); shell(content); }
++function escapeHtml(text) { return text.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
++function resetGame() { state.snake=[{x:7,y:6},{x:6,y:6},{x:5,y:6}]; state.food={x:10,y:6}; state.direction='right'; state.nextDirection='right'; state.score=0; state.over=false; }
++function placeFood() { do { state.food={x:Math.floor(Math.random()*W),y:Math.floor(Math.random()*H)}; } while(state.snake.some(p=>p.x===state.food.x&&p.y===state.food.y)); }
++function tick() {
++  if (!state.running) return;
++  state.direction=state.nextDirection; const head={...state.snake[0]};
++  if(state.direction==='up')head.y--; if(state.direction==='down')head.y++; if(state.direction==='left')head.x--; if(state.direction==='right')head.x++;
++  const eats=head.x===state.food.x&&head.y===state.food.y; const body=eats?state.snake:state.snake.slice(0,-1);
++  if(head.x<0||head.x>=W||head.y<0||head.y>=H||body.some(p=>p.x===head.x&&p.y===head.y)){state.running=false;state.over=true;render();return;}
++  state.snake.unshift(head); if(eats){state.score+=10;placeFood();}else state.snake.pop(); render();
++}
++function setDirection(dir) { if(state.view!=='snake'||!state.running)return; const opposite={up:'down',down:'up',left:'right',right:'left'}; if(opposite[dir]!==state.direction)state.nextDirection=dir; }
++function stopTune() { if(state.timer)clearTimeout(state.timer); state.timer=null; state.playing=false; if(state.audio){state.audio.close().catch(()=>{});state.audio=null;} }
++const melody=[659,587,370,415,554,494,294,330,494,440,277,330,440,392,247,294,392,330,208,247,330,294,185,220,294,262,165,196,262,247,165,196];
++function playTone(index=0) {
++  if(!state.playing||!state.audio)return;
++  if(state.audio.state==='suspended')state.audio.resume();
++  const osc=state.audio.createOscillator(), gain=state.audio.createGain(); osc.type='square'; osc.frequency.value=melody[index%melody.length]; gain.gain.setValueAtTime(.055,state.audio.currentTime); gain.gain.exponentialRampToValueAtTime(.001,state.audio.currentTime+.17); osc.connect(gain);gain.connect(state.audio.destination);osc.start();osc.stop(state.audio.currentTime+.18);
++  state.timer=setTimeout(()=>playTone(index+1),210);
++}
++app.addEventListener('click', e=>{
++  const view=e.target.closest('[data-view]'); if(view){state.view=view.dataset.view;render();return;}
++  const dir=e.target.closest('[data-dir]'); if(dir){setDirection(dir.dataset.dir);return;}
++  if(e.target.closest('[data-game]')){ if(state.running){state.running=false;}else{if(state.over)resetGame();state.running=true;state.view='snake';}render();return; }
++  if(e.target.closest('[data-tune]')){ if(state.playing)stopTune();else{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){state.audio=new Audio();state.playing=true;playTone();}}render(); }
++});
++app.addEventListener('submit',e=>{if(!e.target.matches('.sms-form'))return;e.preventDefault();const field=e.target.querySelector('textarea'), value=field.value.trim();if(value){state.messages.push(value);render();}});
++document.addEventListener('keydown',e=>{const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',2:'up',8:'down',4:'left',6:'right'};if(map[e.key]){e.preventDefault();setDirection(map[e.key]);}});
++setInterval(tick,145);
++render();
++
+diff --git a/style.css b/style.css
+index f1dd30b..28ec32b 100644
+--- a/style.css
++++ b/style.css
+@@ -1 +1,42 @@
+-/* styles */
++@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
++
++:root{color-scheme:light;--green:#a9bc83;--dark:#18241d;--ink:#17231b;--lime:#d5e6ae;--shell:#c6c9bf;--shell-dark:#92978b;--blue:#193a54}
++*{box-sizing:border-box}
++body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 35%,#dce7dc 0,#abbcaf 42%,#6a7d71 100%);color:var(--ink);font:14px/1.5 system-ui,sans-serif;display:grid;place-items:center;padding:24px}
++#app{width:min(100%,520px)}
++.phone{background:linear-gradient(135deg,#e1e3d9,#b6baaf 48%,#d6d8cf);border:1px solid #f4f4eb;border-radius:34px 34px 48px 48px;padding:24px 28px 30px;box-shadow:inset 4px 4px 7px #fff9,inset -5px -5px 10px #7778,0 24px 55px #18251d70;position:relative}
++.phone:before{content:'NOKIA';display:block;text-align:center;font-size:12px;letter-spacing:5px;font-weight:900;color:#4b514a;margin:0 0 16px;text-shadow:0 1px #fff}
++.phone:after{content:'3310';position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:4px;color:#666b63}
++.display{min-height:330px;background:var(--green);border:8px solid #30362f;border-radius:11px;padding:13px 14px 12px;box-shadow:inset 0 0 18px #36442d80,0 2px 3px #fff9;position:relative;overflow:hidden;font-family:'Press Start 2P',monospace;font-size:9px;line-height:1.75;color:#1d2b1d}
++.display:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#fff0 0 3px,#22361a0b 4px);opacity:.6}
++.status{height:20px;display:flex;justify-content:space-between;border-bottom:1px solid #4052387a;padding-bottom:5px;font-size:7px}
++.screen-title{font-size:10px;margin:13px 0 8px;letter-spacing:.3px}
++.screen-copy{font-size:7px;line-height:1.8}
++.menu{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
++.menu button,.softkeys button,.action,.control button{font:inherit;color:inherit;border:1px solid #405238;background:#b8ca91;border-radius:2px;box-shadow:1px 2px 0 #536244;padding:8px 6px;cursor:pointer}
++button:hover{filter:brightness(1.08)}button:active{transform:translateY(1px);box-shadow:none}
++.menu button{font-family:inherit;font-size:7px;text-align:left;min-height:42px}
++.menu button span{display:block;font-size:6px;opacity:.72;margin-top:3px}
++.softkeys{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:7px}
++.softkeys button{min-width:76px;padding:6px;font-size:7px}
++.keypad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 14px;width:min(78%,270px);margin:18px auto 0}
++.keypad button{height:35px;border:0;border-radius:18px;background:linear-gradient(#69736a,#343d36);color:#e8e9df;box-shadow:0 3px 0 #222a23, inset 0 1px #aab0a5;font-weight:700;cursor:pointer}
++.keypad button small{display:block;font-size:7px;opacity:.75;font-weight:400}
++.navpad{display:flex;justify-content:center;align-items:center;margin:15px auto 0}
++.navpad button{width:39px;height:29px;border:0;background:linear-gradient(#737b70,#3c443c);color:#fff;font-size:15px;cursor:pointer}
++.navpad .center{height:38px;border-radius:50%;width:43px;background:linear-gradient(#858d80,#465047);font-size:8px;font-weight:bold}
++.navpad .up{border-radius:8px 8px 0 0}.navpad .down{border-radius:0 0 8px 8px}.navrow{display:flex;flex-direction:column;gap:0}.navpad .left{border-radius:8px 0 0 8px}.navpad .right{border-radius:0 8px 8px 0}
++.board{display:grid;grid-template-columns:repeat(15,1fr);gap:2px;width:min(100%,260px);margin:8px auto;background:#71875c;padding:4px;border:1px solid #596a4c}
++.cell{aspect-ratio:1;background:#b9ca92}.cell.snake{background:#263b24}.cell.food{background:#253924;border-radius:50%;box-shadow:0 0 0 2px #a9bc83 inset}
++.game-meta{display:flex;justify-content:space-between;font-size:7px;margin:5px 0}
++.control{display:flex;justify-content:center;gap:6px;margin-top:7px}.control button{font-size:7px;padding:6px 9px}
++.sms-thread{height:104px;overflow:auto;border:1px solid #596a4c;background:#b9ca92;padding:7px;font-size:7px;line-height:1.8;margin:8px 0}
++.bubble{margin:4px 0;padding:5px;background:#d0dfaa;border:1px solid #65764f;overflow-wrap:anywhere}.bubble.out{margin-left:18px;background:#9fb47c}
++textarea{width:100%;height:62px;resize:vertical;border:1px solid #526147;background:#d0dfaa;color:#1d2b1d;padding:7px;font:7px/1.6 'Press Start 2P',monospace}
++.sms-form{display:grid;gap:6px}.sms-form button{font:7px 'Press Start 2P',monospace;background:#b8ca91;color:#1d2b1d;border:1px solid #405238;padding:7px;cursor:pointer}
++.visualizer{height:98px;display:flex;align-items:end;justify-content:center;gap:5px;margin:15px 0 12px;border-bottom:1px solid #566849;padding:0 12px 4px}
++.bar{width:10%;height:15%;background:#32482b;transform-origin:bottom;border:1px solid #263923}.visualizer.playing .bar{animation:equalize .55s ease-in-out infinite alternate}.visualizer.playing .bar:nth-child(2n){animation-duration:.73s;animation-delay:-.4s}.visualizer.playing .bar:nth-child(3n){animation-duration:.42s;animation-delay:-.15s}
++@keyframes equalize{from{transform:scaleY(.28)}to{transform:scaleY(5.5)}}
++.footnote{font-size:6px;opacity:.78;line-height:1.7}
++@media(max-width:420px){body{padding:10px}.phone{padding:20px 18px 28px;border-radius:27px 27px 38px 38px}.display{min-height:315px;padding:11px}.keypad{width:85%}}
++

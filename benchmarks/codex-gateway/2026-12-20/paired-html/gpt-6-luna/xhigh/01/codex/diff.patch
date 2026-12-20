@@ -1,0 +1,828 @@
+diff --git a/app.js b/app.js
+index 7be2f5f..1bf8345 100644
+--- a/app.js
++++ b/app.js
+@@ -1 +1,487 @@
+-// app
++(() => {
++  const content = document.querySelector('#screen-content');
++  const displayClock = document.querySelector('#phone-clock');
++  const smsInput = document.querySelector('#sms-input');
++  const smsCount = document.querySelector('#sms-count');
++  const ringToggle = document.querySelector('#ring-toggle');
++  const ringCanvas = document.querySelector('#ring-wave');
++  const ringTime = document.querySelector('#ring-time');
++  const ringCtx = ringCanvas.getContext('2d');
++
++  const state = {
++    screen: 'home', menuIndex: 0, message: '', language: 'RU', t9: null,
++    snake: [], food: { x: 14, y: 4 }, direction: { x: 1, y: 0 }, nextDirection: { x: 1, y: 0 },
++    score: 0, snakeRunning: false, snakePaused: false, snakeOver: false, audio: null, ringPlaying: false,
++    ringStart: 0, ringElapsed: 0, ringTimer: null, ringFrame: 0, ringOscillators: []
++  };
++
++  const menuItems = [
++    { id: 'snake', glyph: '▦', label: 'Змейка' },
++    { id: 'sms', glyph: '✉', label: 'Сообщения' },
++    { id: 'ring', glyph: '♫', label: 'Мелодии' },
++    { id: 'clock', glyph: '◷', label: 'Часы' }
++  ];
++
++  const tune = [
++    ['E5', .34], ['D5', .34], ['F#4', .68], ['G#4', .68],
++    ['C#5', .34], ['B4', .34], ['D4', .68], ['E4', .68],
++    ['B4', .34], ['A4', .34], ['C#4', .68], ['E4', .68], ['A4', 1.15]
++  ];
++  const frequencies = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
++
++  function formatClock() {
++    const now = new Date();
++    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
++  }
++
++  function updateClock() {
++    const now = new Date();
++    displayClock.textContent = formatClock();
++    const dateNode = document.querySelector('.home-date');
++    if (dateNode) dateNode.textContent = now.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' }).replace('.', '').toUpperCase();
++  }
++
++  function homeArt() {
++    return `<canvas class="home-art" width="120" height="62" aria-hidden="true"></canvas>`;
++  }
++
++  function drawHomeArt() {
++    const canvas = content.querySelector('.home-art');
++    if (!canvas) return;
++    const ctx = canvas.getContext('2d');
++    ctx.clearRect(0, 0, 120, 62);
++    ctx.fillStyle = '#b0c487'; ctx.fillRect(0, 0, 120, 62);
++    ctx.fillStyle = '#809a5f';
++    [[5, 14, 2, 2], [12, 21, 1, 1], [22, 9, 2, 2], [39, 19, 1, 1], [53, 8, 2, 2], [83, 12, 1, 1], [102, 20, 2, 1], [110, 8, 1, 1]].forEach(([x, y, w, h]) => ctx.fillRect(x, y, w, h));
++    ctx.fillStyle = '#d4dda6'; ctx.fillRect(88, 8, 10, 10); ctx.fillRect(86, 10, 14, 6);
++    ctx.fillStyle = '#8fa96a'; ctx.fillRect(0, 42, 120, 20);
++    ctx.fillStyle = '#627d53';
++    ctx.fillRect(0, 43, 9, 5); ctx.fillRect(6, 40, 8, 8); ctx.fillRect(11, 45, 16, 5);
++    ctx.fillRect(25, 39, 14, 10); ctx.fillRect(34, 43, 13, 7); ctx.fillRect(44, 37, 17, 12);
++    ctx.fillRect(60, 42, 13, 8); ctx.fillRect(70, 38, 13, 11); ctx.fillRect(80, 43, 20, 7);
++    ctx.fillRect(97, 39, 12, 10); ctx.fillRect(108, 43, 12, 6);
++    ctx.fillStyle = '#3b573f'; ctx.fillRect(0, 49, 120, 13);
++    ctx.fillRect(5, 51, 2, 2); ctx.fillRect(16, 55, 3, 1); ctx.fillRect(28, 51, 2, 2); ctx.fillRect(41, 57, 3, 1);
++    ctx.fillRect(55, 52, 2, 2); ctx.fillRect(68, 56, 3, 1); ctx.fillRect(83, 51, 2, 2); ctx.fillRect(101, 55, 3, 1); ctx.fillRect(113, 51, 2, 2);
++    ctx.fillStyle = '#d2dda0'; ctx.fillRect(45, 31, 8, 8); ctx.fillRect(43, 33, 12, 4);
++    ctx.fillStyle = '#496246'; ctx.fillRect(47, 33, 4, 4); ctx.fillRect(48, 34, 2, 3);
++  }
++
++  function renderHome() {
++    content.innerHTML = `<div class="home-screen">${homeArt()}<div class="home-clock">${formatClock()} <small>24H</small></div><div class="home-date"></div><div class="home-caption"><i></i> DIGITAL SOUND</div></div>`;
++    setSoftkeys('Меню', 'Мелодия', 'menu', 'ring');
++    drawHomeArt();
++    updateClock();
++  }
++
++  function renderMenu() {
++    content.innerHTML = `<div class="menu-screen"><div class="menu-title"><span>ГЛАВНОЕ МЕНЮ</span><span>${String(state.menuIndex + 1).padStart(2, '0')} / 04</span></div><div class="menu-list">${menuItems.map((item, index) => `<div class="menu-item${state.menuIndex === index ? ' active' : ''}"><span class="menu-glyph">${item.glyph}</span><span>${item.label}</span>${state.menuIndex === index ? '<span class="menu-arrow">›</span>' : ''}</div>`).join('')}</div></div>`;
++    setSoftkeys('Назад', 'Выбрать', 'back', 'select');
++  }
++
++  function renderSms() {
++    const safeText = escapeHtml(state.message);
++    content.innerHTML = `<div class="sms-screen"><div class="sms-title"><span>НОВОЕ СООБЩЕНИЕ</span><span>${state.language}</span></div><div class="sms-recipient">Кому: <b>Мой контакт</b></div><div class="sms-preview">${safeText || '<span style="opacity:.58">Введите текст…</span>'}<i class="sms-cursor"></i></div></div>`;
++    setSoftkeys('Назад', 'Очистить', 'back', 'clear');
++  }
++
++  function renderRingScreen() {
++    const bars = Array.from({ length: 19 }, (_, i) => `<i style="--h:${6 + ((i * 13 + 7) % 17)}px;--delay:${(i % 5) * -0.13}s"></i>`).join('');
++    content.innerHTML = `<div class="ring-screen${state.ringPlaying ? ' playing' : ''}"><div class="ring-screen-title"><span>ВЫБОР МЕЛОДИИ</span><span>01 / 20</span></div><div class="ring-screen-melody">Nokia Tune</div><div class="ring-screen-notes">♪ E D F# G# C# B D E</div><div class="ring-mini-bars">${bars}</div></div>`;
++    setSoftkeys('Назад', state.ringPlaying ? 'Стоп' : 'Слушать', 'back', 'ring');
++  }
++
++  function renderSnake() {
++    const message = state.snakeOver ? 'ИГРА ОКОНЧЕНА<br>OK — ЕЩЁ РАЗ' : state.snakePaused ? 'ПАУЗА<br>OK — ПРОДОЛЖИТЬ' : 'Нажмите OK<br>чтобы начать';
++    content.innerHTML = `<div class="snake-screen"><div class="snake-score"><span>ЗМЕЙКА</span><span>СЧЁТ <strong>${String(state.score).padStart(3, '0')}</strong></span></div><div class="snake-canvas-wrap"><canvas id="snake-canvas" width="160" height="72"></canvas></div><div class="snake-message" ${state.snakeRunning ? 'hidden' : ''}>${message}</div></div>`;
++    setSoftkeys('Выход', state.snakeRunning ? 'Пауза' : state.snakePaused ? 'Дальше' : 'Старт', 'back', 'snake-toggle');
++    drawSnake();
++  }
++
++  function setSoftkeys(left, right, leftAction, rightAction) {
++    document.querySelector('#soft-left').textContent = left;
++    document.querySelector('#soft-right').textContent = right;
++    document.querySelector('.soft-left').dataset.action = leftAction;
++    document.querySelector('.soft-right').dataset.action = rightAction;
++  }
++
++  function render() {
++    if (state.screen === 'home') renderHome();
++    else if (state.screen === 'menu') renderMenu();
++    else if (state.screen === 'sms') renderSms();
++    else if (state.screen === 'ring') renderRingScreen();
++    else if (state.screen === 'snake') renderSnake();
++  }
++
++  function escapeHtml(text) {
++    return text.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
++  }
++
++  function openApp(app) {
++    if (app === 'snake') {
++      state.screen = 'snake';
++      stopSnake();
++      state.snakePaused = false;
++      state.snakeOver = false;
++      state.score = 0;
++      state.snake = [];
++    } else if (app === 'sms') state.screen = 'sms';
++    else if (app === 'ring') state.screen = 'ring';
++    else if (app === 'menu') { state.screen = 'menu'; state.menuIndex = 0; }
++    else if (app === 'clock') { state.screen = 'home'; }
++    render();
++  }
++
++  function goBack() {
++    if (state.screen === 'home') return;
++    if (state.screen === 'snake') stopSnake();
++    state.screen = 'home';
++    render();
++  }
++
++  function select() {
++    if (state.screen === 'home') openApp('menu');
++    else if (state.screen === 'menu') openApp(menuItems[state.menuIndex].id);
++    else if (state.screen === 'snake') state.snakePaused ? resumeSnake() : startSnake();
++    else if (state.screen === 'sms') smsInput.focus();
++    else if (state.screen === 'ring') toggleRingtone();
++  }
++
++  function navigate(delta) {
++    if (state.screen === 'home') {
++      openApp(delta < 0 ? 'ring' : 'menu');
++    } else if (state.screen === 'menu') {
++      state.menuIndex = (state.menuIndex + delta + menuItems.length) % menuItems.length;
++      renderMenu();
++    } else if (state.screen === 'snake') {
++      setSnakeDirection(delta < 0 ? 'up' : 'down');
++    } else if (state.screen === 'sms' && delta < 0) {
++      moveSmsCursor(-1);
++    } else if (state.screen === 'sms') {
++      moveSmsCursor(1);
++    }
++  }
++
++  function act(action) {
++    if (action === 'back') return goBack();
++    if (action === 'menu') return openApp('menu');
++    if (action === 'select') return select();
++    if (action === 'ring') return toggleRingtone();
++    if (action === 'snake-toggle') return state.snakeRunning ? pauseSnake() : state.snakePaused ? resumeSnake() : startSnake();
++    if (action === 'clear') {
++      state.message = '';
++      state.t9 = null;
++      syncSms();
++      renderSms();
++      return;
++    }
++    if (action === 'up' || action === 'down') return navigate(action === 'up' ? -1 : 1);
++    if (action === 'left' || action === 'right') {
++      if (state.screen === 'snake') setSnakeDirection(action);
++      else if (state.screen === 'sms') moveSmsCursor(action === 'left' ? -1 : 1);
++      return;
++    }
++  }
++
++  function drawSnake() {
++    const canvas = content.querySelector('#snake-canvas');
++    if (!canvas) return;
++    const ctx = canvas.getContext('2d');
++    ctx.fillStyle = '#b8c88e'; ctx.fillRect(0, 0, 160, 72);
++    ctx.fillStyle = '#9aac76';
++    for (let x = 4; x < 160; x += 8) for (let y = 4; y < 72; y += 8) ctx.fillRect(x, y, 1, 1);
++    ctx.fillStyle = '#334d36';
++    state.snake.forEach((part, index) => {
++      ctx.fillRect(part.x * 8 + 1, part.y * 8 + 1, 6, 6);
++      if (index === 0) {
++        ctx.fillStyle = '#c9d89d';
++        ctx.fillRect(part.x * 8 + 2, part.y * 8 + 2, 1, 1);
++        ctx.fillRect(part.x * 8 + 5, part.y * 8 + 2, 1, 1);
++        ctx.fillStyle = '#334d36';
++      }
++    });
++    if (state.snake.length) {
++      ctx.fillStyle = '#d56646';
++      ctx.fillRect(state.food.x * 8 + 2, state.food.y * 8 + 2, 4, 4);
++    }
++  }
++
++  function placeFood() {
++    let candidate;
++    do { candidate = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 9) }; }
++    while (state.snake.some(part => part.x === candidate.x && part.y === candidate.y));
++    state.food = candidate;
++  }
++
++  function startSnake(initialDirection = { x: 1, y: 0 }) {
++    state.snake = [{ x: 7, y: 4 }, { x: 6, y: 4 }, { x: 5, y: 4 }];
++    state.direction = initialDirection;
++    state.nextDirection = initialDirection;
++    state.score = 0;
++    state.snakeOver = false;
++    state.snakePaused = false;
++    state.snakeRunning = true;
++    placeFood();
++    renderSnake();
++    stopSnakeTimer();
++    state.snakeTimer = setInterval(tickSnake, 145);
++  }
++
++  function stopSnakeTimer() {
++    if (state.snakeTimer) clearInterval(state.snakeTimer);
++    state.snakeTimer = null;
++  }
++
++  function stopSnake() {
++    state.snakeRunning = false;
++    state.snakePaused = false;
++    stopSnakeTimer();
++  }
++
++  function pauseSnake() {
++    state.snakeRunning = false;
++    state.snakePaused = true;
++    stopSnakeTimer();
++    renderSnake();
++  }
++
++  function resumeSnake() {
++    if (!state.snakePaused) return startSnake();
++    state.snakePaused = false;
++    state.snakeRunning = true;
++    state.snakeTimer = setInterval(tickSnake, 145);
++    renderSnake();
++  }
++
++  function tickSnake() {
++    state.direction = state.nextDirection;
++    const head = { x: state.snake[0].x + state.direction.x, y: state.snake[0].y + state.direction.y };
++    const eating = head.x === state.food.x && head.y === state.food.y;
++    const body = eating ? state.snake : state.snake.slice(0, -1);
++    if (head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 9 || body.some(part => part.x === head.x && part.y === head.y)) {
++      state.snakeRunning = false;
++      state.snakePaused = false;
++      state.snakeOver = true;
++      stopSnakeTimer();
++      renderSnake();
++      return;
++    }
++    state.snake.unshift(head);
++    if (eating) {
++      state.score += 10;
++      placeFood();
++      const score = content.querySelector('.snake-score strong');
++      if (score) score.textContent = String(state.score).padStart(3, '0');
++    } else state.snake.pop();
++    drawSnake();
++  }
++
++  function setSnakeDirection(direction) {
++    const vector = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } }[direction];
++    if (!vector || (vector.x === -state.direction.x && vector.y === -state.direction.y)) return;
++    state.nextDirection = vector;
++    if (!state.snakeRunning && !state.snakeOver && !state.snakePaused) startSnake(vector);
++  }
++
++  const ruKeys = { '1': '.,!?', '2': 'АБВГ', '3': 'ДЕЁЖЗ', '4': 'ИЙКЛ', '5': 'МНОП', '6': 'РСТУ', '7': 'ФХЦЧ', '8': 'ШЩЪЫ', '9': 'ЬЭЮЯ' };
++  const enKeys = { '1': '.,!?', '2': 'ABC', '3': 'DEF', '4': 'GHI', '5': 'JKL', '6': 'MNO', '7': 'PQRS', '8': 'TUV', '9': 'WXYZ' };
++
++  function handlePhoneKey(key) {
++    if (state.screen !== 'sms') return;
++    const now = Date.now();
++    if (key === '#') {
++      state.language = state.language === 'RU' ? 'EN' : 'RU';
++      state.t9 = null;
++      renderSms();
++      return;
++    }
++    if (key === '0') { insertSmsCharacter(' ', now); return; }
++    if (key === '*') { insertSmsCharacter('+', now, false); return; }
++    const chars = (state.language === 'RU' ? ruKeys : enKeys)[key];
++    if (!chars) return;
++    if (state.t9 && state.t9.key === key && now - state.t9.time < 900 && state.t9.position === state.message.length - 1) {
++      state.t9.index = (state.t9.index + 1) % chars.length;
++      state.message = state.message.slice(0, -1) + chars[state.t9.index];
++      state.t9.time = now;
++      syncSms();
++      return;
++    }
++    insertSmsCharacter(chars[0], now, true, key, chars.length);
++  }
++
++  function insertSmsCharacter(character, now, cycle = false, key = '', length = 1) {
++    if (state.message.length >= 160) return;
++    state.message += character;
++    state.t9 = cycle ? { key, time: now, position: state.message.length - 1, index: 0, length } : null;
++    syncSms();
++  }
++
++  function syncSms() {
++    smsInput.value = state.message;
++    smsCount.textContent = String(state.message.length);
++    if (state.screen === 'sms') renderSms();
++  }
++
++  function moveSmsCursor(delta) {
++    smsInput.focus();
++    const start = smsInput.selectionStart ?? state.message.length;
++    const target = Math.max(0, Math.min(state.message.length, start + delta));
++    smsInput.setSelectionRange(target, target);
++  }
++
++  function midiFrequency(note) {
++    const match = note.match(/^([A-G]#?)(\d)$/);
++    const midi = (Number(match[2]) + 1) * 12 + frequencies[match[1]];
++    return 440 * Math.pow(2, (midi - 69) / 12);
++  }
++
++  function playTunePhrase() {
++    if (!state.ringPlaying || !state.audio) return;
++    const duration = tune.reduce((sum, item) => sum + item[1], 0);
++    const baseTime = state.audio.currentTime + 0.035;
++    let cursor = 0;
++    tune.forEach(([note, beat]) => {
++      const start = baseTime + cursor;
++      const end = start + beat * .88;
++      const oscillator = state.audio.createOscillator();
++      const gain = state.audio.createGain();
++      oscillator.type = 'square';
++      oscillator.frequency.setValueAtTime(midiFrequency(note), start);
++      gain.gain.setValueAtTime(.0001, start);
++      gain.gain.exponentialRampToValueAtTime(.13, start + .018);
++      gain.gain.setValueAtTime(.13, Math.max(start + .019, end - .035));
++      gain.gain.exponentialRampToValueAtTime(.0001, end);
++      oscillator.connect(gain); gain.connect(state.audio.destination);
++      oscillator.start(start); oscillator.stop(end + .015);
++      state.ringOscillators.push(oscillator);
++      oscillator.addEventListener('ended', () => {
++        state.ringOscillators = state.ringOscillators.filter(item => item !== oscillator);
++      }, { once: true });
++      cursor += beat;
++    });
++    state.ringTimer = setTimeout(playTunePhrase, duration * 1000 + 80);
++  }
++
++  async function toggleRingtone() {
++    if (state.ringPlaying) {
++      stopRingtone();
++      return;
++    }
++    const AudioContext = window.AudioContext || window.webkitAudioContext;
++    if (!AudioContext) return;
++    if (!state.audio) state.audio = new AudioContext();
++    if (state.audio.state === 'suspended') await state.audio.resume();
++    state.ringPlaying = true;
++    state.ringStart = performance.now();
++    ringToggle.classList.add('is-playing');
++    ringToggle.setAttribute('aria-label', 'Остановить рингтон');
++    ringToggle.querySelector('.play-symbol').textContent = '■';
++    document.querySelector('.ring-led').classList.add('active');
++    playTunePhrase();
++    if (state.screen === 'ring') renderRingScreen();
++    animateRing();
++  }
++
++  function stopRingtone() {
++    state.ringPlaying = false;
++    clearTimeout(state.ringTimer);
++    state.ringTimer = null;
++    const stopAt = state.audio ? state.audio.currentTime + .01 : 0;
++    state.ringOscillators.forEach(oscillator => {
++      try { oscillator.stop(stopAt); } catch (_) { /* A note may have ended already. */ }
++    });
++    state.ringOscillators = [];
++    cancelAnimationFrame(state.ringFrame);
++    ringToggle.classList.remove('is-playing');
++    ringToggle.setAttribute('aria-label', 'Воспроизвести рингтон');
++    ringToggle.querySelector('.play-symbol').textContent = '▶';
++    document.querySelector('.ring-led').classList.remove('active');
++    if (state.screen === 'ring') renderRingScreen();
++    paintWave(0);
++  }
++
++  function animateRing() {
++    if (!state.ringPlaying) return;
++    state.ringElapsed = (performance.now() - state.ringStart) / 1000;
++    ringTime.textContent = `0:${String(Math.floor(state.ringElapsed) % 60).padStart(2, '0')}`;
++    paintWave(state.ringElapsed);
++    state.ringFrame = requestAnimationFrame(animateRing);
++  }
++
++  function paintWave(seconds) {
++    const ctx = ringCtx;
++    const width = ringCanvas.width, height = ringCanvas.height;
++    ctx.clearRect(0, 0, width, height);
++    ctx.strokeStyle = 'rgba(204,222,193,.08)';
++    ctx.lineWidth = 1;
++    for (let y = 12; y < height; y += 16) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
++    const activeX = state.ringPlaying ? (seconds * 60) % width : -1;
++    ctx.beginPath();
++    for (let x = 0; x < width; x += 2) {
++      const phase = x * .115 + seconds * 7;
++      const envelope = .15 + .85 * Math.abs(Math.sin(x * .022 + seconds * 1.3));
++      const y = height / 2 + Math.sin(phase) * 17 * envelope;
++      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
++    }
++    ctx.strokeStyle = state.ringPlaying ? '#c4ef65' : '#829b69';
++    ctx.lineWidth = state.ringPlaying ? 1.8 : 1.2;
++    ctx.stroke();
++    if (state.ringPlaying) {
++      ctx.strokeStyle = 'rgba(196,239,101,.33)';
++      ctx.beginPath(); ctx.moveTo(activeX, 2); ctx.lineTo(activeX, height - 2); ctx.stroke();
++    }
++  }
++
++  function pressKey(key) {
++    if (state.screen === 'sms') handlePhoneKey(key);
++  }
++
++  document.querySelector('#app').addEventListener('click', event => {
++    const actionButton = event.target.closest('[data-action]');
++    const launchButton = event.target.closest('[data-open]');
++    const phoneKey = event.target.closest('[data-key]');
++    if (actionButton) act(actionButton.dataset.action);
++    else if (launchButton) openApp(launchButton.dataset.open);
++    else if (phoneKey) pressKey(phoneKey.dataset.key);
++  });
++
++  smsInput.addEventListener('input', () => {
++    state.message = smsInput.value.slice(0, 160);
++    state.t9 = null;
++    smsCount.textContent = String(state.message.length);
++    if (state.screen === 'sms') renderSms();
++  });
++
++  ringToggle.addEventListener('click', toggleRingtone);
++  smsInput.addEventListener('focus', () => {
++    if (state.screen !== 'sms') openApp('sms');
++  });
++
++  document.addEventListener('keydown', event => {
++    const editingText = event.target === smsInput;
++    if (editingText) {
++      if (event.key === 'Escape') { smsInput.blur(); goBack(); }
++      return;
++    }
++    if (event.key === 'ArrowUp') { event.preventDefault(); act('up'); }
++    else if (event.key === 'ArrowDown') { event.preventDefault(); act('down'); }
++    else if (event.key === 'ArrowLeft') { event.preventDefault(); act('left'); }
++    else if (event.key === 'ArrowRight') { event.preventDefault(); act('right'); }
++    else if (event.key === 'Enter') { event.preventDefault(); select(); }
++    else if (event.key === 'Escape' || event.key === 'Backspace') { event.preventDefault(); goBack(); }
++    else if (event.key === ' ' && state.screen === 'snake') { event.preventDefault(); act('snake-toggle'); }
++    else if (/^[0-9*#]$/.test(event.key)) pressKey(event.key);
++  });
++
++  ringCanvas.addEventListener('pointermove', event => {
++    if (state.ringPlaying) return;
++    const rect = ringCanvas.getBoundingClientRect();
++    paintWave((event.clientX - rect.left) / rect.width * 4);
++  });
++  ringCanvas.addEventListener('pointerleave', () => { if (!state.ringPlaying) paintWave(0); });
++
++  smsInput.value = '';
++  paintWave(0);
++  render();
++  setInterval(updateClock, 10000);
++})();
+diff --git a/index.html b/index.html
+index 2a4929f..bfc1484 100644
+--- a/index.html
++++ b/index.html
+@@ -3,11 +3,116 @@
+ <head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+-  <title>Nokia 3310</title>
++  <meta name="theme-color" content="#101619">
++  <title>Nokia 3310 — pocket classics</title>
+   <link rel="stylesheet" href="style.css">
+   <script defer src="app.js"></script>
+ </head>
+ <body>
+-  <main id="app"></main>
++  <main class="experience" id="app">
++    <header class="topline">
++      <a class="wordmark" href="#home" aria-label="Nokia 3310, на главный экран">
++        <span class="wordmark-mark" aria-hidden="true">N</span>
++        <span>NOKIA<span class="wordmark-dot">.</span></span>
++      </a>
++      <span class="topline-note">Легенда всегда на связи <i></i></span>
++      <span class="edition">3310 / 2000—∞</span>
++    </header>
++
++    <section class="stage" aria-label="Интерактивный телефон Nokia 3310">
++      <div class="device-wrap">
++        <div class="device-shadow"></div>
++        <article class="phone" aria-label="Телефон Nokia 3310">
++          <div class="phone-ridge ridge-top"></div>
++          <div class="phone-top">
++            <div class="ir-port"></div>
++            <div class="speaker" aria-label="Динамик"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
++            <span class="nokia-logo">NOKIA</span>
++          </div>
++          <div class="screen-frame">
++            <div class="screen-bezel-label"><span>3310</span><span>MONOCHROME</span></div>
++            <div class="display" id="phone-display" aria-live="polite">
++              <div class="display-status"><span class="signal"><i></i><i></i><i></i><i></i><i></i></span><span class="status-network">NOKIA</span><time id="phone-clock">12:00</time><span class="battery"><i></i></span></div>
++              <div class="screen-content" id="screen-content"></div>
++              <div class="screen-softkeys"><span id="soft-left">Меню</span><span id="soft-right">Имена</span></div>
++            </div>
++          </div>
++          <div class="nav-area">
++            <button class="softkey soft-left" data-action="back" aria-label="Назад">◀</button>
++            <div class="dpad" role="group" aria-label="Навигация">
++              <button class="dpad-up" data-action="up" aria-label="Вверх">▲</button>
++              <button class="dpad-left" data-action="left" aria-label="Влево">◀</button>
++              <button class="dpad-select" data-action="select" aria-label="Выбрать"><span>OK</span></button>
++              <button class="dpad-right" data-action="right" aria-label="Вправо">▶</button>
++              <button class="dpad-down" data-action="down" aria-label="Вниз">▼</button>
++            </div>
++            <button class="softkey soft-right" data-action="select" aria-label="Выбрать">▶</button>
++          </div>
++          <div class="keypad" aria-label="Клавиатура телефона">
++            <button class="phone-key" data-key="1"><b>1</b><small>.,?!</small></button>
++            <button class="phone-key" data-key="2"><b>2</b><small>ABC</small></button>
++            <button class="phone-key" data-key="3"><b>3</b><small>DEF</small></button>
++            <button class="phone-key" data-key="4"><b>4</b><small>GHI</small></button>
++            <button class="phone-key" data-key="5"><b>5</b><small>JKL</small></button>
++            <button class="phone-key" data-key="6"><b>6</b><small>MNO</small></button>
++            <button class="phone-key" data-key="7"><b>7</b><small>PQRS</small></button>
++            <button class="phone-key" data-key="8"><b>8</b><small>TUV</small></button>
++            <button class="phone-key" data-key="9"><b>9</b><small>WXYZ</small></button>
++            <button class="phone-key key-star" data-key="*"><b>✳</b><small>+</small></button>
++            <button class="phone-key" data-key="0"><b>0</b><small>␣</small></button>
++            <button class="phone-key key-hash" data-key="#"><b>#</b><small>ABC</small></button>
++          </div>
++          <div class="phone-foot"><span>CLASSIC / SOLID / SIMPLE</span><span>MADE TO LAST</span></div>
++          <div class="phone-ridge ridge-bottom"></div>
++        </article>
++      </div>
++
++      <aside class="console">
++        <div class="intro">
++          <div class="eyebrow"><span class="live-dot"></span> КАРМАННОЕ ВРЕМЯ</div>
++          <h1>Ничего лишнего.<br><em>Всё знакомое.</em></h1>
++          <p>Пиксельный экран, быстрый набор и та самая мелодия. Возьмите легенду в руки — или просто нажмите.</p>
++        </div>
++
++        <div class="quick-launch" aria-label="Открыть приложение">
++          <button class="launch-card snake-launch" data-open="snake">
++            <span class="launch-icon snake-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
++            <span><small>ИГРА / 01</small><strong>Змейка</strong></span>
++            <span class="launch-arrow">↗</span>
++          </button>
++          <button class="launch-card sms-launch" data-open="sms">
++            <span class="launch-icon sms-icon" aria-hidden="true">✉</span>
++            <span><small>СООБЩЕНИЕ / 02</small><strong>Новое SMS</strong></span>
++            <span class="launch-arrow">↗</span>
++          </button>
++        </div>
++
++        <section class="composer panel" aria-labelledby="sms-title">
++          <div class="panel-heading">
++            <div><span class="panel-kicker">КОРОТКО И ПО ДЕЛУ</span><h2 id="sms-title">Составить SMS</h2></div>
++            <span class="panel-badge">SMS <b>160</b></span>
++          </div>
++          <label class="sr-only" for="sms-input">Текст сообщения</label>
++          <textarea id="sms-input" maxlength="160" placeholder="Напишите что-нибудь тёплое…" spellcheck="false"></textarea>
++          <div class="composer-bottom">
++            <span class="sms-hint"><span>↵</span> Текст появится и на экране телефона</span>
++            <span class="counter"><b id="sms-count">0</b> / 160</span>
++          </div>
++        </section>
++
++        <section class="ring-panel panel" aria-labelledby="ring-title">
++          <div class="panel-heading ring-heading">
++            <div><span class="panel-kicker">ВХОДЯЩИЙ ВЫЗОВ / 03</span><h2 id="ring-title">Nokia Tune</h2></div>
++            <button class="play-button" id="ring-toggle" aria-label="Воспроизвести рингтон"><span class="play-symbol">▶</span></button>
++          </div>
++          <div class="wavebox"><canvas id="ring-wave" width="480" height="70" aria-label="Визуализация рингтона"></canvas><span class="wave-time" id="ring-time">0:00</span></div>
++          <div class="ring-meta"><span><i class="ring-led"></i> МЕЛОДИЯ СОЕДИНЯЕТ</span><span>MONO / 1994</span></div>
++        </section>
++
++        <footer class="console-footer"><span>ЗВУК ПОЯВИТСЯ ПОСЛЕ НАЖАТИЯ</span><span>● ● ●</span></footer>
++      </aside>
++    </section>
++    <div class="bottom-line"><span>СОЗДАНО ДЛЯ ТЕХ, КТО ПОМНИТ</span><span class="bottom-line-center">ПРОСТО СВЯЗЬ.</span><span>© NOKIA 3310 EXPERIENCE</span></div>
++  </main>
+ </body>
+ </html>
+diff --git a/style.css b/style.css
+index f1dd30b..ad1acfd 100644
+--- a/style.css
++++ b/style.css
+@@ -1 +1,206 @@
+-/* styles */
++:root {
++  color-scheme: dark;
++  --ink: #e9eee9;
++  --muted: #82908d;
++  --line: rgba(209, 224, 214, .13);
++  --paper: #d7e1d8;
++  --acid: #c4ef65;
++  --shell: #293842;
++  --green: #c7d7a2;
++  --screen: #a4ba79;
++}
++
++* { box-sizing: border-box; }
++html { min-width: 320px; background: #101619; }
++body {
++  margin: 0;
++  min-height: 100vh;
++  color: var(--ink);
++  font-family: "Arial Narrow", "Avenir Next", Avenir, Arial, sans-serif;
++  background:
++    radial-gradient(ellipse at 70% 41%, rgba(52, 75, 67, .22), transparent 39%),
++    radial-gradient(ellipse at 12% 90%, rgba(75, 75, 45, .11), transparent 32%),
++    #101619;
++}
++button, textarea { font: inherit; }
++button { color: inherit; }
++.experience { max-width: 1290px; min-height: 100vh; margin: auto; padding: 27px 48px 23px; display: flex; flex-direction: column; }
++.topline, .bottom-line { display: flex; align-items: center; justify-content: space-between; }
++.topline { height: 35px; color: #b7c1bd; font-size: 10px; letter-spacing: .16em; }
++.wordmark { display: flex; align-items: center; gap: 9px; color: #e9eee9; text-decoration: none; font-size: 17px; font-weight: 800; letter-spacing: -.025em; }
++.wordmark-mark { display: grid; place-items: center; width: 23px; height: 23px; color: #101619; background: var(--acid); border-radius: 50%; font-size: 12px; font-style: italic; }
++.wordmark-dot { color: var(--acid); }
++.topline-note { display: flex; align-items: center; gap: 10px; color: #a0aba7; letter-spacing: .1em; }
++.topline-note i, .live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--acid); box-shadow: 0 0 12px #c4ef6588; }
++.edition { color: #76827e; }
++.stage { display: grid; grid-template-columns: minmax(350px, 1fr) minmax(360px, 474px); align-items: center; gap: clamp(44px, 8vw, 119px); flex: 1; padding: 19px 42px 25px; }
++.device-wrap { display: grid; place-items: center; position: relative; perspective: 1300px; }
++.device-shadow { position: absolute; z-index: 0; width: 300px; height: 34px; left: 50%; bottom: -7px; transform: translateX(-50%); background: rgba(0,0,0,.54); filter: blur(18px); border-radius: 50%; }
++.phone { position: relative; z-index: 1; width: 323px; min-height: 589px; padding: 16px 27px 15px; border-radius: 40px 40px 48px 48px; color: #19242a; background: linear-gradient(104deg, #25343c 0%, #46565e 12%, #34434b 35%, #50616a 49%, #293941 76%, #27363e 100%); box-shadow: inset 3px 1px 5px #a0b0b544, inset -5px -5px 9px #0e171c99, 0 28px 45px #0007, 0 4px 7px #0009; transform: rotateY(-5deg) rotateX(1deg); transition: transform .35s ease; }
++.phone:hover { transform: rotateY(-2deg) rotateX(0deg) translateY(-2px); }
++.phone-ridge { position: absolute; left: 13px; right: 13px; height: 3px; border-radius: 50%; background: #17242c55; box-shadow: 0 1px #81919844; }
++.ridge-top { top: 8px; }
++.ridge-bottom { bottom: 7px; }
++.phone-top { height: 63px; display: flex; align-items: center; justify-content: center; position: relative; }
++.ir-port { position: absolute; top: 7px; left: 7px; width: 18px; height: 5px; border-radius: 8px; background: #202c33; box-shadow: inset 0 1px 2px #0009; }
++.speaker { display: flex; align-items: center; gap: 3px; height: 11px; margin-top: 1px; }
++.speaker i { width: 3px; height: 10px; border-radius: 4px; background: #17232a; box-shadow: inset 0 1px 1px #0009, 0 1px #85949a77; }
++.nokia-logo { position: absolute; right: 6px; top: 18px; color: #d8e0de; font-size: 11px; line-height: 1; font-weight: 800; letter-spacing: .11em; text-shadow: 0 1px 2px #081015; }
++.screen-frame { position: relative; padding: 20px 11px 18px; background: linear-gradient(120deg, #152027, #718075 18%, #26343a 27%, #1b282d 70%, #667873 100%); border-radius: 11px; box-shadow: inset 0 2px 6px #000b, 0 2px 2px #94a3a344; }
++.screen-bezel-label { position: absolute; top: 6px; left: 11px; right: 11px; display: flex; justify-content: space-between; color: #a4b0aa; font-size: 6px; line-height: 1; letter-spacing: .18em; font-weight: bold; }
++.display { height: 153px; overflow: hidden; position: relative; display: flex; flex-direction: column; color: #172717; background: linear-gradient(150deg,#b0c487,#9db370); border: 1px solid #6c8053; box-shadow: inset 0 1px 5px #5665419c, 0 0 0 1px #121e1a; font-family: "Courier New", monospace; text-shadow: 0 0 1px #26351d; }
++.display::after { pointer-events: none; position: absolute; content: ""; inset: 0; opacity: .14; background: repeating-linear-gradient(0deg, transparent 0 2px, #4b5e3b 2px 3px); }
++.display-status { height: 20px; flex: 0 0 20px; z-index: 1; display: flex; align-items: center; gap: 5px; padding: 0 8px; border-bottom: 1px solid #73845b88; font-family: Arial, sans-serif; font-size: 8px; letter-spacing: .03em; }
++.display-status time { margin-left: auto; font-size: 9px; font-weight: bold; }
++.signal { height: 10px; display: flex; align-items: end; gap: 1px; }
++.signal i { width: 2px; background: #263a22; }
++.signal i:nth-child(1) { height: 3px; }.signal i:nth-child(2) { height: 5px; }.signal i:nth-child(3) { height: 7px; }.signal i:nth-child(4) { height: 8px; }.signal i:nth-child(5) { height: 10px; }
++.status-network { font-size: 7px; font-weight: bold; letter-spacing: .05em; }
++.battery { display: block; position: relative; width: 12px; height: 7px; margin-left: 2px; border: 1px solid #233622; border-radius: 1px; }
++.battery::after { content: ""; position: absolute; right: -3px; top: 1px; width: 2px; height: 3px; background: #233622; }
++.battery i { display: block; width: 7px; height: 3px; margin: 1px; background: #233622; }
++.screen-content { position: relative; z-index: 1; flex: 1; min-height: 0; }
++.screen-softkeys { z-index: 1; flex: 0 0 18px; display: flex; align-items: center; justify-content: space-between; padding: 0 7px; font-family: Arial,sans-serif; font-size: 9px; font-weight: bold; }
++.home-screen { width: 100%; height: 100%; position: relative; overflow: hidden; }
++.home-art { position: absolute; inset: 7px 17px 7px; width: calc(100% - 34px); height: calc(100% - 14px); image-rendering: pixelated; }
++.home-clock { position: absolute; top: 6px; left: 8px; display: flex; align-items: baseline; gap: 6px; font-size: 17px; font-weight: bold; letter-spacing: -.06em; }
++.home-clock small { font-size: 8px; letter-spacing: .02em; }
++.home-date { position: absolute; left: 9px; top: 29px; font-size: 7px; }
++.home-caption { position: absolute; left: 9px; bottom: 5px; display: flex; align-items: center; gap: 4px; font-size: 8px; font-weight: bold; }
++.home-caption i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid currentColor; }
++.menu-screen { padding: 4px 7px; }
++.menu-title { height: 17px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #65774e77; font-family: Arial,sans-serif; font-size: 9px; font-weight: bold; }
++.menu-title span:last-child { font-size: 7px; font-weight: normal; }
++.menu-list { padding-top: 4px; }
++.menu-item { height: 20px; display: flex; align-items: center; gap: 6px; padding: 1px 4px; font-size: 9px; }
++.menu-item.active { color: #cfdda9; background: #253b29; }
++.menu-item .menu-glyph { width: 13px; text-align: center; font-size: 10px; }
++.menu-item .menu-arrow { margin-left: auto; font-size: 9px; }
++.snake-screen { height: 100%; position: relative; display: flex; flex-direction: column; padding: 0 7px; }
++.snake-score { height: 18px; display: flex; align-items: center; justify-content: space-between; font: bold 8px Arial,sans-serif; }
++.snake-score strong { font-family: "Courier New", monospace; font-size: 10px; }
++.snake-canvas-wrap { flex: 1; min-height: 0; display: grid; place-items: center; }
++#snake-canvas { display: block; max-width: 100%; max-height: 100%; image-rendering: pixelated; border: 1px solid #526548; background: #b8c88e; }
++.snake-message { position: absolute; inset: 21px 0 0; display: grid; place-items: center; text-align: center; font-size: 9px; line-height: 1.6; font-weight: bold; background: #a9bd7dba; }
++.snake-message[hidden] { display: none; }
++.sms-screen { height: 100%; padding: 4px 7px 2px; display: flex; flex-direction: column; }
++.sms-title { display: flex; justify-content: space-between; padding-bottom: 4px; border-bottom: 1px solid #66794e77; font: bold 8px Arial,sans-serif; }
++.sms-recipient { margin: 5px 0 3px; font-size: 8px; }
++.sms-preview { flex: 1; overflow: hidden; font-size: 9px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
++.sms-cursor { display: inline-block; width: 5px; height: 10px; vertical-align: text-bottom; background: #243923; animation: blink 1s steps(2) infinite; }
++@keyframes blink { 50% { opacity: 0; } }
++.ring-screen { padding: 5px 8px; }
++.ring-screen-title { display: flex; justify-content: space-between; padding-bottom: 4px; border-bottom: 1px solid #64784b77; font: bold 8px Arial,sans-serif; }
++.ring-screen-melody { margin-top: 8px; font-size: 11px; font-weight: bold; }
++.ring-screen-notes { margin-top: 4px; font-size: 8px; }
++.ring-mini-bars { height: 26px; display: flex; align-items: center; gap: 3px; margin-top: 7px; }
++.ring-mini-bars i { width: 4px; height: var(--h); background: #3e5733; animation: equalize .48s ease-in-out infinite alternate; animation-delay: var(--delay); transform-origin: center; }
++.ring-screen:not(.playing) .ring-mini-bars i { animation-play-state: paused; }
++@keyframes equalize { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
++.nav-area { height: 96px; display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; margin: 4px -9px 5px; }
++.softkey { width: 39px; height: 24px; padding: 0; border: 0; color: #bac5c5; background: linear-gradient(#1b292f,#314149); box-shadow: 0 2px 3px #10191d, inset 0 1px #8f9b9f55; border-radius: 6px; font-size: 10px; cursor: pointer; }
++.softkey:active { transform: translateY(1px); }
++.soft-left { justify-self: center; }.soft-right { justify-self: center; }
++.dpad { width: 118px; height: 79px; justify-self: center; position: relative; }
++.dpad button { position: absolute; display: grid; place-items: center; padding: 0; border: 0; color: #d7dfdc; cursor: pointer; background: linear-gradient(140deg,#d9e0db,#899795 43%,#55636a 100%); box-shadow: inset 1px 1px 2px #fff9, inset -1px -2px 2px #17232999, 0 2px 3px #111c21; }
++.dpad button:active { filter: brightness(1.15); }
++.dpad-up,.dpad-down { left: 37px; width: 44px; height: 25px; font-size: 12px; }
++.dpad-up { top: 0; border-radius: 9px 9px 3px 3px!important; }
++.dpad-down { bottom: 0; border-radius: 3px 3px 9px 9px!important; }
++.dpad-left,.dpad-right { top: 17px; width: 35px; height: 44px; font-size: 11px; }
++.dpad-left { left: 14px; border-radius: 8px 3px 3px 8px!important; }
++.dpad-right { right: 14px; border-radius: 3px 8px 8px 3px!important; }
++.dpad-select { top: 17px; left: 39px; width: 40px; height: 44px; border-radius: 5px!important; }
++.dpad-select span { color: #26353a; font-size: 8px; font-weight: 900; text-shadow: 0 1px #fff8; }
++.keypad { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px 13px; padding: 1px 7px 0; }
++.phone-key { height: 39px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0; border: 0; border-radius: 9px 9px 12px 12px; color: #d3dddb; background: linear-gradient(150deg,#18262d 5%,#36464e 40%,#202e35 100%); box-shadow: inset 0 1px 1px #abb5b755, inset 0 -2px 2px #10181d, 0 2px 3px #172228; cursor: pointer; transition: filter .12s, transform .12s; }
++.phone-key:active { transform: translateY(1px); filter: brightness(1.25); }
++.phone-key b { font-size: 16px; line-height: 18px; font-weight: 500; text-shadow: 0 1px #0d1418; }
++.phone-key small { color: #aab6b5; font-size: 6px; line-height: 8px; letter-spacing: .09em; }
++.key-star b { font-size: 13px; }.key-hash b { font-size: 15px; }
++.phone-foot { height: 20px; display: flex; justify-content: space-between; align-items: end; padding: 0 8px 0; color: #a7b0ae; font-size: 5px; letter-spacing: .15em; }
++
++.console { width: 100%; max-width: 474px; align-self: center; }
++.intro { margin-bottom: 22px; }
++.eyebrow, .panel-kicker { color: #94a19b; font-size: 9px; font-weight: bold; letter-spacing: .19em; }
++.eyebrow { display: flex; align-items: center; gap: 9px; }
++h1 { margin: 13px 0 12px; color: #edf2eb; font-size: clamp(31px, 3.15vw, 42px); font-weight: 500; line-height: 1.03; letter-spacing: -.055em; }
++h1 em { color: var(--acid); font-weight: 500; font-style: normal; }
++.intro p { max-width: 390px; margin: 0; color: #9da9a3; font-size: 13px; line-height: 1.65; }
++.quick-launch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
++.launch-card { min-width: 0; height: 70px; display: flex; align-items: center; gap: 11px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: rgba(207, 220, 207, .045); text-align: left; cursor: pointer; transition: background .2s, border-color .2s, transform .2s; }
++.launch-card:hover { border-color: #b9d67470; background: #d6e0d00d; transform: translateY(-2px); }
++.launch-icon { flex: 0 0 35px; width: 35px; height: 35px; display: grid; place-items: center; border: 1px solid #c4ef653b; border-radius: 7px; color: var(--acid); background: #c4ef650c; }
++.snake-icon { display: flex; align-items: center; justify-content: center; gap: 2px; }
++.snake-icon i { width: 4px; height: 4px; background: var(--acid); box-shadow: 0 0 3px #c4ef6580; }
++.snake-icon i:nth-child(2) { transform: translateY(-4px); }.snake-icon i:nth-child(3) { transform: translateY(-4px); }.snake-icon i:last-child { width: 3px; height: 3px; border-radius: 50%; background: #f0ad79; }
++.sms-icon { font-size: 17px; }
++.launch-card > span:nth-child(2) { display: grid; gap: 4px; }
++.launch-card small { color: #85938e; font-size: 7px; letter-spacing: .12em; white-space: nowrap; }
++.launch-card strong { color: #e4eae3; font-size: 12px; font-weight: 600; }
++.launch-arrow { margin-left: auto; align-self: flex-start; padding-top: 10px; color: #92a098; font-size: 12px; }
++.panel { padding: 15px 16px 12px; border: 1px solid var(--line); border-radius: 7px; background: linear-gradient(112deg, rgba(210,223,210,.05), rgba(185,201,187,.022)); }
++.composer { margin-bottom: 10px; }
++.panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
++.panel-kicker { display: block; margin-bottom: 5px; font-size: 7px; }
++h2 { margin: 0; color: #e5ebe5; font-size: 15px; font-weight: 550; letter-spacing: -.025em; }
++.panel-badge { padding: 5px 7px; border: 1px solid #b5c5aa29; border-radius: 3px; color: #87948e; font-size: 7px; letter-spacing: .11em; }
++.panel-badge b { color: var(--acid); font-size: 9px; }
++#sms-input { width: 100%; height: 67px; resize: vertical; min-height: 52px; max-height: 115px; padding: 11px 12px; border: 1px solid #d5e0d30f; border-radius: 4px; outline: 0; color: #e0e8df; background: rgba(5, 12, 13, .3); font-size: 12px; line-height: 1.5; transition: border-color .2s, box-shadow .2s; }
++#sms-input::placeholder { color: #6f7e77; }
++#sms-input:focus { border-color: #c4ef6570; box-shadow: 0 0 0 2px #c4ef6512; }
++.composer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; color: #788780; font-size: 8px; }
++.sms-hint { display: flex; align-items: center; gap: 5px; }
++.sms-hint span { color: var(--acid); font-size: 12px; }
++.counter b { color: #bfcbbe; font-weight: 500; }
++.ring-panel { padding-bottom: 10px; }
++.ring-heading { margin-bottom: 8px; }
++.play-button { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid #c4ef6550; border-radius: 50%; color: var(--acid); background: #c4ef650b; cursor: pointer; transition: all .2s; }
++.play-button:hover, .play-button.is-playing { color: #182017; background: var(--acid); box-shadow: 0 0 15px #c4ef6530; }
++.play-symbol { margin-left: 2px; font-size: 10px; }.play-button.is-playing .play-symbol { margin-left: 0; }
++.wavebox { height: 44px; position: relative; overflow: hidden; border: 1px solid #d1dfd00c; border-radius: 4px; background: rgba(4,11,12,.26); }
++#ring-wave { width: 100%; height: 100%; display: block; }
++.wave-time { position: absolute; right: 8px; bottom: 5px; color: #84918b; font-family: "Courier New", monospace; font-size: 8px; }
++.ring-meta { display: flex; justify-content: space-between; margin-top: 8px; color: #77847e; font-size: 7px; letter-spacing: .13em; }
++.ring-led { display: inline-block; width: 5px; height: 5px; margin-right: 5px; border-radius: 50%; background: #78887f; vertical-align: 1px; }
++.ring-led.active { background: var(--acid); box-shadow: 0 0 8px #c4ef6580; }
++.console-footer { display: flex; justify-content: space-between; padding: 14px 2px 0; color: #60706a; font-size: 7px; letter-spacing: .14em; }
++.console-footer span:last-child { color: #84918b; font-size: 6px; letter-spacing: .35em; }
++.bottom-line { height: 29px; border-top: 1px solid #d4dfd20e; color: #64716c; font-size: 7px; letter-spacing: .14em; }
++.bottom-line-center { color: #a5b09f; }
++.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
++
++@media (min-width: 1350px) { .stage { gap: 135px; } }
++@media (max-width: 940px) {
++  .experience { padding: 20px 25px 17px; }
++  .stage { gap: 40px; padding: 20px 12px; grid-template-columns: minmax(310px, .9fr) minmax(335px, 1fr); }
++  .phone { transform: scale(.94) rotateY(-4deg); }
++  .phone:hover { transform: scale(.94) rotateY(-2deg) translateY(-2px); }
++  h1 { font-size: 34px; }
++  .launch-card { gap: 8px; padding: 0 8px; }
++  .launch-icon { flex-basis: 31px; width: 31px; height: 31px; }
++}
++@media (max-width: 720px) {
++  .experience { padding: 17px 18px 14px; }
++  .topline-note { display: none; }
++  .stage { display: flex; flex-direction: column; gap: 32px; padding: 26px 0 31px; }
++  .device-wrap { order: 0; }
++  .console { order: 1; max-width: 474px; }
++  .phone { transform: none; }
++  .phone:hover { transform: translateY(-2px); }
++  .intro { margin-bottom: 18px; }
++  h1 { font-size: clamp(34px, 9vw, 42px); }
++  .intro p { font-size: 12px; }
++  .bottom-line { font-size: 6px; }
++  .bottom-line-center { display: none; }
++}
++@media (max-width: 390px) {
++  .experience { padding-right: 12px; padding-left: 12px; }
++  .phone { width: 300px; padding-right: 23px; padding-left: 23px; }
++  .quick-launch { gap: 7px; }
++  .launch-card { gap: 7px; padding: 0 7px; }
++  .launch-card small { font-size: 6px; }
++  .launch-icon { flex-basis: 27px; width: 27px; height: 27px; }
++  .panel { padding-right: 12px; padding-left: 12px; }
++}
++@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto!important; animation-duration: .01ms!important; animation-iteration-count: 1!important; transition-duration: .01ms!important; } }

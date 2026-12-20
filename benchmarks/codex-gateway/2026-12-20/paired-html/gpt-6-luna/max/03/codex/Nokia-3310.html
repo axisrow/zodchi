@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d22">
+  <title>Nokia 3310 — карман времени</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --ink: #e9eee7;
+  --muted: #8d9996;
+  --dim: #596763;
+  --lime: #d3ef69;
+  --green: #83b878;
+  --bg: #111d20;
+  --panel: #18272a;
+  --lcd: #c6d6a0;
+  --pixel: #30402d;
+  font-family: "Arial", "Helvetica Neue", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 49%, rgba(52, 94, 80, .24), transparent 40%),
+    radial-gradient(ellipse at 85% 2%, rgba(55, 88, 82, .15), transparent 32%),
+    #111d20;
+}
+button, textarea { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+.app-shell {
+  width: min(1200px, calc(100% - 72px));
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0 0 18px;
+  position: relative;
+}
+.topbar {
+  height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(201, 222, 209, .11);
+}
+.wordmark { display: inline-flex; gap: 11px; align-items: center; color: var(--ink); text-decoration: none; }
+.wordmark-mark {
+  width: 31px; height: 31px; display: grid; place-items: center;
+  border: 1px solid rgba(211, 239, 105, .52); border-radius: 50%;
+  color: var(--lime); font-size: 15px; font-weight: 700; font-style: italic;
+}
+.wordmark strong { display: block; font-size: 12px; letter-spacing: .19em; line-height: 1.15; }
+.wordmark small { display: block; margin-top: 4px; color: #788681; font-size: 8px; letter-spacing: .12em; }
+.top-note { display: flex; align-items: center; gap: 11px; color: #91a09a; font-size: 8px; letter-spacing: .17em; }
+.live-dot, .panel-live i { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 9px rgba(211, 239, 105, .65); }
+.top-note-line { width: 35px; height: 1px; background: rgba(209, 229, 210, .25); }
+
+.intro {
+  display: flex; justify-content: space-between; align-items: end;
+  padding: 38px 0 25px;
+}
+.eyebrow { margin: 0 0 11px; color: var(--lime); font-size: 9px; letter-spacing: .19em; }
+h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(36px, 4.1vw, 55px); font-weight: 400; line-height: .96; letter-spacing: -.055em; }
+h1 em { color: #a7bba2; font-weight: 400; }
+.intro-aside { margin: 0 16px 3px 20px; color: #98a39c; font-family: Georgia, "Times New Roman", serif; font-size: 14px; line-height: 1.55; }
+
+.experience {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) 340px minmax(210px, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4.8vw, 70px);
+  min-height: 575px;
+  padding: 10px 0 5px;
+}
+.mode-rail { align-self: center; padding-bottom: 13px; }
+.rail-heading { margin: 0 0 19px; display: flex; justify-content: space-between; color: #8c9a94; font-size: 8px; letter-spacing: .16em; }
+.rail-heading span { color: #52635c; }
+.mode-card {
+  min-height: 74px; width: 100%; padding: 13px 10px 12px 0;
+  display: flex; align-items: center; gap: 12px;
+  color: inherit; text-align: left; cursor: pointer;
+  border: 0; border-top: 1px solid rgba(197, 216, 199, .13); background: transparent;
+  position: relative; transition: background .2s ease, padding .2s ease;
+}
+.mode-card:last-of-type { border-bottom: 1px solid rgba(197, 216, 199, .13); }
+.mode-card:hover, .mode-card.is-active { padding-left: 9px; background: linear-gradient(90deg, rgba(213, 239, 112, .065), transparent 83%); }
+.mode-card.is-active::before { content: ""; position: absolute; left: 0; top: 21px; width: 2px; height: 29px; background: var(--lime); }
+.mode-number { align-self: start; padding-top: 3px; min-width: 18px; color: #6f7d76; font-size: 8px; letter-spacing: .05em; }
+.mode-card-icon { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; color: var(--lime); border: 1px solid rgba(213, 239, 112, .23); border-radius: 50%; }
+.snake-icon { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.snake-icon i { width: 5px; height: 5px; background: var(--lime); }
+.snake-icon i:first-child { transform: translateY(-4px); }
+.snake-icon i:nth-child(2) { transform: translateY(1px); }
+.snake-icon i:nth-child(3) { transform: translateY(6px); }
+.snake-icon b { width: 4px; height: 4px; margin: -12px 0 0 -7px; background: #e8a65e; }
+.sms-icon { font-size: 16px; }
+.tone-icon { display: flex; align-items: center; gap: 2px; }
+.tone-icon i { width: 2px; background: var(--lime); border-radius: 2px; }
+.tone-icon i:nth-child(1), .tone-icon i:nth-child(4) { height: 8px; }
+.tone-icon i:nth-child(2) { height: 16px; }
+.tone-icon i:nth-child(3) { height: 12px; }
+.mode-text { min-width: 0; display: block; }
+.mode-text strong { display: block; margin-bottom: 5px; font-family: Georgia, "Times New Roman", serif; font-size: 15px; font-weight: 400; }
+.mode-text small { display: block; color: #88948e; font-size: 9px; letter-spacing: .01em; }
+.mode-arrow { margin-left: auto; color: #75867b; font-size: 15px; opacity: 0; transition: opacity .2s, transform .2s; }
+.mode-card:hover .mode-arrow, .mode-card.is-active .mode-arrow { opacity: 1; transform: translate(2px, -2px); }
+.rail-foot { display: flex; align-items: center; gap: 8px; margin-top: 20px; color: #718078; font-size: 7px; letter-spacing: .16em; }
+.rail-foot-rule { height: 1px; width: 45px; background: rgba(202, 220, 202, .2); }
+
+.phone-wrap { width: 340px; margin: 0 auto; position: relative; align-self: center; }
+.phone-shadow { position: absolute; width: 82%; height: 30px; bottom: -7px; left: 9%; border-radius: 50%; background: rgba(0, 0, 0, .65); filter: blur(15px); }
+.phone {
+  position: relative; z-index: 1; padding: 7px; border-radius: 45px;
+  background: linear-gradient(125deg, #d3d5d0 0%, #858e91 13%, #596267 36%, #b4bab6 53%, #717a7d 76%, #d2d3cf 100%);
+  box-shadow: 0 23px 42px rgba(0, 0, 0, .35), inset 0 1px 2px rgba(255,255,255,.78), inset 0 -2px 3px rgba(0,0,0,.7);
+}
+.phone-rim { padding: 4px; border-radius: 39px; background: linear-gradient(155deg, #a4adb0, #35424a 28%, #748084 58%, #222b30 100%); box-shadow: inset 0 1px 2px rgba(255,255,255,.4), inset 0 -2px 4px rgba(0,0,0,.72); }
+.phone-face {
+  min-height: 542px; padding: 16px 20px 11px; overflow: hidden; border-radius: 35px;
+  background: linear-gradient(104deg, #293847 0%, #344451 18%, #263641 48%, #192b36 100%);
+  box-shadow: inset 0 2px 5px rgba(255,255,255,.1), inset 0 -4px 10px rgba(0,0,0,.24);
+}
+.earpiece { height: 7px; width: 84px; margin: 0 auto; display: flex; gap: 3px; align-items: center; justify-content: center; }
+.earpiece i { width: 3px; height: 3px; border-radius: 50%; background: #10191e; box-shadow: 0 1px 1px rgba(255,255,255,.17); }
+.nokia-word { margin: 4px auto 9px; height: 20px; text-align: center; color: #abb9c2; font-weight: 700; font-size: 13px; font-style: italic; letter-spacing: .02em; text-shadow: 0 1px 1px #0e171c; }
+.screen-bezel {
+  padding: 7px; border-radius: 7px; position: relative;
+  background: linear-gradient(135deg, #0d171a 0%, #68777a 9%, #202c31 14%, #1c282b 87%, #758185 100%);
+  box-shadow: 0 2px 5px rgba(0,0,0,.7), inset 0 1px 1px rgba(255,255,255,.15);
+}
+.screen-glare { position: absolute; z-index: 2; pointer-events: none; inset: 7px; overflow: hidden; border-radius: 3px; }
+.screen-glare::before { content: ""; position: absolute; top: -34px; left: -12%; width: 45%; height: 170px; transform: rotate(24deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.075), transparent); }
+.lcd {
+  height: 133px; padding: 5px 7px 4px; overflow: hidden; position: relative;
+  display: flex; flex-direction: column; border-radius: 2px; color: var(--pixel);
+  font-family: "Courier New", monospace;
+  background-color: var(--lcd);
+  background-image: linear-gradient(rgba(63, 81, 52, .11) 1px, transparent 1px), linear-gradient(90deg, rgba(63, 81, 52, .07) 1px, transparent 1px), linear-gradient(135deg, #d0dea9 0%, #bdcf94 100%);
+  background-size: 3px 3px, 3px 3px, 100% 100%;
+  box-shadow: inset 0 1px 6px rgba(42, 57, 34, .4), 0 0 0 1px rgba(0,0,0,.4);
+  text-shadow: 0 1px 0 rgba(244, 250, 208, .4);
+}
+.lcd-status { height: 14px; flex: 0 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(48,64,45,.4); font-size: 8px; line-height: 1; }
+.lcd-network { letter-spacing: -.06em; }.lcd-network b { margin-left: 3px; font-size: 7px; letter-spacing: .04em; }
+.lcd-clock { font-weight: 700; font-size: 10px; }
+.lcd-battery { font-size: 8px; letter-spacing: -3px; padding-right: 2px; }
+.lcd-content { min-height: 0; flex: 1; position: relative; overflow: hidden; }
+.lcd-softkeys { flex: 0 0 13px; height: 13px; display: flex; align-items: end; justify-content: space-between; border-top: 1px solid rgba(48,64,45,.32); font-size: 8px; line-height: 1; font-weight: 700; }
+.softkey-center-mark { color: rgba(48,64,45,.65); font-size: 7px; }
+.home-screen { height: 100%; padding: 5px 2px 3px; display: flex; flex-direction: column; justify-content: space-between; }
+.home-date { font-size: 7px; letter-spacing: .02em; }
+.home-clock { margin: 1px 0 0; font-size: 29px; line-height: .95; letter-spacing: -.09em; font-weight: 700; }
+.home-slogan { margin: 0; font-size: 8px; line-height: 1.2; }
+.home-shortcuts { display: flex; justify-content: space-between; gap: 3px; }
+.home-shortcuts button { padding: 3px 4px; border: 1px solid rgba(48,64,45,.4); color: inherit; background: rgba(221,232,187,.36); font-family: inherit; font-size: 7px; cursor: pointer; }
+.screen-title-row { display: flex; justify-content: space-between; align-items: baseline; margin: 3px 1px 3px; }
+.screen-title { font-size: 9px; font-weight: 700; }
+.screen-subtitle { font-size: 7px; }
+.snake-canvas { width: 100%; height: 76px; display: block; image-rendering: pixelated; border: 1px solid rgba(48,64,45,.42); background: rgba(207,222,168,.23); }
+.snake-hint { display: flex; justify-content: space-between; margin: 3px 1px 0; font-size: 7px; }
+.lcd-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 4px 9px; color: var(--pixel); background: rgba(225, 236, 195, .45); border: 1px solid rgba(48,64,45,.65); box-shadow: 1px 1px 0 rgba(48,64,45,.35); font-family: "Courier New", monospace; font-size: 8px; font-weight: 700; cursor: pointer; }
+.lcd-button:hover { background: rgba(239, 247, 215, .72); }
+.snake-start-cover { position: absolute; inset: 26px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; background: rgba(191, 208, 146, .66); font-size: 8px; text-align: center; }
+.snake-start-cover strong { font-size: 10px; }
+.snake-start-cover span { font-size: 7px; }
+.game-over { position: absolute; inset: 24px 0 0; display: grid; place-items: center; background: rgba(190,207,146,.79); font-size: 10px; font-weight: 700; }
+.sms-screen { height: 100%; display: flex; flex-direction: column; padding: 3px 1px 2px; }
+.sms-recipient { height: 13px; font-size: 8px; border-bottom: 1px dotted rgba(48,64,45,.5); }
+.sms-editor { min-height: 0; flex: 1; width: 100%; margin: 3px 0 2px; padding: 2px; resize: none; border: 0; outline: 0; color: var(--pixel); background: rgba(239,246,211,.31); font-family: inherit; font-size: 9px; line-height: 1.3; }
+.sms-editor::placeholder { color: rgba(48,64,45,.62); }
+.sms-meta { display: flex; justify-content: space-between; align-items: center; font-size: 7px; }
+.sms-sent { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; text-align: center; }
+.sms-sent .sent-mark { font-size: 21px; line-height: 1; }
+.sms-sent strong { font-size: 9px; }
+.sms-sent span { max-width: 180px; overflow: hidden; font-size: 7px; white-space: nowrap; text-overflow: ellipsis; }
+.tone-screen { height: 100%; display: flex; flex-direction: column; padding: 4px 1px 2px; }
+.tone-title { display: flex; justify-content: space-between; font-size: 8px; font-weight: 700; }
+.tone-spectrum { flex: 1; min-height: 45px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 4px 8px; }
+.tone-spectrum i { display: block; width: 7px; height: 13%; min-height: 5px; background: rgba(48,64,45,.76); box-shadow: 1px 1px 0 rgba(221,234,189,.4); }
+.tone-spectrum.playing i { animation: equalize .58s steps(4, end) infinite alternate; }
+.tone-spectrum.playing i:nth-child(2n) { animation-duration: .43s; }.tone-spectrum.playing i:nth-child(3n) { animation-duration: .72s; }
+@keyframes equalize { from { height: 15%; } to { height: 94%; } }
+.tone-wave-note { display: flex; justify-content: space-between; padding-top: 3px; border-top: 1px solid rgba(48,64,45,.35); font-size: 7px; }
+
+.key-area { margin-top: 11px; }
+.nav-row { height: 75px; display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+.soft-button { width: 55px; height: 31px; border: 0; border-radius: 7px; position: relative; cursor: pointer; background: linear-gradient(180deg, #c0c6c5, #65747a 48%, #3b4a51 52%, #8a9698); box-shadow: 0 2px 2px #121e24, inset 0 1px 2px rgba(255,255,255,.7), inset 0 -1px 1px rgba(0,0,0,.55); }
+.soft-button::after { content: ""; position: absolute; left: 8px; right: 8px; height: 2px; top: 14px; background: rgba(34,48,54,.36); }
+.soft-button:active, .keypad button:active { transform: translateY(1px); filter: brightness(.9); }
+.dpad { width: 102px; height: 75px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); align-items: center; justify-items: center; }
+.dpad button { width: 30px; height: 25px; padding: 0; border: 0; color: #d1d7d4; background: linear-gradient(150deg, #879298, #3e4b51 70%); box-shadow: inset 0 1px 1px rgba(255,255,255,.5), inset 0 -1px 2px rgba(0,0,0,.6), 0 1px 2px rgba(0,0,0,.4); cursor: pointer; line-height: 1; }
+.dpad button:active { filter: brightness(1.25); }
+.dpad-up { grid-area: 1 / 2; border-radius: 8px 8px 3px 3px !important; }
+.dpad-left { grid-area: 2 / 1; border-radius: 8px 3px 3px 8px !important; }
+.dpad-select { grid-area: 2 / 2; border-radius: 4px !important; }
+.dpad-select span { display: block; width: 6px; height: 6px; margin: 0 auto; border-radius: 50%; background: #cbd4d2; box-shadow: 0 0 3px rgba(255,255,255,.8); }
+.dpad-right { grid-area: 2 / 3; border-radius: 3px 8px 8px 3px !important; }
+.dpad-down { grid-area: 3 / 2; border-radius: 3px 3px 8px 8px !important; }
+.call-row { height: 25px; display: flex; justify-content: space-between; align-items: center; padding: 0 28px; }
+.call-key { width: 27px; height: 17px; display: grid; place-items: center; color: #c7d2cb; font-size: 16px; line-height: 1; transform: rotate(-35deg); text-shadow: 0 1px 1px #111; }
+.end-key { color: #dd9d7e; transform: rotate(145deg); }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 12px; row-gap: 4px; padding: 2px 12px 0; }
+.keypad button { min-width: 0; height: 30px; padding: 1px 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; border: 0; border-radius: 6px; color: #eff1e9; cursor: pointer; background: linear-gradient(180deg, #8b9696 0%, #536168 47%, #36454d 53%, #738084 100%); box-shadow: 0 2px 2px rgba(0,0,0,.55), inset 0 1px 1px rgba(255,255,255,.55), inset 0 -1px 1px rgba(12,21,26,.8); text-shadow: 0 1px 1px rgba(0,0,0,.65); }
+.keypad button strong { font-size: 13px; line-height: 13px; font-weight: 500; }
+.keypad button small { font-size: 6px; line-height: 7px; letter-spacing: .12em; color: #c4ccca; }
+.phone-bottom { height: 22px; display: flex; justify-content: center; align-items: end; gap: 9px; color: #9eacb2; font-weight: 700; font-style: italic; font-size: 8px; letter-spacing: .04em; text-shadow: 0 1px 1px #10181c; }
+.bottom-dashes { margin-bottom: 2px; color: #60737c; font-size: 5px; letter-spacing: 1px; }
+.phone-caption { display: flex; justify-content: center; gap: 9px; margin-top: 13px; color: #76857d; font-size: 7px; letter-spacing: .19em; }
+.phone-caption span:nth-child(2) { color: var(--lime); font-size: 5px; }
+
+.memory-panel { align-self: center; padding-bottom: 9px; }
+.memory-topline { display: flex; justify-content: space-between; margin-bottom: 12px; color: #8e9b95; font-size: 8px; letter-spacing: .15em; }
+.panel-live { display: flex; align-items: center; gap: 6px; color: #9eaaa2; font-size: 7px; }
+.panel-live i { width: 4px; height: 4px; }
+.memory-card { padding: 11px 15px 14px; border: 1px solid rgba(205, 223, 208, .14); background: linear-gradient(145deg, rgba(29, 47, 47, .8), rgba(22, 36, 38, .82)); box-shadow: 0 16px 30px rgba(0,0,0,.12); }
+.memory-illustration { height: 121px; position: relative; overflow: hidden; background: #1b3231; }
+.art-grid { position: absolute; inset: 0; opacity: .44; background-image: linear-gradient(rgba(197, 225, 153, .15) 1px, transparent 1px), linear-gradient(90deg, rgba(197,225,153,.15) 1px, transparent 1px); background-size: 14px 14px; }
+.art-snake { position: absolute; left: 48%; top: 26px; z-index: 1; color: var(--lime); font-family: monospace; font-size: 21px; line-height: .68; text-shadow: 0 0 13px rgba(211,239,105,.33); }
+.art-apple { position: absolute; top: 57px; left: 68%; color: #edac67; font-size: 10px; }
+.art-corner { position: absolute; z-index: 1; top: 9px; right: 9px; color: rgba(209,239,178,.6); font-family: monospace; font-size: 7px; }
+.art-envelope { position: absolute; top: 37px; left: calc(50% - 22px); color: #d5ef71; font-size: 36px; text-shadow: 0 0 17px rgba(211,239,105,.3); }
+.art-phone { position: absolute; top: 29px; left: calc(50% - 12px); height: 64px; width: 30px; border: 2px solid #cfe77e; border-radius: 6px; color: var(--lime); box-shadow: 0 0 17px rgba(211,239,105,.16); }
+.art-phone::before { content: ""; position: absolute; top: 8px; left: 4px; right: 4px; height: 29px; border: 1px solid rgba(207,231,126,.66); background: rgba(207,231,126,.12); }
+.art-phone::after { content: ""; position: absolute; width: 4px; height: 4px; bottom: 4px; left: 11px; border: 1px solid currentColor; border-radius: 50%; }
+.art-ring { position: absolute; top: 25px; left: calc(50% - 36px); color: #d5ef71; font-size: 55px; line-height: 1; text-shadow: 0 0 20px rgba(211,239,105,.3); }
+.art-bars { position: absolute; bottom: 18px; left: calc(50% + 15px); display: flex; gap: 3px; align-items: end; height: 44px; }
+.art-bars i { width: 3px; height: 30%; background: #d4ef76; }
+.art-bars i:nth-child(2) { height: 65%; }.art-bars i:nth-child(3) { height: 90%; }.art-bars i:nth-child(4) { height: 52%; }.art-bars i:nth-child(5) { height: 78%; }.art-bars i:nth-child(6) { height: 35%; }
+.memory-label { margin: 15px 0 7px; color: var(--lime); font-size: 8px; letter-spacing: .17em; }
+.memory-card h2 { margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 400; letter-spacing: -.03em; }
+.memory-description { min-height: 52px; margin: 0; color: #a4aea7; font-size: 10px; line-height: 1.55; }
+.memory-divider { height: 1px; margin: 12px 0 10px; background: rgba(209, 226, 208, .15); }
+.memory-metric { display: flex; align-items: baseline; justify-content: space-between; color: #94a099; font-size: 7px; letter-spacing: .14em; }
+.memory-metric strong { color: var(--ink); font-family: "Courier New", monospace; font-size: 18px; font-weight: 400; letter-spacing: .1em; }
+.memory-action { width: 100%; margin-top: 12px; padding: 11px 10px; display: flex; align-items: center; justify-content: space-between; color: #17211b; border: 0; background: var(--lime); font-size: 8px; font-weight: 700; letter-spacing: .11em; cursor: pointer; transition: background .2s, transform .2s; }
+.memory-action:hover { transform: translateY(-1px); background: #e0f68b; }
+.memory-action span:last-child { font-size: 15px; font-weight: 400; }
+.memory-hint { margin: 11px 0 0; color: #819087; font-size: 8px; text-align: center; }
+.memory-hint span { color: #d5e493; font-family: monospace; }
+.page-footer { display: flex; align-items: center; gap: 11px; margin-top: 10px; padding: 12px 1px 0; border-top: 1px solid rgba(201,222,209,.11); color: #7d8b84; font-size: 7px; letter-spacing: .15em; }
+.footer-line { height: 1px; width: 46px; background: rgba(201,222,209,.25); }
+.footer-sign { margin-left: auto; color: #9ea99e; }
+
+@media (min-height: 960px) {
+  .experience { min-height: 625px; }
+  .phone-face { min-height: 565px; }
+  .lcd { height: 140px; }
+}
+@media (max-width: 980px) {
+  .app-shell { width: min(760px, calc(100% - 44px)); }
+  .intro { padding-top: 32px; }
+  .experience { grid-template-columns: minmax(185px, 1fr) 320px; gap: 35px; }
+  .phone-wrap { width: 320px; grid-column: 2; grid-row: 1 / span 2; }
+  .mode-rail { grid-column: 1; grid-row: 1; align-self: end; }
+  .memory-panel { grid-column: 1; grid-row: 2; align-self: start; }
+  .memory-illustration { height: 92px; }
+  .memory-card { padding: 10px 12px 12px; }
+  .memory-description { min-height: 48px; }
+  .phone-face { min-height: 542px; }
+}
+@media (max-width: 680px) {
+  .app-shell { width: min(500px, calc(100% - 32px)); padding-bottom: 16px; }
+  .topbar { height: 61px; }
+  .top-note { font-size: 7px; letter-spacing: .1em; }
+  .top-note-line { width: 16px; }
+  .intro { padding: 27px 0 22px; align-items: end; }
+  h1 { font-size: clamp(38px, 11vw, 50px); }
+  .intro-aside { display: none; }
+  .experience { grid-template-columns: 1fr; gap: 19px; padding-top: 0; }
+  .phone-wrap { width: min(340px, 100%); grid-column: 1; grid-row: 1; }
+  .phone-face { min-height: 542px; }
+  .mode-rail { grid-column: 1; grid-row: 2; width: 100%; padding: 0; }
+  .rail-heading { margin-bottom: 8px; }
+  .mode-card { min-height: 61px; padding: 8px 6px 8px 0; gap: 9px; }
+  .mode-card:hover, .mode-card.is-active { padding-left: 7px; }
+  .mode-number { min-width: 16px; }
+  .mode-card-icon { width: 29px; height: 29px; flex-basis: 29px; }
+  .mode-text { display: flex; align-items: baseline; gap: 7px; flex: 1; }
+  .mode-text strong { margin: 0; font-size: 14px; }
+  .mode-text small { font-size: 8px; }
+  .rail-foot { display: none; }
+  .memory-panel { grid-column: 1; grid-row: 3; width: 100%; padding: 0; }
+  .memory-topline { margin-bottom: 8px; }
+  .memory-card { display: grid; grid-template-columns: 104px 1fr; column-gap: 14px; padding: 10px; }
+  .memory-illustration { height: 100%; min-height: 114px; grid-column: 1; grid-row: 1 / span 5; }
+  .memory-label { margin: 2px 0 5px; }
+  .memory-card h2 { margin-bottom: 5px; font-size: 21px; }
+  .memory-description { min-height: 0; font-size: 9px; }
+  .memory-divider { display: none; }
+  .memory-metric { margin-top: 5px; }
+  .memory-action { margin-top: 6px; padding: 8px; }
+  .memory-hint { margin-top: 7px; }
+  .page-footer { margin-top: 20px; font-size: 6px; gap: 7px; }
+  .page-footer > span:first-child { max-width: 102px; }
+  .footer-line { width: 20px; }
+}
+@media (max-width: 370px) {
+  .app-shell { width: calc(100% - 22px); }
+  .top-note { max-width: 128px; text-align: right; line-height: 1.5; }
+  .top-note-line { display: none; }
+  .phone { padding: 5px; }
+  .phone-face { padding-left: 16px; padding-right: 16px; }
+  .memory-card { grid-template-columns: 85px 1fr; column-gap: 10px; }
+  .memory-description { font-size: 8px; }
+  .mode-text { display: block; }
+  .mode-text strong { margin-bottom: 4px; }
+  .page-footer > span:nth-child(3) { display: none; }
+}
+
+</style>
+  <script>
+(() => {
+  const content = document.querySelector('#lcd-content');
+  const leftSoftLabel = document.querySelector('#soft-left');
+  const rightSoftLabel = document.querySelector('#soft-right');
+  const cards = [...document.querySelectorAll('.mode-card')];
+  const panelIndex = document.querySelector('#panel-index');
+  const illustration = document.querySelector('#memory-illustration');
+  const memoryLabel = document.querySelector('#memory-label');
+  const memoryTitle = document.querySelector('#memory-title');
+  const memoryDescription = document.querySelector('#memory-description');
+  const metricLabel = document.querySelector('#metric-label');
+  const metricValue = document.querySelector('#metric-value');
+  const memoryAction = document.querySelector('#memory-action');
+  const memoryActionText = document.querySelector('#memory-action-text');
+  const memoryHint = document.querySelector('#memory-hint');
+
+  const modeDetails = {
+    snake: {
+      index: '01 / ИГРА', label: 'ПРОВЕРЬ РЕАКЦИЮ', title: 'Змейка',
+      description: 'Никаких уровней и подсказок. Только ты, пиксельная змейка и рекорд, который нужно побить.',
+      metric: 'ТВОЙ РЕКОРД', action: 'НАЧАТЬ ИГРУ', hint: '<span>↑ ↓ ← →</span> или кнопки на телефоне',
+      art: '<span class="art-grid"></span><span class="art-snake">▰<br>▰<br>▰▰<br>　▰</span><span class="art-apple">✦</span><span class="art-corner">N° 01</span>',
+      artClass: 'snake-art'
+    },
+    sms: {
+      index: '02 / СООБЩЕНИЕ', label: 'КОРОТКО И ПО ДЕЛУ', title: '160 символов',
+      description: 'Составь короткое послание. Печатай на клавиатуре или нажимай цифры, как в старые добрые.',
+      metric: 'ОСТАЛОСЬ ЗНАКОВ', action: 'НАПИСАТЬ SMS', hint: '<span>2 — 9</span> буквы · <span>0</span> пробел · <span>*</span> стереть',
+      art: '<span class="art-grid"></span><span class="art-envelope">✉</span><span class="art-corner">N° 02</span>',
+      artClass: 'sms-art'
+    },
+    ringtone: {
+      index: '03 / ЗВУК', label: 'СЛЫШИШЬ ЭТО?', title: 'Nokia Tune',
+      description: 'Знакомая мелодия Nokia Tune, созданная по мотивам гитарного вальса «Gran Vals» Франсиско Тарреги.',
+      metric: 'ТАКТЫ', action: 'СЫГРАТЬ РИНГТОН', hint: '<span>♪</span> звук включится после нажатия',
+      art: '<span class="art-grid"></span><span class="art-ring">♪</span><span class="art-bars"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="art-corner">N° 03</span>',
+      artClass: 'tone-art'
+    }
+  };
+
+  const noteSequence = [
+    ['E5', .17], ['D5', .17], ['F#4', .34], ['G#4', .34],
+    ['C#5', .17], ['B4', .17], ['D4', .34], ['E4', .34],
+    ['B4', .17], ['A4', .17], ['C#4', .34], ['E4', .34], ['A4', .58]
+  ];
+  const frequencies = { C4: 261.63, 'C#4': 277.18, D4: 293.66, E4: 329.63, F4: 349.23, 'F#4': 369.99, 'G#4': 415.3, A4: 440, B4: 493.88, C5: 523.25, 'C#5': 554.37, D5: 587.33, E5: 659.25 };
+  const t9 = {
+    '1': '.,?!1', '2': 'АБВГ2', '3': 'ДЕЁЖЗ3', '4': 'ИЙКЛ4', '5': 'МНОП5',
+    '6': 'РСТУ6', '7': 'ФХЦЧ7', '8': 'ШЩЪЫ8', '9': 'ЬЭЮЯ9'
+  };
+
+  let mode = 'snake';
+  let selectedMode = 'snake';
+  let snake = [];
+  let direction = { x: 1, y: 0 };
+  let nextDirection = { x: 1, y: 0 };
+  let food = { x: 14, y: 3 };
+  let score = 0;
+  let best = readBest();
+  let gameTimer = null;
+  let gameStarted = false;
+  let gameOver = false;
+  let smsSent = false;
+  let audioContext = null;
+  let masterGain = null;
+  let toneTimer = null;
+  let activeOscillators = [];
+  let tonePlaying = false;
+  let lastT9Digit = '';
+  let lastT9At = 0;
+  let t9Cycle = 0;
+
+  function readBest() {
+    try { return Math.max(0, Number(localStorage.getItem('nokia3310-snake-best')) || 0); }
+    catch { return 0; }
+  }
+
+  function saveBest() {
+    try { localStorage.setItem('nokia3310-snake-best', String(best)); }
+    catch { /* The game still works if storage is disabled. */ }
+  }
+
+  function showPanel(name) {
+    const info = modeDetails[name];
+    panelIndex.textContent = info.index;
+    memoryLabel.textContent = info.label;
+    memoryTitle.textContent = info.title;
+    memoryDescription.textContent = info.description;
+    illustration.className = `memory-illustration ${info.artClass}`;
+    illustration.innerHTML = info.art;
+    metricLabel.textContent = info.metric;
+    memoryActionText.textContent = info.action;
+    memoryHint.innerHTML = info.hint;
+    cards.forEach(card => card.classList.toggle('is-active', card.dataset.mode === name));
+    refreshMetric();
+  }
+
+  function refreshMetric() {
+    if (selectedMode === 'snake') {
+      metricValue.textContent = String(best).padStart(3, '0');
+      memoryActionText.textContent = mode === 'snake' && gameStarted ? 'ПАУЗА' : mode === 'snake' && gameOver ? 'ИГРАТЬ ЕЩЁ' : 'НАЧАТЬ ИГРУ';
+    }
+    if (selectedMode === 'sms') {
+      const editor = document.querySelector('#sms-editor');
+      metricValue.textContent = String(160 - (editor ? editor.value.length : 0)).padStart(3, '0');
+      memoryActionText.textContent = smsSent ? 'НОВОЕ СООБЩЕНИЕ' : 'НАПИСАТЬ SMS';
+      if (smsSent) metricValue.textContent = '✓';
+    }
+    if (selectedMode === 'ringtone') {
+      metricValue.textContent = tonePlaying ? '♪' : '13';
+      memoryActionText.textContent = tonePlaying ? 'ПРОИГРЫВАЕТСЯ' : 'СЫГРАТЬ РИНГТОН';
+    }
+    if (mode === 'snake' && selectedMode === 'snake' && gameStarted) metricValue.textContent = String(score).padStart(3, '0');
+  }
+
+  function setMode(name) {
+    if (!modeDetails[name]) return;
+    if (mode === 'snake') stopGame();
+    if (mode === 'ringtone') stopTone();
+    mode = name;
+    selectedMode = name;
+    if (name === 'snake') resetGame();
+    if (name === 'sms') smsSent = false;
+    renderScreen();
+    showPanel(name);
+    setSoftLabels();
+  }
+
+  function goHome() {
+    if (mode === 'snake') stopGame();
+    if (mode === 'ringtone') stopTone();
+    selectedMode = modeDetails[mode] ? mode : selectedMode;
+    mode = 'home';
+    renderScreen();
+    showPanel(selectedMode);
+    setSoftLabels();
+  }
+
+  function setSoftLabels() {
+    if (mode === 'snake') {
+      leftSoftLabel.textContent = gameStarted && !gameOver ? 'Пауза' : 'Старт';
+      rightSoftLabel.textContent = 'Меню';
+    } else if (mode === 'sms') {
+      leftSoftLabel.textContent = smsSent ? 'Новое' : 'Отправить';
+      rightSoftLabel.textContent = 'Меню';
+    } else if (mode === 'ringtone') {
+      leftSoftLabel.textContent = tonePlaying ? 'Заново' : 'Слушать';
+      rightSoftLabel.textContent = 'Меню';
+    } else {
+      leftSoftLabel.textContent = 'Открыть';
+      rightSoftLabel.textContent = 'Назад';
+    }
+  }
+
+  function renderScreen() {
+    if (mode === 'home') {
+      const date = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+      content.innerHTML = `<div class="home-screen">
+        <div><div class="home-date">${date.toLocaleUpperCase('ru-RU')}</div><div class="home-clock" id="home-clock">20:08</div></div>
+        <p class="home-slogan">Вам пришло одно<br>очень важное воспоминание.</p>
+        <div class="home-shortcuts"><button type="button" data-home-mode="snake">Змейка</button><button type="button" data-home-mode="sms">SMS</button><button type="button" data-home-mode="ringtone">Рингтон</button></div>
+      </div>`;
+      content.querySelectorAll('[data-home-mode]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.homeMode)));
+      return;
+    }
+    if (mode === 'snake') {
+      content.innerHTML = `<div class="screen-title-row"><span class="screen-title">ЗМЕЙКА</span><span class="screen-subtitle">СЧЁТ <b id="snake-score">${String(score).padStart(2, '0')}</b></span></div>
+        <canvas class="snake-canvas" id="snake-canvas" width="200" height="70" aria-label="Игровое поле Змейки"></canvas>
+        <div class="snake-hint"><span id="snake-hint-text">СОБЕРИ ЯБЛОКИ</span><span>ПАУЗА: <b>II</b></span></div>
+        <div class="snake-start-cover" id="snake-overlay"><strong>НАЖМИ, ЧТОБЫ ИГРАТЬ</strong><span>УПРАВЛЕНИЕ: ← ↑ ↓ →</span><button class="lcd-button" type="button" data-lcd-action="start-snake">▶ СТАРТ</button></div>`;
+      drawSnake();
+      updateSnakeOverlay();
+    }
+    if (mode === 'sms') {
+      if (smsSent) {
+        content.innerHTML = `<div class="sms-sent"><span class="sent-mark">✉</span><strong>СООБЩЕНИЕ ОТПРАВЛЕНО</strong><span id="sent-message"></span></div>`;
+        content.querySelector('#sent-message').textContent = window.lastSentMessage || 'До скорой встречи!';
+      } else {
+        content.innerHTML = `<div class="sms-screen"><div class="sms-recipient">КОМУ: <b>ЛУЧШЕМУ ДРУГУ</b></div><textarea class="sms-editor" id="sms-editor" maxlength="160" placeholder="Напиши что-нибудь хорошее…" aria-label="Текст SMS"></textarea><div class="sms-meta"><span id="sms-count">0 / 160</span><button class="lcd-button" type="button" data-lcd-action="send-sms">ОТПРАВИТЬ →</button></div></div>`;
+        const editor = content.querySelector('#sms-editor');
+        editor.addEventListener('input', () => {
+          content.querySelector('#sms-count').textContent = `${editor.value.length} / 160`;
+          refreshMetric();
+        });
+      }
+    }
+    if (mode === 'ringtone') {
+      content.innerHTML = `<div class="tone-screen"><div class="tone-title"><span>NOKIA TUNE</span><span>♪ 01</span></div><div class="tone-spectrum" id="tone-spectrum" aria-label="Визуализатор мелодии">${Array.from({ length: 19 }, () => '<i></i>').join('')}</div><div class="tone-wave-note"><span id="tone-status">ГОТОВ К ЗВОНКУ</span><span>GRAN VALSE</span></div></div>`;
+    }
+  }
+
+  function resetGame() {
+    stopGame();
+    snake = [{ x: 6, y: 3 }, { x: 5, y: 3 }, { x: 4, y: 3 }];
+    direction = { x: 1, y: 0 };
+    nextDirection = { x: 1, y: 0 };
+    food = { x: 14, y: 3 };
+    score = 0;
+    gameStarted = false;
+    gameOver = false;
+  }
+
+  function drawSnake() {
+    const canvas = document.querySelector('#snake-canvas');
+    if (!canvas) return;
+    const context = canvas.getContext('2d');
+    const cell = 10;
+    context.fillStyle = '#bdcf94';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = 'rgba(48,64,45,.12)';
+    for (let x = 0; x < canvas.width; x += cell) {
+      for (let y = 0; y < canvas.height; y += cell) {
+        if ((x / cell + y / cell) % 2 === 0) context.fillRect(x, y, 1, 1);
+      }
+    }
+    context.fillStyle = '#805b40';
+    context.fillRect(food.x * cell + 2, food.y * cell + 2, 6, 6);
+    context.fillStyle = '#425c39';
+    context.fillRect(food.x * cell + 6, food.y * cell + 1, 2, 2);
+    snake.forEach((part, index) => {
+      context.fillStyle = index === 0 ? '#263c2d' : '#40593a';
+      context.fillRect(part.x * cell + 1, part.y * cell + 1, 8, 8);
+      if (index === 0) {
+        context.fillStyle = '#cbd89e';
+        context.fillRect(part.x * cell + (direction.x === -1 ? 2 : 6), part.y * cell + 3, 1, 1);
+        context.fillRect(part.x * cell + (direction.x === -1 ? 2 : 6), part.y * cell + 6, 1, 1);
+      }
+    });
+  }
+
+  function updateSnakeOverlay() {
+    const overlay = document.querySelector('#snake-overlay');
+    if (!overlay) return;
+    overlay.style.display = gameStarted && !gameOver ? 'none' : 'flex';
+    if (gameOver) {
+      overlay.classList.add('game-over');
+      overlay.innerHTML = `<div>ИГРА ОКОНЧЕНА<br><span style="font-size:7px">СЧЁТ: ${String(score).padStart(2, '0')}</span><br><button class="lcd-button" type="button" data-lcd-action="start-snake">ЕЩЁ РАЗ ↻</button></div>`;
+    } else {
+      overlay.classList.remove('game-over');
+      overlay.innerHTML = '<strong>НАЖМИ, ЧТОБЫ ИГРАТЬ</strong><span>УПРАВЛЕНИЕ: ← ↑ ↓ →</span><button class="lcd-button" type="button" data-lcd-action="start-snake">▶ СТАРТ</button>';
+    }
+    overlay.querySelector('[data-lcd-action="start-snake"]')?.addEventListener('click', startSnake);
+  }
+
+  function startSnake() {
+    if (mode !== 'snake') return;
+    if (gameOver) resetGame();
+    if (!gameStarted) {
+      gameStarted = true;
+      gameOver = false;
+      setSoftLabels();
+      refreshMetric();
+      updateSnakeOverlay();
+      gameTimer = window.setInterval(tickSnake, 175);
+    }
+  }
+
+  function stopGame() {
+    if (gameTimer) window.clearInterval(gameTimer);
+    gameTimer = null;
+    gameStarted = false;
+  }
+
+  function tickSnake() {
+    direction = nextDirection;
+    const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+    const ate = head.x === food.x && head.y === food.y;
+    const body = ate ? snake : snake.slice(0, -1);
+    if (head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 7 || body.some(part => part.x === head.x && part.y === head.y)) {
+      finishSnake();
+      return;
+    }
+    snake.unshift(head);
+    if (ate) {
+      score += 1;
+      if (score > best) { best = score; saveBest(); }
+      placeFood();
+    } else snake.pop();
+    drawSnake();
+    const scoreNode = document.querySelector('#snake-score');
+    if (scoreNode) scoreNode.textContent = String(score).padStart(2, '0');
+    refreshMetric();
+  }
+
+  function placeFood() {
+    do { food = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 7) }; }
+    while (snake.some(part => part.x === food.x && part.y === food.y));
+  }
+
+  function finishSnake() {
+    stopGame();
+    gameOver = true;
+    drawSnake();
+    updateSnakeOverlay();
+    setSoftLabels();
+    refreshMetric();
+  }
+
+  function changeDirection(name) {
+    const directions = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+    const proposed = directions[name];
+    if (mode !== 'snake' || !proposed || !gameStarted) return;
+    if (proposed.x + nextDirection.x === 0 && proposed.y + nextDirection.y === 0) return;
+    nextDirection = proposed;
+  }
+
+  function sendSms() {
+    if (mode !== 'sms') return;
+    if (smsSent) {
+      smsSent = false;
+      renderScreen();
+      showPanel('sms');
+      setSoftLabels();
+      document.querySelector('#sms-editor')?.focus();
+      return;
+    }
+    const editor = document.querySelector('#sms-editor');
+    if (!editor || !editor.value.trim()) {
+      editor?.focus();
+      if (editor) editor.placeholder = 'Здесь должно быть сообщение :)';
+      return;
+    }
+    window.lastSentMessage = editor.value;
+    smsSent = true;
+    renderScreen();
+    showPanel('sms');
+    setSoftLabels();
+    refreshMetric();
+  }
+
+  function insertFromKey(digit) {
+    if (mode !== 'sms' || smsSent) return;
+    const editor = document.querySelector('#sms-editor');
+    if (!editor) return;
+    let start = editor.selectionStart ?? editor.value.length;
+    let end = editor.selectionEnd ?? start;
+    let value = editor.value;
+    if (digit === '*') {
+      if (start === end && start > 0) start -= 1;
+      editor.value = value.slice(0, start) + value.slice(end);
+      editor.setSelectionRange(start, start);
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+    let insertion;
+    const now = Date.now();
+    if (digit === '0') {
+      insertion = ' ';
+      lastT9Digit = '';
+    } else if (digit === '#') {
+      insertion = '☺';
+      lastT9Digit = '';
+    } else {
+      const letters = t9[digit];
+      if (!letters) return;
+      const repeated = digit === lastT9Digit && now - lastT9At < 850 && start === end && start > 0;
+      if (repeated) {
+        const previous = value[start - 1];
+        const oldIndex = letters.indexOf(previous);
+        if (oldIndex !== -1) {
+          insertion = letters[(oldIndex + 1) % letters.length];
+          start -= 1;
+        } else insertion = letters[0];
+      } else insertion = letters[0];
+      lastT9Digit = digit;
+      lastT9At = now;
+    }
+    editor.value = `${value.slice(0, start)}${insertion}${value.slice(end)}`.slice(0, 160);
+    const cursor = Math.min(start + insertion.length, editor.value.length);
+    editor.setSelectionRange(cursor, cursor);
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function ensureAudio() {
+    if (audioContext) return audioContext;
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return null;
+    audioContext = new AudioCtor();
+    masterGain = audioContext.createGain();
+    masterGain.gain.value = 0.12;
+    masterGain.connect(audioContext.destination);
+    return audioContext;
+  }
+
+  async function playTone() {
+    if (mode !== 'ringtone') return;
+    stopTone();
+    tonePlaying = true;
+    const spectrum = document.querySelector('#tone-spectrum');
+    const status = document.querySelector('#tone-status');
+    spectrum?.classList.add('playing');
+    if (status) status.textContent = 'ВХОДЯЩИЙ ЗВОНОК';
+    setSoftLabels();
+    refreshMetric();
+    const context = ensureAudio();
+    if (context) {
+      try {
+        if (context.state === 'suspended') await context.resume();
+        if (mode !== 'ringtone' || !tonePlaying) return;
+        let at = context.currentTime + 0.035;
+        noteSequence.forEach(([note, length]) => {
+          const oscillator = context.createOscillator();
+          const envelope = context.createGain();
+          const duration = length;
+          oscillator.type = 'square';
+          oscillator.frequency.value = frequencies[note];
+          envelope.gain.setValueAtTime(0, at);
+          envelope.gain.linearRampToValueAtTime(0.17, at + 0.014);
+          envelope.gain.setValueAtTime(0.17, at + Math.max(.02, duration - .025));
+          envelope.gain.linearRampToValueAtTime(0, at + duration);
+          oscillator.connect(envelope);
+          envelope.connect(masterGain);
+          oscillator.start(at);
+          oscillator.stop(at + duration + .01);
+          activeOscillators.push(oscillator);
+          oscillator.onended = () => { activeOscillators = activeOscillators.filter(item => item !== oscillator); };
+          at += duration + .035;
+        });
+      } catch {
+        // The visualizer remains usable in browsers that block audio output.
+      }
+    }
+    const total = noteSequence.reduce((sum, item) => sum + item[1] + .035, 0) * 1000;
+    toneTimer = window.setTimeout(() => stopTone(), total);
+  }
+
+  function stopTone() {
+    if (toneTimer) window.clearTimeout(toneTimer);
+    toneTimer = null;
+    activeOscillators.forEach(oscillator => { try { oscillator.stop(); } catch { /* Already ended. */ } });
+    activeOscillators = [];
+    tonePlaying = false;
+    document.querySelector('#tone-spectrum')?.classList.remove('playing');
+    const status = document.querySelector('#tone-status');
+    if (status) status.textContent = 'ГОТОВ К ЗВОНКУ';
+    setSoftLabels();
+    refreshMetric();
+  }
+
+  function primaryAction() {
+    if (mode === 'home') { setMode(selectedMode); return; }
+    if (mode === 'snake') {
+      if (gameStarted) {
+        stopGame();
+        setSoftLabels();
+        updateSnakeOverlay();
+        refreshMetric();
+      } else startSnake();
+    } else if (mode === 'sms') sendSms();
+    else if (mode === 'ringtone') playTone();
+  }
+
+  function cyclePanelMode(directionStep) {
+    const names = Object.keys(modeDetails);
+    const currentIndex = names.indexOf(selectedMode);
+    selectedMode = names[(currentIndex + directionStep + names.length) % names.length];
+    if (mode === 'home') showPanel(selectedMode);
+    else setMode(selectedMode);
+  }
+
+  cards.forEach(card => card.addEventListener('click', () => setMode(card.dataset.mode)));
+  document.querySelectorAll('[data-soft="left"]').forEach(button => button.addEventListener('click', primaryAction));
+  document.querySelectorAll('[data-soft="right"]').forEach(button => button.addEventListener('click', goHome));
+  document.querySelector('[data-action="primary"]')?.addEventListener('click', primaryAction);
+  document.querySelectorAll('[data-direction]').forEach(button => button.addEventListener('click', () => {
+    if (mode === 'snake') changeDirection(button.dataset.direction);
+    else cyclePanelMode(['left', 'up'].includes(button.dataset.direction) ? -1 : 1);
+  }));
+  document.querySelectorAll('[data-digit]').forEach(button => button.addEventListener('click', () => insertFromKey(button.dataset.digit)));
+  memoryAction.addEventListener('click', () => {
+    if (selectedMode === 'snake') {
+      if (!gameStarted) startSnake();
+      else { stopGame(); setSoftLabels(); updateSnakeOverlay(); refreshMetric(); }
+    } else if (selectedMode === 'sms') {
+      if (smsSent) sendSms();
+      else document.querySelector('#sms-editor')?.focus();
+    } else playTone();
+  });
+  content.addEventListener('click', event => {
+    const action = event.target.closest('[data-lcd-action]')?.dataset.lcdAction;
+    if (action === 'start-snake') startSnake();
+    if (action === 'send-sms') sendSms();
+  });
+
+  document.querySelector('.wordmark').addEventListener('click', event => { event.preventDefault(); goHome(); });
+  document.addEventListener('keydown', event => {
+    const isEditor = event.target instanceof HTMLTextAreaElement;
+    if (mode === 'snake' && !isEditor) {
+      const keyboard = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
+      if (keyboard[event.key]) { event.preventDefault(); changeDirection(keyboard[event.key]); }
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); primaryAction(); }
+    }
+    if (event.key === 'Escape' && mode !== 'home') goHome();
+    if (isEditor && (event.ctrlKey || event.metaKey) && event.key === 'Enter') sendSms();
+  });
+
+  function updateClock() {
+    const formatted = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+    document.querySelector('#lcd-clock').textContent = formatted;
+    const homeClock = document.querySelector('#home-clock');
+    if (homeClock) homeClock.textContent = formatted;
+  }
+
+  resetGame();
+  renderScreen();
+  showPanel('snake');
+  setSoftLabels();
+  updateClock();
+  window.setInterval(updateClock, 15000);
+})();
+
+</script>
+</head>
+<body>
+  <main class="app-shell" id="app">
+    <header class="topbar">
+      <a class="wordmark" href="#home" aria-label="Nokia 3310 — на главный экран">
+        <span class="wordmark-mark" aria-hidden="true">N</span>
+        <span><strong>NOKIA</strong><small>3310 / POCKET TIME MACHINE</small></span>
+      </a>
+      <div class="top-note"><span class="live-dot"></span> СОБРАНО ИЗ ВОСПОМИНАНИЙ <span class="top-note-line"></span> 2000 — 2026</div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow">МАГИЯ В КАРМАНЕ · ВЕРСИЯ 3310.01</p>
+        <h1 id="page-title">Время, когда<br><em>всё было проще.</em></h1>
+      </div>
+      <p class="intro-aside">Один маленький телефон.<br>Целая вселенная внутри.</p>
+    </section>
+
+    <section class="experience" aria-label="Интерактивный телефон Nokia 3310">
+      <aside class="mode-rail" aria-label="Функции телефона">
+        <p class="rail-heading">ВЫБЕРИ ВОСПОМИНАНИЕ <span>01—03</span></p>
+        <button class="mode-card is-active" type="button" data-mode="snake">
+          <span class="mode-number">01</span>
+          <span class="mode-card-icon snake-icon" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
+          <span class="mode-text"><strong>Змейка</strong><small>Съешь ещё этих яблок</small></span>
+          <span class="mode-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button class="mode-card" type="button" data-mode="sms">
+          <span class="mode-number">02</span>
+          <span class="mode-card-icon sms-icon" aria-hidden="true">✉</span>
+          <span class="mode-text"><strong>Сообщения</strong><small>160 знаков — целая жизнь</small></span>
+          <span class="mode-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button class="mode-card" type="button" data-mode="ringtone">
+          <span class="mode-number">03</span>
+          <span class="mode-card-icon tone-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="mode-text"><strong>Рингтон</strong><small>Та самая мелодия</small></span>
+          <span class="mode-arrow" aria-hidden="true">↗</span>
+        </button>
+        <div class="rail-foot"><span>НАЙДИ СВОЙ РИТМ</span><span class="rail-foot-rule"></span><span>↘</span></div>
+      </aside>
+
+      <article class="phone-wrap">
+        <div class="phone-shadow"></div>
+        <div class="phone" aria-label="Интерактивная модель Nokia 3310">
+          <div class="phone-rim">
+            <div class="phone-face">
+              <div class="earpiece" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="nokia-word">NOKIA</div>
+              <div class="screen-bezel">
+                <div class="screen-glare" aria-hidden="true"></div>
+                <div class="lcd" id="lcd" aria-live="polite">
+                  <div class="lcd-status"><span class="lcd-network">▂▄▆ <b>NOKIA</b></span><span class="lcd-clock" id="lcd-clock">20:08</span><span class="lcd-battery">▰▰▰</span></div>
+                  <div class="lcd-content" id="lcd-content"></div>
+                  <div class="lcd-softkeys"><span id="soft-left">Открыть</span><span class="softkey-center-mark">◆</span><span id="soft-right">Назад</span></div>
+                </div>
+              </div>
+
+              <div class="key-area">
+                <div class="nav-row">
+                  <button class="soft-button" type="button" data-soft="left" aria-label="Левая функциональная кнопка"></button>
+                  <div class="dpad" aria-label="Кнопки навигации">
+                    <button class="dpad-up" type="button" data-direction="up" aria-label="Вверх">⌃</button>
+                    <button class="dpad-left" type="button" data-direction="left" aria-label="Влево">‹</button>
+                    <button class="dpad-select" type="button" data-action="primary" aria-label="Выбрать"><span></span></button>
+                    <button class="dpad-right" type="button" data-direction="right" aria-label="Вправо">›</button>
+                    <button class="dpad-down" type="button" data-direction="down" aria-label="Вниз">⌄</button>
+                  </div>
+                  <button class="soft-button" type="button" data-soft="right" aria-label="Правая функциональная кнопка"></button>
+                </div>
+                <div class="call-row" aria-hidden="true"><span class="call-key">⌕</span><span class="call-key end-key">⌕</span></div>
+                <div class="keypad" aria-label="Цифровые кнопки">
+                  <button type="button" data-digit="1"><strong>1</strong><small>.,?!</small></button>
+                  <button type="button" data-digit="2"><strong>2</strong><small>ABC</small></button>
+                  <button type="button" data-digit="3"><strong>3</strong><small>DEF</small></button>
+                  <button type="button" data-digit="4"><strong>4</strong><small>GHI</small></button>
+                  <button type="button" data-digit="5"><strong>5</strong><small>JKL</small></button>
+                  <button type="button" data-digit="6"><strong>6</strong><small>MNO</small></button>
+                  <button type="button" data-digit="7"><strong>7</strong><small>PQRS</small></button>
+                  <button type="button" data-digit="8"><strong>8</strong><small>TUV</small></button>
+                  <button type="button" data-digit="9"><strong>9</strong><small>WXYZ</small></button>
+                  <button type="button" data-digit="*"><strong>*</strong><small>стереть</small></button>
+                  <button type="button" data-digit="0"><strong>0</strong><small>пробел</small></button>
+                  <button type="button" data-digit="#"><strong>#</strong><small>символ</small></button>
+                </div>
+              </div>
+              <div class="phone-bottom"><span>3310</span><span class="bottom-dashes">━ ━ ━ ━ ━</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-caption"><span>СОЗДАН ДЛЯ ЛЕГЕНД</span><span>●</span><span>ПЕРЕЖИЛ ВСЁ</span></div>
+      </article>
+
+      <aside class="memory-panel" aria-label="Подсказки и информация">
+        <div class="memory-topline"><span id="panel-index">01 / ИГРА</span><span class="panel-live"><i></i> ONLINE</span></div>
+        <div class="memory-card" id="memory-card">
+          <div class="memory-illustration snake-art" id="memory-illustration" aria-hidden="true">
+            <span class="art-grid"></span><span class="art-snake">▰<br>▰<br>▰▰<br>　▰</span><span class="art-apple">✦</span><span class="art-corner">N° 01</span>
+          </div>
+          <p class="memory-label" id="memory-label">ПРОВЕРЬ РЕАКЦИЮ</p>
+          <h2 id="memory-title">Змейка</h2>
+          <p class="memory-description" id="memory-description">Никаких уровней и подсказок. Только ты, пиксельная змейка и рекорд, который нужно побить.</p>
+          <div class="memory-divider"></div>
+          <div class="memory-metric"><span id="metric-label">ТВОЙ РЕКОРД</span><strong id="metric-value">000</strong></div>
+          <button class="memory-action" type="button" id="memory-action"><span id="memory-action-text">НАЧАТЬ ИГРУ</span><span aria-hidden="true">↗</span></button>
+        </div>
+        <p class="memory-hint" id="memory-hint"><span>↑ ↓ ← →</span> или кнопки на телефоне</p>
+      </aside>
+    </section>
+
+    <footer class="page-footer"><span>В НЁМ БЫЛО ВСЁ, ЧТО НУЖНО.</span><span class="footer-line"></span><span>А БАТАРЕЙКИ ХВАТАЛО НА НЕДЕЛЮ.</span><span class="footer-sign">NOKIA · 3310</span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,152 @@
+diff --git a/app.js b/app.js
+index 7be2f5f..436a6e7 100644
+--- a/app.js
++++ b/app.js
+@@ -1 +1,89 @@
+-// app
++(() => {
++  const content = document.querySelector('#screen-content');
++  const leftSoft = document.querySelector('#left-soft');
++  const rightSoft = document.querySelector('#right-soft');
++  const softLeft = document.querySelector('#soft-left');
++  const softRight = document.querySelector('#soft-right');
++  const nav = document.querySelector('#nav');
++  const clock = document.querySelector('#clock');
++  let mode = 'home';
++  let smsText = '';
++  let sentMessage = '';
++  let selected = 0;
++  let snake = [];
++  let food = 0;
++  let direction = 'right';
++  let gameTimer = null;
++  let audioContext = null;
++  let toneTimer = null;
++  let isPlaying = false;
++  let noteIndex = 0;
++  const alphabet = {2:'ABC',3:'DEF',4:'GHI',5:'JKL',6:'MNO',7:'PQRS',8:'TUV',9:'WXYZ'};
++  const menu = [
++    {label:'Snake', action:()=>startGame()},
++    {label:'Write SMS', action:()=>openSms()},
++    {label:'Nokia tune', action:()=>openRingtone()}
++  ];
++  const melody = [659.25,587.33,369.99,415.3,554.37,493.88,293.66,329.63,493.88,440,277.18,329.63,440,392,246.94,293.66,440,329.63,369.99,246.94,277.18,369.99,329.63];
++  const noteLengths = [1,1,2,2,1,1,2,2,1,1,2,2,1,1,2,2,1,1,1,1,1,1,2];
++  function setSoft(left, right) { leftSoft.textContent=left; rightSoft.textContent=right; }
++  function renderHome() {
++    mode='home';
++    content.innerHTML='<div class="screen-home"><span class="pixel-logo">NOKIA</span><span class="pixel-prompt">PRESS MENU</span></div>';
++    setSoft('Menu','Names');
++  }
++  function renderMenu() {
++    mode='menu';
++    content.innerHTML='<div class="menu-title">▸ Main menu</div><div class="menu-options">'+menu.map((item,i)=>`<button class="menu-option ${i===selected?'selected':''}" data-menu="${i}">${item.label}</button>`).join('')+'</div>';
++    content.querySelectorAll('[data-menu]').forEach(button=>button.addEventListener('click',()=>menu[Number(button.dataset.menu)].action()));
++    setSoft('Select','Back');
++  }
++  function openMenu(){selected=0;renderMenu();}
++  function openSms() {
++    mode='sms';
++    content.innerHTML='<div class="compose-title">New message</div><textarea class="sms-input" maxlength="160" aria-label="Текст SMS" placeholder="Type your message…">'+escapeHtml(smsText)+'</textarea><div class="sms-meta"><span class="sms-count">'+smsText.length+'/160</span><span>▰ 1/1</span></div>';
++    const input=content.querySelector('textarea');
++    input.addEventListener('input',()=>{smsText=input.value;content.querySelector('.sms-count').textContent=smsText.length+'/160';});
++    setSoft('Send','Back');
++  }
++  function openRingtone() {
++    mode='ringtone';
++    content.innerHTML='<div style="font-size:9px;margin-bottom:8px">♫ Nokia tune</div><div class="tone-controls"><button class="tone-play" aria-label="Проиграть рингтон">▶</button><span class="tone-note">'+(isPlaying?'Playing…':'Press play')+'</span></div>';
++    content.querySelector('.tone-play').addEventListener('click',toggleTune);
++    setSoft('Play','Back');
++  }
++  function drawGame() {
++    const cells=Array.from({length:84},()=>'<i></i>');
++    snake.forEach(([x,y])=>{if(x>=0&&x<12&&y>=0&&y<7)cells[y*12+x]='<i class="snake"></i>';});
++    cells[food]='<i class="food"></i>';
++    content.innerHTML='<div class="snake-score">SCORE '+String((snake.length-3)*10).padStart(3,'0')+'</div><div class="snake-field">'+cells.join('')+'</div>';
++    setSoft('Pause','Exit');
++  }
++  function startGame() {
++    clearInterval(gameTimer);mode='snake';snake=[[4,3],[3,3],[2,3]];food=62;direction='right';drawGame();
++    gameTimer=setInterval(moveSnake,230);
++  }
++  function moveSnake() {
++    if(mode!=='snake')return;
++    const [x,y]=snake[0];const vector={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[direction];
++    const head=[(x+vector[0]+12)%12,(y+vector[1]+7)%7];
++    if(snake.some(([sx,sy],i)=>i<snake.length-1&&sx===head[0]&&sy===head[1])){clearInterval(gameTimer);mode='gameover';content.innerHTML='<div class="game-over">GAME OVER<br>SCORE '+((snake.length-3)*10)+'<br><button class="menu-option selected" id="again">Play again</button></div>';content.querySelector('#again').onclick=startGame;setSoft('Again','Menu');return;}
++    snake.unshift(head);
++    if(head[1]*12+head[0]===food){food=Math.floor(Math.random()*84);if(snake.length===84){clearInterval(gameTimer);mode='gameover';} }else snake.pop();
++    drawGame();
++  }
++  function changeDirection(next){if(mode!=='snake')return;const opposites={up:'down',down:'up',left:'right',right:'left'};if(opposites[next]!==direction)direction=next;}
++  function escapeHtml(text){return text.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
++  function softLeftAction(){if(mode==='home')openMenu();else if(mode==='menu')menu[selected].action();else if(mode==='snake'){clearInterval(gameTimer);mode='paused';content.innerHTML='<div class="game-over">PAUSED<br><button class="menu-option selected" id="resume">Resume</button></div>';content.querySelector('#resume').onclick=()=>{mode='snake';drawGame();gameTimer=setInterval(moveSnake,230);};setSoft('Resume','Exit');}else if(mode==='paused'){mode='snake';drawGame();gameTimer=setInterval(moveSnake,230);}else if(mode==='sms'){sentMessage=smsText||' ';mode='sent';content.innerHTML='<div class="sent-message">Message sent<br><br>To: Alex<br>✓ Delivered</div>';setSoft('OK','Back');}else if(mode==='ringtone')toggleTune();else if(mode==='sent'){smsText='';openMenu();}else if(mode==='gameover')startGame();}
++  function softRightAction(){if(mode==='home')return; if(mode==='snake'||mode==='paused'||mode==='gameover'){clearInterval(gameTimer);renderMenu();}else if(mode==='menu'||mode==='sms'||mode==='ringtone'||mode==='sent')renderMenu();}
++  function navigate(){if(mode==='home'){openMenu();return;}if(mode==='menu'){menu[selected].action();return;}if(mode==='paused'){mode='snake';drawGame();gameTimer=setInterval(moveSnake,230);return;}if(mode==='sms'){softLeftAction();return;}if(mode==='ringtone'){toggleTune();}}
++  function handleKey(key){if(mode==='snake'){if(key==='2')changeDirection('up');if(key==='8')changeDirection('down');if(key==='4')changeDirection('left');if(key==='6')changeDirection('right');return;}if(mode==='sms'&&alphabet[key]){const chars=alphabet[key];smsText+=chars[0];const input=content.querySelector('textarea');input.value=smsText;content.querySelector('.sms-count').textContent=smsText.length+'/160';input.focus();}}
++  softLeft.addEventListener('click',softLeftAction);softRight.addEventListener('click',softRightAction);nav.addEventListener('click',navigate);
++  document.querySelectorAll('.keypad button').forEach(button=>button.addEventListener('click',()=>handleKey(button.dataset.key)));
++  document.querySelectorAll('.feature-card').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.feature-card').forEach(card=>card.classList.remove('active'));button.classList.add('active');if(button.dataset.mode==='snake')startGame();if(button.dataset.mode==='sms')openSms();if(button.dataset.mode==='ringtone')openRingtone();document.querySelector('#phone').scrollIntoView({behavior:'smooth',block:'center'});}));
++  document.addEventListener('keydown',event=>{if(event.key==='ArrowUp')changeDirection('up');if(event.key==='ArrowDown')changeDirection('down');if(event.key==='ArrowLeft')changeDirection('left');if(event.key==='ArrowRight')changeDirection('right');if(event.key==='Enter'&&mode==='menu')navigate();});
++  function playNextNote(){if(!isPlaying)return;if(noteIndex>=melody.length){isPlaying=false;noteIndex=0;if(mode==='ringtone')openRingtone();return;}if(!audioContext)audioContext=new(window.AudioContext||window.webkitAudioContext)();const osc=audioContext.createOscillator();const gain=audioContext.createGain();const now=audioContext.currentTime;const length=.17*noteLengths[noteIndex];osc.type='square';osc.frequency.value=melody[noteIndex];gain.gain.setValueAtTime(.035,now);gain.gain.exponentialRampToValueAtTime(.001,now+length*.85);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+length);noteIndex++;toneTimer=setTimeout(playNextNote,length*1000);}
++  function toggleTune(){if(isPlaying){isPlaying=false;clearTimeout(toneTimer);noteIndex=0;if(mode==='ringtone')openRingtone();return;}isPlaying=true;noteIndex=0;playNextNote();if(mode==='ringtone'){const label=content.querySelector('.tone-note');if(label)label.textContent='Playing…';const play=content.querySelector('.tone-play');if(play)play.textContent='Ⅱ';}}
++  setInterval(()=>{const date=new Date();clock.textContent=date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});},1000);
++  renderHome();
++})();
+diff --git a/index.html b/index.html
+index 2a4929f..cf0a327 100644
+--- a/index.html
++++ b/index.html
+@@ -3,11 +3,42 @@
+ <head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+-  <title>Nokia 3310</title>
++  <meta name="theme-color" content="#101510">
++  <title>Nokia 3310 — телефон вне времени</title>
++  <link rel="preconnect" href="https://fonts.googleapis.com">
++  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
++  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="style.css">
+   <script defer src="app.js"></script>
+ </head>
+ <body>
+-  <main id="app"></main>
++  <header class="topbar"><a class="wordmark" href="#home"><span class="mark">N</span> NOKIA</a><span class="edition">A CLASSIC, REIMAGINED <i></i> WEB EDITION</span><a class="top-link" href="#phone">THE 3310 <span>↘</span></a></header>
++  <main id="app">
++    <section class="hero" id="home">
++      <div class="hero-copy"><p class="eyebrow"><b>01</b> / A LITTLE PIECE OF HISTORY</p><h1>Small phone.<br><em>Big memories.</em></h1><p class="intro">Помните тот самый момент, когда<br>«ещё одну партию»?</p><div class="hero-note"><span class="note-line"></span><span>THE PHONE THAT STARTED IT ALL</span></div></div>
++      <div class="product-stage" id="phone">
++        <div class="stage-glow"></div><span class="stage-label label-top">EST. 2000</span><span class="stage-label label-side">MODEL 3310&nbsp; / &nbsp;CLASSIC</span>
++        <div class="phone-shell">
++          <div class="phone-top"><div class="speaker"></div><span class="ir-dot"></span><div class="status-lights"><i></i><i></i></div></div>
++          <div class="brand">NOKIA</div>
++          <div class="screen-frame"><div class="lcd" id="lcd"><div class="lcd-top"><span id="clock">09:41</span><span class="signal">▂▄▆ <span>▰</span></span></div><div class="screen-content" id="screen-content"></div><div class="lcd-bottom"><span id="left-soft">Menu</span><span id="right-soft">Names</span></div></div></div>
++          <div class="controls"><div class="soft-row"><button class="soft" id="soft-left" aria-label="Левая клавиша">◀</button><button class="nav-key" id="nav" aria-label="Выбор">↕</button><button class="soft" id="soft-right" aria-label="Правая клавиша">▶</button></div><div class="keypad" aria-label="Клавиатура телефона">
++            <button data-key="1"><strong>1</strong><small>.,?!</small></button><button data-key="2"><strong>2</strong><small>ABC</small></button><button data-key="3"><strong>3</strong><small>DEF</small></button>
++            <button data-key="4"><strong>4</strong><small>GHI</small></button><button data-key="5"><strong>5</strong><small>JKL</small></button><button data-key="6"><strong>6</strong><small>MNO</small></button>
++            <button data-key="7"><strong>7</strong><small>PQRS</small></button><button data-key="8"><strong>8</strong><small>TUV</small></button><button data-key="9"><strong>9</strong><small>WXYZ</small></button>
++            <button data-key="*"><strong>*</strong><small>+</small></button><button data-key="0"><strong>0</strong><small>␣</small></button><button data-key="#"><strong>#</strong><small></small></button>
++          </div><div class="bottom-keys"><button class="call-key" aria-label="Вызов">⌕</button><span>●</span><button class="end-key" aria-label="Завершить">◉</button></div></div>
++        </div><span class="stage-label label-bottom">30 HOURS OF TALK TIME <b>✳</b></span>
++      </div>
++      <div class="hero-index"><span>01</span><span class="index-rule"></span><span>03</span></div>
++      <div class="scroll-hint"><span>SCROLL TO EXPLORE</span><b>↓</b></div>
++    </section>
++    <section class="features" id="explore"><div class="section-heading"><p class="eyebrow"><b>02</b> / BUILT DIFFERENT</p><h2>Three little<br><em>time machines.</em></h2></div><div class="feature-list">
++      <button class="feature-card active" data-mode="snake"><span class="card-index">01 — THE GAME</span><span class="feature-icon snake-icon">↝</span><span class="card-title">Snake</span><span class="card-desc">Just one more try.</span><span class="card-arrow">↗</span></button>
++      <button class="feature-card" data-mode="sms"><span class="card-index">02 — THE MESSAGE</span><span class="feature-icon sms-icon">✉</span><span class="card-title">SMS</span><span class="card-desc">Say it in 160.</span><span class="card-arrow">↗</span></button>
++      <button class="feature-card" data-mode="ringtone"><span class="card-index">03 — THE SOUND</span><span class="feature-icon ring-icon">♫</span><span class="card-title">Nokia tune</span><span class="card-desc">You know the one.</span><span class="card-arrow">↗</span></button>
++    </div></section>
++    <footer><span>BUILT TO LAST. BUILT TO PLAY.</span><span>3310 <b>✳</b> ALWAYS ICONIC</span><span>SCROLL LESS. LIVE MORE.</span></footer>
++  </main>
+ </body>
+ </html>
+diff --git a/style.css b/style.css
+index f1dd30b..2060484 100644
+--- a/style.css
++++ b/style.css
+@@ -1 +1,2 @@
+-/* styles */
++@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
++:root{--ink:#17201b;--muted:#777a70;--paper:#f0f0e9;--lime:#d8f46a;--lcd:#a8b994;--lcd-dark:#34472e}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:'Space Grotesk',sans-serif}.topbar{height:68px;padding:0 6.1vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dcded4}.wordmark{display:flex;gap:10px;align-items:center;font-weight:700;letter-spacing:.13em;font-size:15px;color:var(--ink);text-decoration:none}.mark{width:24px;height:24px;background:var(--ink);color:var(--lime);display:grid;place-items:center;font-size:14px}.edition,.top-link,.eyebrow,.hero-note,.stage-label,.scroll-hint,footer,.card-index{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em}.edition{color:#75776e}.edition i{display:inline-block;width:5px;height:5px;margin:0 8px 2px;background:#a4bf4b;border-radius:50%}.top-link{color:var(--ink);text-decoration:none}.top-link span{font-size:14px;margin-left:10px}.hero{min-height:685px;height:calc(100vh - 68px);max-height:850px;position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0 12.5vw;overflow:hidden}.hero-copy{z-index:1;margin-top:-3px}.eyebrow{color:#83867b;margin:0 0 34px}.eyebrow b{color:#415638;font-weight:500}.hero h1,.section-heading h2{font-size:clamp(50px,6.1vw,83px);line-height:.98;letter-spacing:-.075em;margin:0;font-weight:600}.hero h1 em,.section-heading h2 em{font-weight:400;color:#78836a;font-style:normal}.intro{font-size:15px;line-height:1.75;color:#676b61;margin:28px 0 52px}.hero-note{display:flex;align-items:center;gap:12px;color:#777a70}.note-line{height:1px;width:27px;background:#a9b770}.product-stage{height:100%;display:flex;align-items:center;justify-content:center;position:relative;perspective:900px}.stage-glow{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#dbe4c6 0%,rgba(219,228,198,.45) 35%,transparent 71%);filter:blur(4px);top:50%;left:50%;transform:translate(-50%,-48%)}.phone-shell{z-index:1;position:relative;width:275px;height:495px;background:linear-gradient(112deg,#93a64e,#839744 39%,#697b38 100%);border:1px solid #637334;border-radius:37px 37px 51px 51px;box-shadow:inset 5px 0 9px #b1c16d,inset -7px -3px 11px #56672b,9px 16px 27px #8f967a55,25px 38px 55px #29371e2a;transform:rotate(2deg);padding:18px 26px}.phone-shell:before{content:'';position:absolute;inset:5px;border:1px solid #c2d07c66;border-radius:33px 33px 47px 47px;pointer-events:none}.phone-top{height:19px;display:flex;align-items:center;justify-content:center;position:relative}.speaker{width:55px;height:5px;border-radius:6px;background:#40502b;box-shadow:inset 0 1px 2px #202817,0 1px #b5c76d}.ir-dot{position:absolute;width:4px;height:4px;border-radius:50%;background:#4b562c;left:36px}.status-lights{position:absolute;right:4px;display:flex;gap:4px}.status-lights i{display:block;width:4px;height:4px;border-radius:50%;background:#596738}.status-lights i:first-child{background:#d4df8a;box-shadow:0 0 5px #e6f98d}.brand{text-align:center;color:#27351f;font-weight:700;font-size:17px;letter-spacing:-.08em;margin:7px 0 11px;text-shadow:0 1px #acbe6c}.screen-frame{padding:9px 11px;background:linear-gradient(145deg,#293425,#526038 50%,#263121);border-radius:8px;box-shadow:inset 0 2px 6px #10150e,0 1px #aab969}.lcd{height:156px;background:var(--lcd);border:2px solid #657653;box-shadow:inset 0 0 14px #4c5d4233;color:#35472f;font-family:'DM Mono',monospace;position:relative;overflow:hidden}.lcd-top{display:flex;justify-content:space-between;padding:6px 8px 0;font-size:9px}.signal{font-size:8px;letter-spacing:-2px}.signal span{font-size:9px;letter-spacing:0;margin-left:3px}.screen-content{height:113px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5px 8px;font-size:11px;line-height:1.5}.lcd-bottom{position:absolute;bottom:0;left:0;right:0;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 8px;font-size:9px;border-top:1px solid #485b4055}.menu-title{font-size:10px;letter-spacing:.05em;margin-bottom:8px}.menu-options{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}.menu-option{border:1px solid #46584077;background:#aebc9e;padding:2px 5px;font:inherit;font-size:8px;color:#31412b;cursor:pointer}.menu-option:hover,.menu-option.selected{background:#34472e;color:#b8c5a5}.snake-field{display:grid;grid-template-columns:repeat(12,9px);grid-template-rows:repeat(7,9px);gap:1px;margin:3px auto}.snake-field i{display:block;background:transparent}.snake-field i.snake{background:#334831}.snake-field i.food{background:#596735;border-radius:50%}.snake-help{font-size:8px!important}.sms-input{width:100%;height:64px;resize:none;background:#d1d8c6;border:1px solid #74846a;color:#33442e;font:10px 'DM Mono',monospace;padding:5px;outline:none}.sms-meta{display:flex;justify-content:space-between;width:100%;font-size:8px;margin-top:3px}.compose-title{align-self:flex-start;margin-bottom:3px}.sent-message{font-size:10px}.controls{padding-top:7px}.soft-row{height:44px;display:flex;align-items:flex-start;justify-content:space-between;padding:0 10px}.soft,.nav-key,.keypad button,.bottom-keys button{border:0;color:#d0d7b4;background:transparent;cursor:pointer}.soft{font-size:17px;width:35px;height:27px;text-shadow:0 1px #46552c}.nav-key{position:relative;width:45px;height:34px;background:linear-gradient(145deg,#d9e3b0,#8c9d58 80%);border:1px solid #677938;border-radius:9px;box-shadow:0 2px 2px #4d592c;clip-path:polygon(25% 0,75% 0,100% 30%,100% 70%,75% 100%,25% 100%,0 70%,0 30%);color:#516132;font-size:20px}.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 8px;padding:2px 8px}.keypad button{height:32px;border-radius:5px;background:linear-gradient(145deg,#465333,#344127);box-shadow:inset 0 1px 1px #88985b,0 2px 2px #59662e;color:#e3e7d0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.keypad button:active{transform:translateY(1px);background:#27331f}.keypad strong{font:500 15px 'Space Grotesk',sans-serif}.keypad small{font:6px 'DM Mono',monospace;letter-spacing:.04em;margin-top:2px;color:#c0c99e}.bottom-keys{height:31px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px;color:#3b4b28;font-size:9px}.bottom-keys button{font-size:16px;color:#35442a}.call-key{transform:rotate(-25deg)}.end-key{transform:rotate(25deg)}.stage-label{position:absolute;color:#72776a}.label-top{right:1%;top:20%}.label-side{left:0;top:50%;writing-mode:vertical-rl;transform:rotate(180deg)}.label-bottom{right:-2%;bottom:14%}.label-bottom b{color:#849949;margin-left:7px}.hero-index{position:absolute;left:6.1vw;bottom:52px;display:flex;align-items:center;gap:11px;font:10px 'DM Mono',monospace;color:#898c80}.hero-index span:first-child{color:#34412c}.index-rule{width:35px;height:1px;background:#c1c3b9}.scroll-hint{position:absolute;right:6.1vw;bottom:52px;color:#86897e;display:flex;align-items:center;gap:12px}.scroll-hint b{font-size:16px;color:#46573b;font-weight:400}.features{padding:116px 12.5vw 126px;background:#e6e8df;display:grid;grid-template-columns:.8fr 1.2fr;gap:70px}.section-heading .eyebrow{margin-bottom:26px}.section-heading h2{font-size:clamp(44px,5vw,67px)}.feature-list{display:grid;grid-template-columns:repeat(3,1fr);align-self:center;gap:12px}.feature-card{height:194px;position:relative;border:1px solid #d2d5cb;background:#eef0e9;color:var(--ink);padding:15px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;cursor:pointer;transition:background .2s,transform .2s}.feature-card:hover,.feature-card.active{background:#dce4c5;transform:translateY(-3px)}.card-index{font-size:7px;color:#85887b}.feature-icon{font-size:28px;color:#617047;margin:20px 0 8px}.snake-icon{transform:rotate(-30deg)}.sms-icon{font-size:24px}.card-title{font-size:16px;font-weight:600;letter-spacing:-.04em}.card-desc{font-size:10px;color:#797c72;margin-top:4px}.card-arrow{position:absolute;right:14px;bottom:13px;font-size:15px;color:#637246}footer{min-height:58px;background:#17201b;color:#a6ab9a;display:flex;justify-content:space-between;align-items:center;padding:0 6.1vw;font-size:8px}footer b{color:var(--lime);padding:0 5px}.screen-home{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.screen-home .pixel-logo{font-size:8px;letter-spacing:-.09em;font-weight:700;text-shadow:1px 0 #34472e}.screen-home .pixel-prompt{font-size:8px;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}.snake-score{font-size:8px;align-self:flex-start;margin-left:2px}.game-over{font-size:10px!important}.game-over button{margin-top:5px}.tone-controls{display:flex;align-items:center;gap:8px}.tone-play{border:0;background:#43553a;color:#cad5b4;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:11px}.tone-note{font-size:9px}@media(max-width:900px){.hero{padding:0 8vw;grid-template-columns:.9fr 1.1fr}.features{padding-left:8vw;padding-right:8vw;gap:35px}.phone-shell{transform:rotate(2deg) scale(.9)}.stage-label.label-side{left:-3%}.label-top{right:-3%}.feature-card{padding:12px}}@media(max-width:650px){.topbar{height:58px;padding:0 20px}.edition{display:none}.hero{height:auto;min-height:900px;max-height:none;display:flex;flex-direction:column;align-items:stretch;padding:64px 26px 55px}.hero-copy{margin:0}.hero h1{font-size:57px}.intro{margin:20px 0 22px}.hero-note{margin-bottom:4px}.product-stage{height:535px;margin-top:0}.phone-shell{transform:rotate(2deg) scale(.88)}.stage-glow{width:340px;height:340px}.label-top{top:9%;right:2%}.label-side{left:0}.label-bottom{bottom:2%;right:0}.hero-index{left:26px;bottom:24px}.scroll-hint{right:26px;bottom:24px}.features{display:block;padding:72px 26px}.section-heading h2{font-size:54px}.feature-list{margin-top:38px;gap:8px}.feature-card{height:165px;padding:10px}.card-index{font-size:6px;letter-spacing:0}.feature-icon{margin:20px 0 8px}.card-title{font-size:14px}.card-desc{font-size:8px}footer{padding:14px 20px;gap:9px;flex-wrap:wrap;font-size:7px}footer span:last-child{display:none}}@media(max-width:380px){.hero h1{font-size:49px}.phone-shell{transform:rotate(2deg) scale(.8)}.product-stage{height:495px}.feature-card{height:150px}.feature-icon{margin-top:13px}.card-title{font-size:12px}}
