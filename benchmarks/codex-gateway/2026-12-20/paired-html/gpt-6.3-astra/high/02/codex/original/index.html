@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dce4f6">
+  <title>Nokia 3310 — Эмулятор</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <section class="phone" aria-label="Телефон Nokia 3310">
+      <div id="shell"></div>
+      <button id="display" aria-label="Играть">
+        <canvas id="lcd" width="420" height="240"></canvas>
+      </button>
+      <textarea id="editor" maxlength="160" aria-label="Текст SMS" spellcheck="false" tabindex="-1" hidden></textarea>
+      <div id="keys"></div>
+    </section>
+    <section class="panel" aria-labelledby="model">
+      <header>
+        <div class="eyebrow">
+          <svg width="23" height="18" viewBox="0 0 23 18" fill="currentColor" aria-hidden="true">
+            <path d="M0 14h3v4H0zM5 11h3v7H5zM10 8h3v10h-3zM15 4h3v14h-3zM20 0h3v18h-3z"/>
+          </svg>
+          Эмулятор
+        </div>
+        <h1 id="model">Nokia 3310</h1>
+      </header>
+      <nav aria-label="Режимы">
+        <button data-mode="snake" aria-pressed="true">
+          <svg viewBox="0 0 32 32" class="pixel" aria-hidden="true">
+            <path fill-rule="evenodd" d="M16 3h10v2h2v2h2v8H18v-2h-2v6h8v2h2v6h-2v2H6v-2H4v-2H2v-6h2v2h2v2h14v-2H12v-2h-2V9h2V5h4zm4 4v4h4V7z"/>
+          </svg>
+          <span>Змейка</span>
+        </button>
+        <button data-mode="sms" aria-pressed="false">
+          <svg viewBox="0 0 32 32" class="pixel" aria-hidden="true">
+            <path fill-rule="evenodd" d="M1 5h30v22H1zm3 3v2h3v3h3v3h3v2h6v-2h3v-3h3v-3h3V8zm0 6v10h24V14h-3v3h-3v2h-3v2h-6v-2h-3v-2H7v-3z"/>
+          </svg>
+          <span>Написать SMS</span>
+        </button>
+        <button data-mode="tone" aria-pressed="false">
+          <svg viewBox="0 0 32 32" class="pixel" aria-hidden="true">
+            <path d="M10 6h6V4h7V2h5v22h-2v2h-7v-2h-2v-4h2v-2h6V9h-5v2h-7v17h-2v2H4v-2H2v-5h2v-2h6z"/>
+          </svg>
+          <span>Рингтон</span>
+        </button>
+      </nav>
+      <div class="utilities">
+        <button id="help" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="2.5"/><path d="M5 9h.3m3.3 0H9m3 0h.3m3.2 0h.3M19 9h.1M5 12.3h.3m3.3 0H9m3 0h.3m3.2 0h.3m3.2 0h.1M8 15.6h8"/></svg>
+          Управление
+        </button>
+        <button id="sound" aria-label="Звук" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="M16 10l5 5m0-5-5 5"/></svg>
+          <span>Звук вкл.</span>
+        </button>
+      </div>
+      <p class="sr" id="status" role="status"></p>
+    </section>
+  </main>
+  <dialog aria-labelledby="instructions">
+    <form method="dialog"><button aria-label="Закрыть">×</button></form>
+    <h2 id="instructions">Управление</h2>
+    <p>Нажимайте клавиши телефона или используйте свою клавиатуру.</p>
+    <div id="guide"></div>
+    <p>Кнопка с синей полоской выполняет действие внизу экрана. Стрелки на телефоне переключают режимы в меню.</p>
+  </dialog>
+</body>
+</html>

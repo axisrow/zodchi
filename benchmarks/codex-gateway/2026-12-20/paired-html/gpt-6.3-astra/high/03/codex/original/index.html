@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffce96">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <canvas id="landscape" aria-hidden="true"></canvas>
+  <header>
+    <h1 aria-label="Nokia 3310"><canvas id="brand" aria-hidden="true"></canvas></h1>
+    <div class="tools">
+      <button id="sound" class="pixel" aria-label="Звук" aria-pressed="true" title="Выключить звук"></button>
+      <button id="help" class="pixel" aria-label="Управление" title="Управление">?</button>
+    </div>
+  </header>
+  <main>
+    <div id="phone" role="group" aria-label="Nokia 3310">
+      <div id="shell"></div>
+      <div class="glass">
+        <canvas id="lcd" width="504" height="288" role="img" aria-label="Экран телефона"></canvas>
+        <textarea id="typing" maxlength="160" aria-label="Текст SMS" autocomplete="off" spellcheck="false" hidden></textarea>
+      </div>
+    </div>
+    <nav aria-label="Приложения телефона">
+      <button class="pixel" data-app="snake" aria-label="Змейка"></button>
+      <button class="pixel" data-app="sms" aria-label="SMS"></button>
+      <button class="pixel" data-app="ring" aria-label="Рингтон"></button>
+    </nav>
+  </main>
+  <dialog id="instructions" aria-labelledby="heading">
+    <button class="pixel" id="close" aria-label="Закрыть">×</button>
+    <h2 id="heading">Управление</h2>
+    <p>Нажимайте кнопки телефона или используйте клавиатуру.</p>
+    <dl>
+      <dt>Меню</dt>
+      <dd>Синяя клавиша или Enter — выбор. Стрелки — прокрутка. C или Esc — назад.</dd>
+      <dt>Змейка</dt>
+      <dd>2, 4, 6, 8, стрелки или свайпы по экрану телефона — движение. Синяя клавиша или пробел — старт и пауза.</dd>
+      <dt>SMS</dt>
+      <dd>Нажимайте цифру несколько раз для выбора буквы. 0 — пробел, # — алфавит и регистр, ✱ — знаки. C стирает букву. Можно вводить с клавиатуры или коснуться экрана для ввода. Синяя клавиша открывает действия. Отправка имитируется на этом устройстве.</dd>
+      <dt>Рингтон</dt>
+      <dd>Синяя клавиша — воспроизведение и пауза. Стрелки меняют громкость.</dd>
+    </dl>
+  </dialog>
+</body>
+</html>

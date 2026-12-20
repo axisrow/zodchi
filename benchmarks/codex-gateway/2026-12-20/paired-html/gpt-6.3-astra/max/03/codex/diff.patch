@@ -1,0 +1,1585 @@
+diff --git a/app.js b/app.js
+index 7be2f5f..0b1eb07 100644
+--- a/app.js
++++ b/app.js
+@@ -1 +1,926 @@
+-// app
++"use strict";
++
++const $ = selector => document.querySelector(selector);
++const keys = $("#keys");
++const padLetters = {
++  ru: ["", "", "абвг", "дежз", "ийкл", "мноп", "рсту", "фхцч", "шщъы", "ьэюя"],
++  en: ["", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"]
++};
++
++// One mould for each key shape, with a recessed socket and a raised cap.
++function makeKey(shape, x, y, label, name, key, mirror = false) {
++  const scale = mirror ? -1 : 1;
++  const attrs = key ? `role="button" tabindex="0" aria-label="${name}" data-key="${key}"` : "";
++  return `<g transform="translate(${x} ${y})" class="button" ${attrs}>
++    <g transform="scale(${scale} 1)">
++      <use xlink:href="#${shape}" y="2" fill="#060b1e" stroke="url(#keyWell)" stroke-width="9"/>
++      <use xlink:href="#${shape}" y="2" fill="#080d20" stroke="#080b1b" stroke-width="4.5"/>
++    </g>
++    <g class="cap">
++      <g transform="scale(${scale} 1)">
++        <use xlink:href="#${shape}" fill="url(#keyEdge)" stroke="url(#keyEdge)" stroke-width="1.5"/>
++        <g transform="translate(-.6 -2.3) scale(.965 .915)">
++          <use xlink:href="#${shape}" fill="url(#pearl)"/>
++          <use xlink:href="#${shape}" fill="url(#keyGloss)"/>
++        </g>
++        <use xlink:href="#${shape}" class="key-light" fill="#fff" opacity="0"/>
++      </g>
++      ${label}
++    </g>
++  </g>`;
++}
++
++function buildKeypad() {
++  let markup = makeKey("navi", 180, 378, `
++    <path d="M-25 -5Q0 -2 25 -5" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
++    <path d="M-25 -6Q0 -3 25 -6" fill="none" stroke="url(#naviBlue)" stroke-width="6" stroke-linecap="round"/>`,
++    "Выбрать", "ok");
++  markup += makeKey("wing", 73, 414, `
++    <text x="-5" y="6" class="cancel" text-anchor="middle" fill="#152141" font-size="26" font-weight="bold">C</text>`,
++    "Назад или удалить", "clear");
++  markup += makeKey("wing", 287, 414, `
++    <path d="M-11 -15Q2 -9 14 15" fill="none" stroke="#8591a9" stroke-width="1.2"/>
++    <path d="M-12 -14Q1 -8 13 16" fill="none" stroke="white" opacity=".8"/>
++    <g role="button" aria-label="Вверх" tabindex="0" data-key="up">
++      <path class="key-light" fill="white" opacity="0" d="M-11 -15Q39 -58 41 -18Q41 0 14 15Z"/>
++      <path d="M9 -8 17 -17 25 -8" fill="none" stroke="#152141" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
++    </g>
++    <g role="button" aria-label="Вниз" tabindex="0" data-key="down">
++      <path class="key-light" fill="white" opacity="0" d="M-11 -15Q-52 15 -37 29Q-26 40 14 15Z"/>
++      <path d="M-24 8 -16 17 -8 8" fill="none" stroke="#152141" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
++    </g>`, "", "", true);
++
++  const symbols = {
++    "1": '<path d="M-6 4H6a4 4 0 1 0-4-4v4h-4V0a4 4 0 1 0-4 4Z"/>',
++    "0": '<path d="M-6 0v4H6V0"/>',
++    "*": '<path d="M-5 0H5M0 -5V5"/>',
++    "#": '<path d="M-6 4V0H6M2 -4l4 4-4 4"/>'
++  };
++  [..."123456789*0#"].forEach((key, index) => {
++    const col = index % 3 - 1;
++    const row = Math.floor(index / 3);
++    const x = 180 + col * 104;
++    const y = 510 + row * 63 - Math.abs(col) * 19;
++    const symbol = symbols[key];
++    const label = `<g fill="#111e40" text-anchor="middle" transform="translate(0 -1)">
++      <text x="-15" y="${key === "*" ? 16 : 8}" font-size="${key === "*" ? 38 : 27}" font-weight="bold">${key}</text>
++      ${symbol ? `<g transform="translate(12 0)" fill="none" stroke="#152141" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">${symbol}</g>` :
++        `<text class="letters" x="12.5" y="5" font-size="14" font-weight="bold">${padLetters.en[key]}</text>`}
++    </g>`;
++    markup += makeKey(col ? "side" : "middle", x, y, label, key, key, col === 1);
++  });
++  keys.innerHTML = markup;
++}
++buildKeypad();
++
++const lcd = $(".lcd");
++const screenCanvas = $("#screen");
++const context = screenCanvas.getContext("2d");
++const statusLine = $("#status");
++const message = $("#message");
++const instructions = $("#instructions");
++const soundButton = $("#sound");
++const modes = [...document.querySelectorAll(".mode")];
++
++// 84 by 48 cells. The extra samples leave a fine gap between neighbouring pixels.
++const WIDTH = 84, HEIGHT = 48;
++const pixels = new Uint8Array(WIDTH * HEIGHT);
++function dot(x, y, ink = 1) {
++  if (x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT) pixels[y * WIDTH + x] = ink;
++}
++function rect(x, y, width, height, ink = 1) {
++  for (let i = 0; i < height; i++)
++    for (let j = 0; j < width; j++) dot(x + j, y + i, ink);
++}
++function sprite(x, y, rows) {
++  rows.forEach((row, i) => {
++    for (let j = 0; j < row.length; j++) if (row[j] === "#") dot(x + j, y + i);
++  });
++}
++function display() {
++  context.clearRect(0, 0, screenCanvas.width, screenCanvas.height);
++  const colors = ["#3447100b", "#18260f", "#26381470"];
++  for (let ink = 0; ink < colors.length; ink++) {
++    context.fillStyle = colors[ink];
++    pixels.forEach((value, i) => {
++      if (value === ink) context.fillRect(i % WIDTH * 8, Math.floor(i / WIDTH) * 8, 7.7, 7.7);
++    });
++  }
++}
++
++// Each pair of hex digits gives one column of the phone's bitmap typeface.
++const glyphs = {
++  " ": "0000", "!": "5f", '"': "070007", "#": "147f147f14", "$": "242a7f2a12",
++  "%": "2313086462", "&": "3649552250", "'": "03", "(": "1c2241", ")": "41221c",
++  "*": "14083e0814", "+": "08083e0808", ",": "8050", "-": "08080808", ".": "4040",
++  "/": "6010080403", ":": "24", ";": "8054", "<": "08142241", "=": "14141414",
++  ">": "41221408", "?": "0201510906", "@": "324979413e", "[": "7f4141", "]": "41417f",
++  "\\": "0304081060", "^": "0402010204", "_": "4040404040", "`": "0102",
++  "{": "083641", "}": "413608", "|": "7f", "~": "0804081008",
++  "«": "08140814", "»": "14081408", "—": "0808080808", "…": "4000400040",
++  "♥": "0e1f3e7c3e1f0e", "№": "7f02107f17", "₽": "147f151502",
++  "0": "3e4141413e", "1": "427f40", "2": "6251494946", "3": "2241494936",
++  "4": "1814127f10", "5": "2745454539", "6": "3e49494932", "7": "0161110907",
++  "8": "3649494936", "9": "264949493e",
++  A: "7e0909097e", B: "7f49494936", C: "3e41414122", D: "7f4141221c",
++  E: "7f49494941", F: "7f09090901", G: "3e4141497a", H: "7f0808087f",
++  I: "417f41", J: "2040413f01", K: "7f08142241", L: "7f40404040",
++  M: "7f020c027f", N: "7f0408107f", O: "3e4141413e", P: "7f09090906",
++  Q: "3e4151215e", R: "7f09192946", S: "2649494932", T: "01017f0101",
++  U: "3f4040403f", V: "0f3040300f", W: "7f2018207f", X: "6314081463",
++  Y: "0304780403", Z: "6151494543",
++  a: "2054545478", b: "7f48484438", c: "3844444428", d: "384444487f",
++  e: "3854545418", f: "087e0901", g: "18a4a4a47c", h: "7f08040478",
++  i: "7d", j: "40847d", k: "7f102844", l: "3f40", m: "7c04180478",
++  n: "7c08040478", o: "3844444438", p: "fc24242418", q: "18242424fc",
++  r: "7c080404", s: "4854545424", t: "043f4440", u: "3c4040207c",
++  v: "1c2040201c", w: "3c4030403c", x: "4428102844", y: "1ca0a0a07c", z: "4464544c44",
++  Б: "7f49494931", Г: "7f01010101", Д: "e03e21213fe0", Ё: "7c55545544",
++  Ж: "63147f1463", З: "2241494936", И: "7f2010087f", Й: "7e22130a7e",
++  Л: "403e01017f", П: "7f0101017f", У: "274848483f", Ф: "1c227f221c",
++  Ц: "7f4040407fc0", Ч: "0f1010107f", Ш: "7f40407f40407f", Щ: "7f40407f40407fc0",
++  Ъ: "017f484830", Ы: "7f4830007f", Ь: "7f48484830", Э: "224949493e",
++  Ю: "7f083e41413e", Я: "462919097f",
++  б: "3c4a4a4931", в: "7c545428", г: "7c040404", д: "c03824243cc0",
++  ё: "3855545518", ж: "44287c2844", з: "2844545428", и: "7c2010087c",
++  й: "7c2112097c", к: "7c102844", л: "403804047c", м: "7c0810087c",
++  н: "7c1010107c", п: "7c0404047c", т: "04047c0404", у: "1ca0a0a07c",
++  ф: "18247f2418", ц: "7c40407cc0", ч: "1c2020207c", ш: "7c40407c40407c",
++  щ: "7c40407c40407cc0", ъ: "047c505020", ы: "7c5020007c", ь: "7c505020",
++  э: "2854545438", ю: "7c10384438", я: "485434147c"
++};
++[..."АВЕКМНОРСТХаеорсх"].forEach((ch, index) => {
++  glyphs[ch] = glyphs["ABEKMHOPCTXaeopcx"[index]];
++});
++const tiny = {
++  "0": "1f111f", "1": "121f10", "2": "1d1517", "3": "15151f", "4": "07041f",
++  "5": "17151d", "6": "1f151d", "7": "011903", "8": "1f151f", "9": "17151f",
++  ":": "0a", "/": "180403", " ": "00"
++};
++for (const font of [glyphs, tiny]) {
++  for (const ch in font) font[ch] = font[ch].match(/../g).map(hex => parseInt(hex, 16));
++}
++
++function measure(text, bold = false, font = glyphs) {
++  let width = 0;
++  for (const ch of text) width += (font[ch] || glyphs["?"]).length + 1 + Number(bold);
++  return Math.max(0, width - 1);
++}
++function drawText(text, x, y, bold = false, ink = 1, font = glyphs) {
++  for (const ch of text) {
++    for (const column of font[ch] || glyphs["?"]) {
++      for (let i = 0; i < 8; i++) {
++        if (column & (1 << i)) {
++          dot(x, y + i, ink);
++          if (bold) dot(x + 1, y + i, ink);
++        }
++      }
++      x++;
++    }
++    x += bold ? 2 : 1;
++  }
++}
++function center(text, y, bold = false, ink = 1, font = glyphs) {
++  drawText(text, Math.floor((WIDTH - measure(text, bold, font)) / 2), y, bold, ink, font);
++}
++function softLabel(text, arrows = false) {
++  center(text, 39, true);
++  if (arrows) {
++    sprite(2, 39, ["...#", "..##", ".###", "####", ".###", "..##", "...#"]);
++    sprite(78, 39, ["#...", "##..", "###.", "####", "###.", "##..", "#..."]);
++  }
++}
++function statusBar() {
++  sprite(1, 0, ["#.#.#", "#####", ".###.", "..#..", "..#..", "..#..", "..#.."]);
++  for (let i = 0; i < 4; i++) rect(6 + i * 3, 5 - i, 2, i + 2);
++  const time = new Date();
++  const digits = n => String(n).padStart(2, "0");
++  center(digits(time.getHours()) + ":" + digits(time.getMinutes()), 1, false, 1, tiny);
++  rect(69, 0, 13, 7);
++  rect(70, 1, 11, 5, 0);
++  rect(71, 2, 9, 3);
++  rect(82, 2, 1, 3);
++}
++
++const serpent = [
++  "................................######",
++  "..............................##########",
++  ".............................############",
++  "............................####....######",
++  "...........................####......########",
++  "..........................#####...##..########",
++  "..........................#####...##..#########",
++  ".........................#######.....#######.##",
++  ".........................########...###########",
++  "........................##########.############",
++  "........................###########..",
++  "........................##..#########.........",
++  ".......................###..#################",
++  "............######.....#####################",
++  "..........##########...######..##########",
++  ".........####..######.#######..#",
++  "........#####..#################",
++  "#......########################",
++  "##....########...##############",
++  ".#####..#####.....####..######",
++  "..####..####.......###..#####",
++  "...#######..........########",
++  ".....###..............####"
++];
++const fruit = [
++  ".......###",
++  "....#.###.",
++  ".....##...",
++  "..###..###..",
++  ".##########.",
++  "##..########",
++  "#..#########",
++  "#.##########",
++  "############",
++  ".##########.",
++  ".##########.",
++  "..########..",
++  "...##..##..."
++];
++function snakeIntro() {
++  statusBar();
++  sprite(5, 11, serpent);
++  sprite(65, 16, fruit);
++  rect(46, 21, 12, 1);
++  dot(58, 20);
++  dot(58, 22);
++  for (const [x, y] of [[10, 15], [25, 10], [57, 31], [78, 12]]) {
++    rect(x - 1, y, 3, 1);
++    rect(x, y - 1, 1, 3);
++  }
++  softLabel("Играть", true);
++}
++
++// Application state
++let mode = "snake";
++let sound = true;
++let audio, output;
++
++function readLocal(name, fallback) {
++  try { return localStorage.getItem("3310." + name) ?? fallback; }
++  catch { return fallback; }
++}
++function writeLocal(name, value) {
++  try { localStorage.setItem("3310." + name, value); }
++  catch { /* The phone can also be used in a private, memory-only session. */ }
++}
++
++function audioReady() {
++  const Audio = window.AudioContext || window.webkitAudioContext;
++  if (!Audio) return false;
++  try {
++    if (!audio) {
++      audio = new Audio();
++      output = audio.createGain();
++      output.gain.value = sound ? 1 : 0;
++      output.connect(audio.destination);
++    }
++    if (audio.state === "suspended") audio.resume().catch(() => {});
++    return true;
++  } catch { return false; }
++}
++
++function beep(frequency, length = .055, level = .045, wave = "sine") {
++  if (!sound || !audioReady()) return;
++  const oscillator = audio.createOscillator();
++  oscillator.frequency.value = frequency;
++  oscillator.type = wave;
++  const envelope = audio.createGain();
++  const t = audio.currentTime;
++  envelope.gain.setValueAtTime(0, t);
++  envelope.gain.linearRampToValueAtTime(level, t + .005);
++  envelope.gain.setValueAtTime(level, t + length * .75);
++  envelope.gain.exponentialRampToValueAtTime(.0001, t + length);
++  oscillator.connect(envelope);
++  envelope.connect(output);
++  oscillator.start(t);
++  oscillator.stop(t + length + .01);
++  return oscillator;
++}
++
++const cols = 21, rows = 10;
++const directions = {
++  "2": {x: 0, y: -1}, "4": {x: -1, y: 0},
++  "6": {x: 1, y: 0}, "8": {x: 0, y: 1}
++};
++const game = {
++  state: "ready", best: Number(readLocal("record", 0)), score: 0,
++  body: [], moves: [], timer: 0, direction: directions[6], fruit: null
++};
++
++function gameState(value) {
++  clearTimeout(game.timer);
++  game.state = value;
++  if (value === "running") scheduleTick();
++  render();
++}
++
++function beginGame(key = "6") {
++  game.score = 0;
++  game.direction = directions[key];
++  game.moves = [];
++  game.body = Array.from({length: 5}, (_, i) =>
++    ({x: 7 - game.direction.x * i, y: 5 - game.direction.y * i}));
++  game.fruit = {x: 13, y: 5};
++  gameState("running");
++}
++function scheduleTick() {
++  game.timer = setTimeout(tick, Math.max(100, 275 - game.score * 8));
++}
++function placeFruit() {
++  const free = [];
++  const occupied = new Set(game.body.map(cell => cell.y * cols + cell.x));
++  for (let i = 0; i < cols * rows; i++) {
++    if (!occupied.has(i)) free.push(i);
++  }
++  if (!free.length) return null;
++  const cell = free[Math.floor(Math.random() * free.length)];
++  return {x: cell % cols, y: Math.floor(cell / cols)};
++}
++function tick() {
++  if (game.state !== "running" || mode !== "snake") return;
++  const head = game.body[0];
++  game.direction = game.moves.shift() || game.direction;
++  const x = (head.x + game.direction.x + cols) % cols;
++  const y = (head.y + game.direction.y + rows) % rows;
++  const eating = x === game.fruit.x && y === game.fruit.y;
++  // The tail vacates its cell on the same tick, except when the snake grows.
++  if (!eating) game.body.pop();
++  if (game.body.some(cell => cell.x === x && cell.y === y)) {
++    beep(156, .35, .065, "triangle");
++    gameState("lost");
++    return;
++  }
++
++  game.body.unshift({x, y});
++  if (eating) {
++    game.score++;
++    if (game.score > game.best) {
++      game.best = game.score;
++      writeLocal("record", game.best);
++    }
++    beep(1250, .08, .045, "square");
++    game.fruit = placeFruit();
++    if (!game.fruit) {
++      gameState("won");
++      return;
++    }
++  }
++  render();
++  scheduleTick();
++}
++
++function turn(key) {
++  if (game.state === "ready") {
++    beginGame(key);
++    return;
++  }
++  if (game.state === "paused") gameState("running");
++  if (game.state !== "running" || game.moves.length >= 2) return;
++  const next = directions[key];
++  const last = game.moves[game.moves.length - 1] || game.direction;
++  if (last.x * next.x + last.y * next.y === 0) game.moves.push(next);
++}
++
++function snakeKey(key) {
++  if (key === "clear") {
++    gameState("ready");
++  } else if (key === "ok" || key === "5") {
++    if (game.state === "running") gameState("paused");
++    else if (game.state === "paused") gameState("running");
++    else beginGame();
++  } else if (key === "up" || key === "down") {
++    if (game.state === "ready") switchMode(key === "up" ? "tone" : "sms");
++    else turn(key === "up" ? "2" : "8");
++  } else if (directions[key]) {
++    turn(key);
++  }
++}
++
++function drawSnake() {
++  if (game.state === "ready") {
++    snakeIntro();
++    return "Змейка. Играть";
++  }
++  const score = String(game.score).padStart(3, "0");
++  const best = String(game.best).padStart(3, "0");
++  sprite(0, 0, ["....##.", "...#...", ".##.##.", "#######", "#######", ".#####.", "..#.#.."]);
++  drawText(score, 9, 0);
++  sprite(56, 0, ["#######", "#.###.#", "#######", "..###..", "...#...", "...#...", ".#####."]);
++  drawText(best, 83 - measure(best), 0);
++  if (game.state === "running") {
++    rect(39, 1, 2, 5);
++    rect(43, 1, 2, 5);
++    game.body.forEach(({x, y}, i) => {
++      const px = x * 4, py = y * 4 + 8;
++      if (i) {
++        rect(px, py, 3, 3);
++      } else {
++        rect(px, py, 4, 4);
++        const {x: dx, y: dy} = game.direction;
++        if (dx) rect(px + (dx > 0 ? 2 : 1), py + 1, 1, 2, 0);
++        else rect(px + 1, py + (dy > 0 ? 2 : 1), 2, 1, 0);
++      }
++    });
++    sprite(game.fruit.x * 4, 8 + game.fruit.y * 4, [".##.", "####", "####", ".##."]);
++    return "Змейка. Счёт " + game.score + ". Рекорд " + game.best;
++  }
++  const paused = game.state === "paused";
++  const label = paused ? "Пауза" : game.state === "lost" ? "Игра окончена" : "Победа!";
++  rect(0, 9, 84, 1);
++  center(label, 20, paused || game.state === "won");
++  softLabel(paused ? "Дальше" : "Ещё раз");
++  return label + ". Счёт " + game.score + ". Рекорд " + game.best;
++}
++
++// SMS shares one text buffer between the physical keyboard and the phone keys.
++message.value = readLocal("draft", "").slice(0, message.maxLength);
++const sms = {
++  language: "ru", casing: 0, pending: null, saved: false,
++  blinkFrom: 0, noticeUntil: 0, layout: []
++};
++function caretMoved() {
++  sms.pending = null;
++  sms.blinkFrom = performance.now();
++  sms.noticeUntil = 0;
++}
++function edit(start, end, value) {
++  if (message.value.length - end + start + value.length > message.maxLength) return false;
++  message.setRangeText(value, start, end, "end");
++  caretMoved();
++  writeLocal("draft", message.value);
++  return true;
++}
++function updateLabels() {
++  const language = mode === "sms" ? sms.language : "en";
++  keys.querySelectorAll(".letters").forEach((label, index) => {
++    label.textContent = padLetters[language][index + 2];
++    label.classList.toggle("ru", language === "ru");
++  });
++}
++
++function smsKey(key) {
++  const now = performance.now();
++  let start = message.selectionStart, end = message.selectionEnd;
++  const text = message.value;
++  if (sms.saved) {
++    if (key === "clear") {
++      switchMode("snake");
++      return;
++    }
++    sms.saved = false;
++    message.hidden = false;
++    caretMoved();
++    focusMessage();
++    if (key === "ok") {
++      render();
++      return;
++    }
++  }
++
++  if (key === "clear") {
++    if (start === end && start > 0) start -= [...text.slice(0, start)].pop().length;
++    if (text) edit(start, end, "");
++    else switchMode("snake");
++  } else if (key === "ok") {
++    caretMoved();
++    if (text.trim()) {
++      sms.saved = true;
++      writeLocal("draft", text);
++      message.blur();
++      message.hidden = true;
++      beep(1047, .12);
++    } else {
++      sms.noticeUntil = now + 1300;
++    }
++  } else if (key === "*" || key === "#") {
++    caretMoved();
++    if (key === "*") {
++      sms.language = sms.language === "ru" ? "en" : "ru";
++      if (sms.casing === 3) sms.casing = 0;
++      updateLabels();
++    } else {
++      sms.casing = (sms.casing + 1) % 4;
++    }
++  } else if (key === "up" || key === "down") {
++    caretMoved();
++    let at = start;
++    if (key === "up" && start) at = start - [...text.slice(0, start)].pop().length;
++    if (key === "down" && end < text.length) at = end + String.fromCodePoint(text.codePointAt(end)).length;
++    message.setSelectionRange(at, at);
++  } else if (/^[0-9]$/.test(key)) {
++    if (sms.casing === 3 || key === "0") {
++      edit(start, end, sms.casing === 3 ? key : " ");
++    } else {
++      const previous = sms.pending;
++      let index = 0;
++      if (previous && previous.key === key && previous.end === end &&
++          start === end && now < previous.until) {
++        start = previous.start;
++        index = previous.index + 1;
++      }
++      const capital = sms.casing === 2 ||
++        (sms.casing === 0 && /(^|[.!?]\s+)$/.test(text.slice(0, start)));
++      let letters = padLetters[sms.language][key];
++      if (sms.language === "ru" && key === "3") letters += "ё";
++      const choices = key === "1" ? ".,!?-:1" : (capital ? letters.toUpperCase() : letters) + key;
++      if (edit(start, end, choices[index % choices.length])) {
++        sms.pending = {start, key, index, end: start + 1, until: now + 820};
++      }
++    }
++  }
++  render();
++}
++
++// Fit proportionally spaced glyphs, keeping the insertion point in view.
++function layoutMessage() {
++  let x = 1, line = 0, index = 0;
++  const layout = [];
++  for (const word of message.value.match(/\S+|\s/g) || []) {
++    const wordWidth = measure(word) + 1;
++    if (wordWidth <= 82 && x + wordWidth > 83 && word !== " ") {
++      x = 1;
++      line++;
++    }
++    for (const ch of word) {
++      const width = measure(ch) + 1;
++      if (x > 83 || (x + width > 83 && ch !== " ")) { x = 1; line++; }
++      layout.push({index, ch, x, line, width});
++      x += width;
++      index += ch.length;
++    }
++  }
++  if (x > 83) { x = 1; line++; }
++  layout.push({index, ch: "", x, line, width: 1});
++  return layout;
++}
++
++function drawMessage() {
++  const now = performance.now();
++  if (sms.saved) {
++    sprite(26, 4, [
++      "####################", "##................##", "#.##............##.#",
++      "#...##........##...#", "#.....##....##.....#", "#.......####.......#",
++      "#..................#", "#..................#", "#..................#",
++      "#..................#", "#..................#", "####################"
++    ]);
++    sprite(48, 7, [".........##", "........###", ".......###.", "......###..", "##...###...",
++      "###.###....", ".#####.....", "..###......", "...#......."]);
++    center("Сохранено", 22, true);
++    softLabel("Изменить");
++    return "Черновик сохранён. Изменить";
++  }
++  const cases = sms.language === "ru" ? ["Абв", "абв", "АБВ", "123"] : ["Abc", "abc", "ABC", "123"];
++  drawText(cases[sms.casing], 1, 0);
++  sprite(36, 0, ["###########", "##.......##", "#.##...##.#", "#...###...#", "#.........#", "#.........#", "###########"]);
++  const counter = message.value.length + "/160";
++  drawText(counter, 83 - measure(counter, false, tiny), 1, false, 1, tiny);
++  rect(0, 8, 84, 1);
++  const a = message.selectionStart, b = message.selectionEnd;
++  const layout = layoutMessage();
++  const cursor = layout.find(cell => cell.index >= b);
++  const firstLine = Math.max(0, cursor.line - 2);
++  const pending = sms.pending && now < sms.pending.until;
++  sms.layout = layout.filter(cell => cell.line >= firstLine && cell.line < firstLine + 3);
++  for (const cell of sms.layout) {
++    const {index, ch, x, line, width} = cell;
++    const y = 11 + (line - firstLine) * 9;
++    const highlight = (index >= a && index < b) || (pending && index === sms.pending.start);
++    if (highlight) rect(x - 1, y - 1, width + 1, 9);
++    drawText(ch, x, y, false, highlight ? 0 : 1);
++    if (cell === cursor && !pending && a === b && (now - sms.blinkFrom) % 1000 < 620) rect(x - 1, y, 1, 8);
++  }
++  if (!message.value) drawText("Введите текст", 3, 11, false, 2);
++  softLabel(now < sms.noticeUntil ? "Нет текста" : "Готово");
++  return "SMS. " + message.value.length + " из 160 символов";
++}
++
++function focusMessage() {
++  if (!message.hidden && matchMedia("(pointer:fine)").matches) message.focus({preventScroll: true});
++}
++message.addEventListener("input", () => {
++  if (message.value.includes("\n")) {
++    const at = message.selectionStart;
++    message.value = message.value.replace(/\n/g, " ");
++    message.setSelectionRange(at, at);
++  }
++  writeLocal("draft", message.value);
++  caretMoved();
++  render();
++});
++message.addEventListener("keyup", () => {
++  caretMoved();
++  render();
++});
++message.addEventListener("pointerup", event => {
++  const bounds = screenCanvas.getBoundingClientRect();
++  const x = (event.clientX - bounds.left) / bounds.width * WIDTH;
++  const y = (event.clientY - bounds.top) / bounds.height * HEIGHT;
++  const line = Math.max(0, Math.floor((y - 10) / 9)) + sms.layout[0].line;
++  const cell = sms.layout.find(c => c.line > line || (c.line === line && x < c.x + c.width / 2));
++  const index = cell ? cell.index : message.value.length;
++  // Wait for the browser to finish its native tap selection first.
++  requestAnimationFrame(() => {
++    caretMoved();
++    message.setSelectionRange(index, index);
++    render();
++  });
++});
++
++// The monophonic phrase from Gran Vals, in hertz and eighth notes.
++const tune = [
++  [1318.51, 1], [1174.66, 1], [739.99, 2], [830.61, 2],
++  [1108.73, 1], [987.77, 1], [587.33, 2], [659.25, 2],
++  [987.77, 1], [880, 1], [554.37, 2], [659.25, 2], [880, 4], [0, 3]
++];
++const beat = 60000 / 174 / 2;
++const phrase = tune.reduce((length, note) => length + note[1] * beat, 0);
++const player = {
++  playing: false, position: 0, origin: 0, index: -1,
++  volume: 4, showVolumeUntil: 0, voice: null
++};
++
++function endNote() {
++  if (player.voice) {
++    player.voice.stop();
++    player.voice = null;
++  }
++  player.index = -1;
++}
++function stopTone(reset = false) {
++  if (player.playing) player.position = (performance.now() - player.origin) % phrase;
++  player.playing = false;
++  if (reset) {
++    player.position = 0;
++    player.showVolumeUntil = 0;
++  }
++  endNote();
++}
++function toggleTone() {
++  if (player.playing) stopTone();
++  else {
++    if (sound) audioReady();
++    player.origin = performance.now() - player.position;
++    player.playing = true;
++  }
++  render();
++}
++function toneKey(key) {
++  if (key === "ok" || key === "5") toggleTone();
++  if (key === "clear") switchMode("snake");
++  if (["up", "down", "2", "8"].includes(key)) {
++    const louder = key === "up" || key === "2";
++    player.volume = Math.min(6, Math.max(1, player.volume + (louder ? 1 : -1)));
++    player.showVolumeUntil = performance.now() + 1350;
++    if (louder && !sound) setSound(true);
++    endNote();
++    render();
++  }
++}
++
++function drawTone() {
++  const now = performance.now();
++  if (player.playing) player.position = (now - player.origin) % phrase;
++  let index = 0, offset = player.position;
++  while (index < tune.length - 1 && offset >= tune[index][1] * beat) {
++    offset -= tune[index][1] * beat;
++    index++;
++  }
++  const [frequency, duration] = tune[index];
++  const phase = offset / (beat * duration);
++  if (player.playing && index !== player.index) {
++    endNote();
++    player.index = index;
++    const remaining = (duration * beat * .91 - offset) / 1000;
++    if (frequency && remaining > .02) {
++      player.voice = beep(frequency, remaining, .0019 * player.volume ** 2, "square");
++    }
++  }
++
++  if (now < player.showVolumeUntil) {
++    drawText("Громк.", 1, 0);
++    for (let i = 0; i < 6; i++) rect(43 + i * 7, 0, 5, 7, sound && i < player.volume ? 1 : 2);
++  } else {
++    sprite(1, 0, [".######", ".######", ".#....#", ".#....#", ".#...##", "##...##", "##....."]);
++    drawText("Nokia Tune", 13, 0, true);
++    if (!sound) sprite(77, 1, ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"]);
++  }
++
++  // The peak follows the pitch. The neighbouring bars decay over the note.
++  const peak = Math.log2(Math.max(554, frequency) / 554) * 13 + 1;
++  for (let i = 0; i < 21; i++) {
++    const distance = Math.abs(i - peak);
++    const strength = frequency ? Math.max(0, 1 - phase ** 2) : 0;
++    const partials = 2.5 * (1 + Math.cos(i * 1.7 + index * 2.5 + phase * 4));
++    const height = 1 + Math.round((6 / (1 + distance * .61) + partials) * strength);
++    for (let row = 0; row < height; row++) rect(4 * i, 30 - row * 2, 3, 1);
++  }
++  rect(0, 34, 84, 1, 2);
++  const position = Math.floor(player.position / phrase * 81);
++  rect(0, 34, position, 1);
++  rect(position, 33, 3, 3);
++  softLabel(player.playing ? "Пауза" : "Играть");
++  return "Nokia Tune. " + (player.playing ? "Воспроизведение" : "Пауза") +
++    (sound ? ". Громкость " + player.volume + " из 6" : ". Звук выключен");
++}
++
++function render() {
++  pixels.fill(0);
++  const label = mode === "snake" ? drawSnake() : mode === "sms" ? drawMessage() : drawTone();
++  if (statusLine.textContent !== label) {
++    statusLine.textContent = label;
++    screenCanvas.setAttribute("aria-label", label);
++  }
++  display();
++}
++function setSound(enabled) {
++  sound = enabled;
++  soundButton.setAttribute("aria-checked", String(sound));
++  if (sound) audioReady();
++  if (output) output.gain.setTargetAtTime(sound ? 1 : 0, audio.currentTime, .005);
++  if (mode === "tone") {
++    endNote();
++    render();
++  } else if (sound) beep(988, .08);
++}
++function switchMode(nextMode) {
++  if (mode === "snake" && game.state === "running") gameState("paused");
++  if (mode === "tone") stopTone(true);
++  mode = nextMode;
++  modes.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
++  sms.saved = false;
++  message.hidden = mode !== "sms";
++  updateLabels();
++  if (mode === "sms") {
++    caretMoved();
++    focusMessage();
++  }
++  if (mode === "tone") toggleTone();
++  else render();
++}
++
++function press(key) {
++  const button = keys.querySelector(`[data-key="${key}"]`);
++  if (button) {
++    button.classList.add("pressed");
++    setTimeout(() => button.classList.remove("pressed"), 120);
++  }
++  const opensTone = mode === "snake" && game.state === "ready" && key === "up";
++  if (!opensTone && mode !== "tone" && game.state !== "running") {
++    beep(key === "clear" ? 620 : 880, .038);
++  }
++  if (mode === "snake") snakeKey(key);
++  else if (mode === "tone") toneKey(key);
++  else smsKey(key);
++}
++
++modes.forEach(button => {
++  button.addEventListener("click", () => {
++    const selected = button.dataset.mode;
++    if (mode !== selected) {
++      if (selected !== "tone") beep(880);
++      switchMode(selected);
++    } else if (mode === "sms" && !sms.saved) {
++      message.focus({preventScroll: true});
++    } else press("ok");
++  });
++});
++
++keys.addEventListener("click", event => {
++  const key = event.target.closest("[data-key]");
++  if (key) press(key.dataset.key);
++});
++keys.addEventListener("pointerdown", event => {
++  if (mode === "sms") event.preventDefault();
++});
++
++soundButton.addEventListener("click", () => setSound(!sound));
++
++let gesture = null;
++lcd.addEventListener("pointerdown", event => {
++  if (event.target === message) return;
++  gesture = {x: event.clientX, y: event.clientY};
++  lcd.setPointerCapture(event.pointerId);
++});
++lcd.addEventListener("pointercancel", () => { gesture = null; });
++lcd.addEventListener("pointerup", event => {
++  if (!gesture) return;
++  const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
++  gesture = null;
++  if (mode === "snake" && Math.max(Math.abs(dx), Math.abs(dy)) > 10) {
++    press(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "6" : "4") : (dy > 0 ? "8" : "2"));
++    return;
++  }
++  const box = lcd.getBoundingClientRect();
++  const x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height;
++  if (mode === "sms" && !sms.saved && y < .76) {
++    message.focus({preventScroll: true});
++  } else if (mode === "snake" && game.state === "ready" && y > .7 && (x < .22 || x > .78)) {
++    press(x < .22 ? "up" : "down");
++  } else press("ok");
++});
++
++const keyMap = {
++  Enter: "ok", " ": "ok", Escape: "clear", Backspace: "clear",
++  ArrowRight: "6", ArrowLeft: "4", ArrowUp: "2", ArrowDown: "8",
++  w: "2", a: "4", s: "8", d: "6", c: "clear", p: "ok"
++};
++document.addEventListener("keydown", event => {
++  if (instructions.open || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
++  const k = event.key;
++  const target = event.target;
++  const activate = k === "Enter" || k === " ";
++  if (activate && target.matches(":focus-visible")) {
++    if (target.closest("button")) return;
++    if (target.closest("[data-key]")) {
++      event.preventDefault();
++      if (!event.repeat) press(target.closest("[data-key]").dataset.key);
++      return;
++    }
++  }
++  if (mode === "sms" && !sms.saved) {
++    if (k === "Escape") {
++      event.preventDefault();
++      switchMode("snake");
++    } else if (k === "Enter") {
++      event.preventDefault();
++      if (!event.repeat) press("ok");
++    } else if (k === "ArrowUp" || k === "ArrowDown") {
++      event.preventDefault();
++      press(k === "ArrowUp" ? "up" : "down");
++    } else if (target !== message) {
++      if (k === "Backspace") press("clear");
++      else if (k.length === 1) {
++        edit(message.selectionStart, message.selectionEnd, k);
++        render();
++      } else return;
++      event.preventDefault();
++      focusMessage();
++    }
++    return;
++  }
++  let key = keyMap[k] || keyMap[k.toLowerCase()] || (/^[0-9*#]$/.test(k) && k);
++  if (mode === "tone" && ["+", "=", "-"].includes(k)) key = k === "-" ? "down" : "up";
++  if (!key) return;
++  event.preventDefault();
++  if (!event.repeat) press(key);
++});
++
++function pause() {
++  if (mode === "snake" && game.state === "running") gameState("paused");
++  if (mode === "tone" && player.playing) {
++    stopTone();
++    render();
++  }
++}
++$("#help").addEventListener("click", () => {
++  pause();
++  instructions.showModal();
++});
++instructions.addEventListener("click", event => {
++  if (event.target !== instructions) return;
++  const box = instructions.getBoundingClientRect();
++  if (event.clientX < box.left || event.clientX > box.right ||
++      event.clientY < box.top || event.clientY > box.bottom) instructions.close();
++});
++instructions.addEventListener("close", focusMessage);
++document.addEventListener("visibilitychange", () => {
++  if (document.hidden) pause();
++  else render();
++});
++
++// A small locally generated grain tile softens the gradients.
++function texture() {
++  const tile = document.createElement("canvas");
++  tile.width = tile.height = 144;
++  const ctx = tile.getContext("2d");
++  const noise = ctx.createImageData(144, 144);
++  for (let i = 0; i < noise.data.length; i += 4) {
++    noise.data[i] = noise.data[i + 1] = noise.data[i + 2] = Math.random() * 255;
++    noise.data[i + 3] = 255;
++  }
++  ctx.putImageData(noise, 0, 0);
++  document.documentElement.style.setProperty("--texture", "url(" + tile.toDataURL() + ")");
++}
++
++texture();
++render();
++setInterval(() => {
++  if (document.hidden) return;
++  if (mode === "sms" && !sms.saved) render();
++  if (mode === "tone" && !player.playing && player.showVolumeUntil) {
++    if (performance.now() >= player.showVolumeUntil) player.showVolumeUntil = 0;
++    render();
++  }
++}, 170);
++setInterval(() => {
++  if (mode === "snake" && game.state === "ready" && !document.hidden) render();
++}, 10000);
++setInterval(() => {
++  if (mode === "tone" && player.playing && !document.hidden) render();
++}, 33);
+diff --git a/index.html b/index.html
+index 2a4929f..fe5d871 100644
+--- a/index.html
++++ b/index.html
+@@ -3,11 +3,220 @@
+ <head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+-  <title>Nokia 3310</title>
++  <meta name="theme-color" content="#0b1124">
++  <title>Nokia 3310 — Эмулятор телефона</title>
+   <link rel="stylesheet" href="style.css">
+   <script defer src="app.js"></script>
+ </head>
+ <body>
+-  <main id="app"></main>
++  <div class="backdrop" aria-hidden="true">
++    <i></i><i></i><i></i><i></i><i></i><i></i>
++  </div>
++  <main id="app">
++    <section class="console" aria-label="Эмулятор телефона">
++      <header>
++        <div class="eyebrow">
++          <svg width="23" height="19" viewBox="0 0 23 19" aria-hidden="true">
++            <path fill="currentColor" d="M0 14h4v5H0zM6 10h4v9H6zM12 5h4v14h-4zM18 0h4v19h-4z"/>
++          </svg>
++          Эмулятор телефона
++        </div>
++        <h1>Nokia <span>3310</span></h1>
++      </header>
++
++      <nav class="modes" aria-label="Режим телефона">
++        <button type="button" class="mode" data-mode="snake" aria-pressed="true">
++          <svg class="icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
++            <path fill-rule="evenodd" d="M11 1h6v1h1v1h1v5h-8V7h-1v3h1v1h4v1h1v1h1v4h-1v1h-1v1H4v-1H3v-1H2v-5H1v-1H0v-1h4v1h1v5h9v-2h-4v-1H8v-1H7V5h1V4h2V2h1zM15 3v2h2V3z"/>
++          </svg>
++          <span>Змейка</span>
++          <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true"><path fill="currentColor" d="M0 0h2v2h2v2h2v2h2v2H6v2H4v2H2v2H0v-3h2V9h2V5H2V3H0z"/></svg>
++        </button>
++        <button type="button" class="mode" data-mode="sms" aria-pressed="false">
++          <svg class="icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
++            <path fill-rule="evenodd" d="M0 3h20v14H0zm2 2v1h2v1h2v1h2v1h4V8h2V7h2V6h2V5zm0 3v7h16V8h-2v1h-2v1h-2v1H8v-1H6V9H4V8z"/>
++          </svg>
++          <span>Написать SMS</span>
++          <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true"><path fill="currentColor" d="M0 0h2v2h2v2h2v2h2v2H6v2H4v2H2v2H0v-3h2V9h2V5H2V3H0z"/></svg>
++        </button>
++        <button type="button" class="mode" data-mode="tone" aria-pressed="false">
++          <svg class="icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
++            <path d="M15 1h3v14h-1v1h-1v1h-4v-1h-1v-3h1v-1h1v-1h3V6h-3v1H9v1H7v9H6v1H5v1H1v-1H0v-3h1v-1h1v-1h3V3h4V2h6z"/>
++          </svg>
++          <span>Рингтон</span>
++          <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true"><path fill="currentColor" d="M0 0h2v2h2v2h2v2h2v2H6v2H4v2H2v2H0v-3h2V9h2V5H2V3H0z"/></svg>
++        </button>
++      </nav>
++
++      <div class="tools">
++        <button type="button" id="sound" role="switch" aria-checked="true" aria-label="Звук">
++          <svg viewBox="0 0 24 24" aria-hidden="true">
++            <path d="M3 9h4l5-4v14l-5-4H3z"/>
++            <path class="waves" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9.5 9.5 0 0 1 0 13"/>
++            <path class="mute" d="m16 10 5 5m0-5-5 5"/>
++          </svg>
++          Звук <span class="switch"></span>
++        </button>
++        <button type="button" id="help" aria-haspopup="dialog">
++          <svg viewBox="0 0 24 24" aria-hidden="true">
++            <rect x="1.5" y="5" width="21" height="14" rx="2.4"/>
++            <path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8.5 15.3h7"/>
++          </svg>
++          Управление
++        </button>
++      </div>
++    </section>
++
++    <section class="phone" aria-label="Nokia 3310">
++      <svg class="handset" viewBox="0 0 360 800" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
++        <defs>
++          <!-- The sides, face and bevels follow separate contours. -->
++          <path id="shell" d="M180 7C128 7 73 11 46 23C23 33 16 48 11 88C0 171 1 275 6 363C10 430 16 502 15 575C14 623 11 665 15 701C19 744 34 768 73 782C102 792 147 796 180 796S258 792 287 782C326 768 341 744 345 701C349 665 346 623 345 575C344 502 350 430 354 363C359 275 360 171 349 88C344 48 337 33 314 23C287 11 232 7 180 7Z"/>
++          <path id="face" d="M180 14C130 14 73 17 48 30C28 40 22 58 18 98C9 180 10 277 15 363C19 430 25 511 24 575C23 623 21 663 25 700C29 739 42 760 78 772C105 782 147 785 180 785S255 782 282 772C318 760 331 739 335 700C339 663 337 623 336 575C335 511 341 430 345 363C350 277 351 180 342 98C338 58 332 40 312 30C287 17 230 14 180 14Z"/>
++          <path id="trim" d="M180 87C129 87 80 90 53 99C33 105 27 119 23 151C17 205 17 273 22 320C24 342 31 353 49 363C85 381 109 414 145 422C166 427 194 427 215 422C251 414 275 381 311 363C329 353 336 342 338 320C343 273 343 205 337 151C333 119 327 105 307 99C280 90 231 87 180 87Z"/>
++          <path id="lens" d="M180 98C132 98 86 100 65 108Q44 115 41 143C35 187 35 267 39 310C40 326 46 333 60 335Q180 348 300 335C314 333 320 326 321 310C325 267 325 187 319 143Q316 115 295 108C274 100 228 98 180 98Z"/>
++          <linearGradient id="edge">
++            <stop stop-color="#161b33"/><stop offset=".009" stop-color="#3b4668"/><stop offset=".018" stop-color="#7683a5"/>
++            <stop offset=".05" stop-color="#394569"/><stop offset=".15" stop-color="#1b2747"/><stop offset=".5" stop-color="#283250"/>
++            <stop offset=".86" stop-color="#10162f"/><stop offset=".96" stop-color="#202943"/><stop offset=".987" stop-color="#11162a"/><stop offset="1" stop-color="#030617"/>
++          </linearGradient>
++          <linearGradient id="blue">
++            <stop stop-color="#384777"/><stop offset=".017" stop-color="#66759e"/><stop offset=".047" stop-color="#465687"/>
++            <stop offset=".12" stop-color="#334373"/><stop offset=".35" stop-color="#2a3966"/><stop offset=".7" stop-color="#23315b"/>
++            <stop offset=".89" stop-color="#202b51"/><stop offset=".96" stop-color="#1c2546"/><stop offset="1" stop-color="#101831"/>
++          </linearGradient>
++          <linearGradient id="rounding" x2="0" y2="1">
++            <stop stop-color="#c1d3f6" stop-opacity=".85"/><stop offset=".005" stop-color="#91a2d0" stop-opacity=".6"/>
++            <stop offset=".016" stop-color="#7489c4" stop-opacity=".24"/><stop offset=".064" stop-color="#8296c7" stop-opacity=".06"/>
++            <stop offset=".19" stop-color="#2e3862" stop-opacity="0"/><stop offset=".54" stop-color="#425582" stop-opacity=".07"/>
++            <stop offset=".75" stop-color="#3d5386" stop-opacity=".14"/><stop offset=".94" stop-color="#313a61" stop-opacity=".08"/>
++            <stop offset=".972" stop-color="#070d24" stop-opacity=".32"/><stop offset=".99" stop-color="#0b0f29" stop-opacity=".67"/><stop offset="1" stop-color="#080c20"/>
++          </linearGradient>
++          <linearGradient id="edgeLight" x2=".28" y2="1">
++            <stop stop-color="#cad6f6" stop-opacity=".9"/><stop offset=".12" stop-color="#7382ad" stop-opacity=".18"/>
++            <stop offset=".56" stop-color="#212949" stop-opacity=".15"/><stop offset=".92" stop-color="#090e24" stop-opacity=".3"/><stop offset="1" stop-color="#020513" stop-opacity=".95"/>
++          </linearGradient>
++          <radialGradient id="shine" cx=".28" cy="0" r=".92">
++            <stop stop-color="#8094d3" stop-opacity=".22"/><stop offset=".55" stop-color="#52649e" stop-opacity=".025"/><stop offset="1" stop-color="#131a38" stop-opacity=".18"/>
++          </radialGradient>
++          <linearGradient id="aluminium" x1="0" y1=".15" x2=".96" y2=".55">
++            <stop stop-color="#f8f9fd"/><stop offset=".08" stop-color="#dadee8"/><stop offset=".26" stop-color="#aeB6c5"/>
++            <stop offset=".66" stop-color="#c7ced9"/><stop offset=".95" stop-color="#949eaf"/><stop offset="1" stop-color="#81899b"/>
++          </linearGradient>
++          <linearGradient id="rimLight">
++            <stop stop-color="#80899f"/><stop offset=".018" stop-color="#f5f6f9"/><stop offset=".035" stop-color="#fff" stop-opacity="0"/>
++            <stop offset=".94" stop-color="#ecf1fa" stop-opacity="0"/><stop offset=".985" stop-color="#535c72" stop-opacity=".55"/><stop offset="1" stop-color="#ccd0dc" stop-opacity=".6"/>
++          </linearGradient>
++          <linearGradient id="rimEdge" x2="0" y2="1">
++            <stop stop-color="#fff"/><stop offset=".1" stop-color="#dfe5f1"/><stop offset=".75" stop-color="#949eaf"/>
++            <stop offset=".91" stop-color="#636b7d"/><stop offset="1" stop-color="#4a5063"/>
++          </linearGradient>
++          <linearGradient id="glass" x2=".85" y2="1">
++            <stop stop-color="#495372"/><stop offset=".21" stop-color="#28304f"/><stop offset=".48" stop-color="#1b2544"/><stop offset="1" stop-color="#10152b"/>
++          </linearGradient>
++          <linearGradient id="groove" x2=".1" y2="1">
++            <stop stop-color="#020412"/><stop offset=".43" stop-color="#101527"/><stop offset=".7" stop-color="#3c4564"/><stop offset="1" stop-color="#77809e"/>
++          </linearGradient>
++          <linearGradient id="keyEdge" x1=".2" y1="0" x2=".4" y2="1">
++            <stop stop-color="#fff"/><stop offset=".37" stop-color="#ecf0f8"/><stop offset=".73" stop-color="#949db1"/><stop offset=".94" stop-color="#747e97"/><stop offset="1" stop-color="#434c66"/>
++          </linearGradient>
++          <linearGradient id="pearl" x1=".37" y1="0" x2=".5" y2="1">
++            <stop stop-color="#eef2fc"/><stop offset=".18" stop-color="#f9fbff"/><stop offset=".47" stop-color="#e4e9f4"/><stop offset=".85" stop-color="#c5ccde"/><stop offset="1" stop-color="#a8b2c8"/>
++          </linearGradient>
++          <linearGradient id="keyGloss">
++            <stop stop-color="#6b7896" stop-opacity=".47"/><stop offset=".055" stop-color="#fff" stop-opacity=".3"/>
++            <stop offset=".19" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#b3bacf" stop-opacity="0"/>
++            <stop offset=".95" stop-color="#818ba7" stop-opacity=".22"/><stop offset="1" stop-color="#515d80" stop-opacity=".5"/>
++          </linearGradient>
++          <linearGradient id="keyWell" x2=".07" y2="1">
++            <stop stop-color="#040715"/><stop offset=".55" stop-color="#0d1228"/><stop offset=".9" stop-color="#171c37"/><stop offset="1" stop-color="#7786b3"/>
++          </linearGradient>
++          <linearGradient id="naviBlue" x2="0" y2="1">
++            <stop stop-color="#0631a9"/><stop offset=".6" stop-color="#005cf1"/><stop offset="1" stop-color="#008bff"/>
++          </linearGradient>
++          <path id="navi" d="M-59 -6C-57 -20 -35 -23 0 -23S57 -20 59 -6C62 11 30 24 0 24S-62 11 -59 -6Z"/>
++          <path id="wing" d="M-41 -27C-37 -45 -18 -33 -2 -22C18 -8 42 10 40 25C38 40 19 36 -2 24C-25 11 -46 -3 -41 -27Z"/>
++          <path id="middle" d="M-46 -2Q-47 -19 -25 -21Q0 -24 25 -21Q47 -19 46 -2C45 16 30 23 0 23S-45 16 -46 -2Z"/>
++          <path id="side" d="M-42 -12Q-44 -28 -23 -25C-7 -23 20 -17 34 -9C45 -3 44 14 35 21Q30 26 17 25C-22 22 -41 10 -42 -12Z"/>
++          <filter id="grain" x="0%" y="0%" width="100%" height="100%">
++            <feTurbulence type="fractalNoise" baseFrequency=".87" numOctaves="3" stitchTiles="stitch"/>
++            <feColorMatrix type="saturate" values="0"/>
++          </filter>
++          <clipPath id="bodyClip"><use xlink:href="#shell"/></clipPath>
++        </defs>
++
++        <rect x="143" y="1" width="74" height="16" rx="8" fill="url(#groove)" stroke="#0a0c1a" stroke-width="2"/>
++        <path d="M150 3h59" stroke="#71819c" stroke-linecap="round"/>
++        <use xlink:href="#shell" fill="url(#edge)" stroke="#090e20" stroke-width="2"/>
++        <use xlink:href="#shell" fill="url(#edgeLight)"/>
++        <use xlink:href="#face" fill="url(#blue)" stroke="url(#edgeLight)" stroke-width="2.5"/>
++        <use xlink:href="#face" fill="url(#rounding)"/>
++        <use xlink:href="#face" fill="url(#shine)"/>
++        <path d="M19 158Q22 52 47 37Q65 23 136 19" fill="none" stroke="#dae2ff" stroke-width="2" opacity=".27"/>
++        <path d="M343 141Q338 58 317 41Q303 27 254 22" fill="none" stroke="#8b9bc8" opacity=".32"/>
++        <path d="M25 616Q20 722 47 748Q73 781 180 782Q294 780 315 745" fill="none" stroke="#8395c0" stroke-width="1.6" opacity=".18"/>
++
++        <g fill="#080d20" stroke="url(#groove)" stroke-width="2.4">
++          <rect x="132" y="49" width="6.5" height="16" rx="3.25"/>
++          <rect x="147" y="46.5" width="6.5" height="21" rx="3.25"/>
++          <rect x="162" y="44.5" width="6.5" height="25" rx="3.25"/>
++          <rect x="176.75" y="43.5" width="6.5" height="27" rx="3.25"/>
++          <rect x="191.5" y="44.5" width="6.5" height="25" rx="3.25"/>
++          <rect x="206.5" y="46.5" width="6.5" height="21" rx="3.25"/>
++          <rect x="221.5" y="49" width="6.5" height="16" rx="3.25"/>
++        </g>
++
++        <use xlink:href="#trim" y="2" fill="#060a1b" stroke="url(#keyWell)" stroke-width="9"/>
++        <use xlink:href="#trim" fill="url(#aluminium)" stroke="url(#rimEdge)" stroke-width="4"/>
++        <use xlink:href="#trim" fill="url(#rimLight)"/>
++        <use xlink:href="#lens" fill="url(#glass)" stroke="url(#rimEdge)" stroke-width="6"/>
++        <use xlink:href="#lens" fill="none" stroke="#10162c" stroke-width="2"/>
++        <path d="M46 134Q49 112 71 108Q100 101 175 101Q274 101 298 111" fill="none" stroke="#c1cde0" opacity=".28" stroke-width="2"/>
++        <!-- Lettering on the lens -->
++        <g fill="#f1f3fa" transform="translate(119.4 114) scale(.94)">
++          <path d="M0 20V0H10L21 14V0H27V20H17L6 6V20Z"/>
++          <path fill-rule="evenodd" d="M39 0H50Q58 0 58 7V13Q58 20 50 20H39Q31 20 31 13V7Q31 0 39 0ZM41 5Q38 5 38 8V12Q38 15 41 15H48Q51 15 51 12V8Q51 5 48 5Z"/>
++          <path d="M62 0H69V20H62ZM69 10 79 0H88L77 10 88 20H79ZM90 0H97V20H90Z"/>
++          <path fill-rule="evenodd" d="M99 20 109 0H119L129 20H121L119.5 16.5H108.5L107 20ZM111 12H117L114 5Z"/>
++        </g>
++
++        <rect x="43" y="148" width="274" height="168" rx="11" fill="url(#groove)"/>
++        <rect x="46" y="151" width="268" height="162" rx="9" fill="#080d19"/>
++        <rect x="48" y="153" width="264" height="158" rx="7" fill="#bad57c"/>
++        <path d="M51 321Q180 330 309 321" stroke="#7b88ad" fill="none" opacity=".14"/>
++        <rect x="166" y="753" width="28" height="6" rx="3" fill="#080e21" stroke="url(#groove)" stroke-width="2.5"/>
++        <g clip-path="url(#bodyClip)" opacity=".085" pointer-events="none">
++          <rect width="360" height="800" filter="url(#grain)"/>
++        </g>
++        <g id="keys"></g>
++      </svg>
++      <div class="lcd">
++        <canvas id="screen" width="672" height="384" aria-label="Экран телефона" role="img"></canvas>
++        <textarea id="message" maxlength="160" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Текст SMS" hidden></textarea>
++      </div>
++      <div role="status" id="status" class="sr-only"></div>
++    </section>
++  </main>
++
++  <dialog id="instructions" aria-labelledby="help-title">
++    <form method="dialog">
++      <button class="close" aria-label="Закрыть" autofocus>
++        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M4 16 16 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
++      </button>
++    </form>
++    <h2 id="help-title">Управление</h2>
++    <p>Нажимайте кнопки телефона или используйте клавиатуру.</p>
++    <div class="legend">
++      <div><span><kbd class="dash">━</kbd> <kbd>Enter</kbd></span>Выбрать или поставить на паузу</div>
++      <div><span><kbd>C</kbd> <kbd>Esc</kbd></span>Вернуться назад</div>
++      <div><span><kbd>▲</kbd> <kbd>▼</kbd></span>Сменить режим на заставке</div>
++    </div>
++    <h3>Змейка</h3>
++    <p>Задавайте направление стрелками, клавишами <b>2, 4, 6, 8</b> или свайпом по экрану. Края поля соединены. Избегайте столкновений с хвостом.</p>
++    <h3>Написать SMS</h3>
++    <p>Печатайте с клавиатуры или нажимайте цифру несколько раз для выбора буквы. <b>0</b> — пробел, <b>✱</b> — язык, <b>#</b> — регистр и цифры, <b>C</b> — удалить. Стрелки сдвигают курсор. Черновик хранится на этом устройстве.</p>
++    <h3>Рингтон</h3>
++    <p>Слушайте Nokia Tune и меняйте громкость стрелками <b>▲</b> и <b>▼</b>. Нажмите <b>C</b>, чтобы остановить мелодию.</p>
++  </dialog>
+ </body>
+ </html>
+diff --git a/style.css b/style.css
+index f1dd30b..ff3473b 100644
+--- a/style.css
++++ b/style.css
+@@ -1 +1,420 @@
+-/* styles */
++:root {
++  color-scheme: dark;
++  --lime: #bdf675;
++  --muted: #b0bfdb;
++  --navy: #101a2d;
++  --tile: clamp(42px, 4.45vw, 82px);
++  font-family: Arial, Helvetica, sans-serif;
++  background: #090f20;
++  color: #f5f8ff;
++  -webkit-tap-highlight-color: transparent;
++}
++
++* { box-sizing: border-box; }
++body, h1, h2, h3, p { margin: 0; }
++body {
++  min-height: 100vh;
++  min-height: 100svh;
++  display: grid;
++  place-items: center;
++  isolation: isolate;
++}
++button {
++  background: none;
++  padding: 0;
++  color: inherit;
++  font: inherit;
++  border: none;
++  cursor: pointer;
++  touch-action: manipulation;
++  user-select: none;
++  -webkit-user-select: none;
++}
++button:focus-visible {
++  outline: 3px solid #e8f4ff;
++  outline-offset: 5px;
++}
++.sr-only {
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  padding: 0;
++  margin: -1px;
++  overflow: hidden;
++  clip-path: inset(50%);
++  white-space: nowrap;
++}
++.backdrop {
++  position: fixed;
++  inset: 0;
++  z-index: -1;
++  overflow: hidden;
++  background:
++    radial-gradient(ellipse 42% 76% at 70% 41%, #314e92 0%, #1b3268 36%, #13234b66 70%, transparent 98%),
++    radial-gradient(ellipse 68% 96% at 48% 54%, #111d3b 12%, #0c142a 69%, #080f1f 100%);
++}
++.backdrop::before, .backdrop::after {
++  content: "";
++  position: absolute;
++  inset: 0;
++  pointer-events: none;
++}
++.backdrop::before {
++  background-image:
++    linear-gradient(#a7c3ff0e 1px, transparent 1px),
++    linear-gradient(90deg, #a7c3ff0e 1px, transparent 1px);
++  background-position: calc(50% + var(--tile) * .5) calc(50% + var(--tile) * .5);
++  background-size: var(--tile) var(--tile);
++  mask-image: radial-gradient(ellipse, #0006 0%, #000 68%, #0009);
++}
++.backdrop::after {
++  background: var(--texture);
++  opacity: .048;
++}
++.backdrop i {
++  position: absolute;
++  width: 13px;
++  height: 13px;
++  left: calc(50% + var(--tile) * var(--x) - 6px);
++  top: calc(50% + var(--tile) * var(--y) - 6px);
++  background: linear-gradient(#a6c4ff 0 0) center / 100% 1px no-repeat,
++              linear-gradient(#a6c4ff 0 0) center / 1px 100% no-repeat;
++  opacity: .38;
++}
++.backdrop i:nth-child(1) { --x: -9; --y: -5; }
++.backdrop i:nth-child(2) { --x: -9; --y: 5; }
++.backdrop i:nth-child(3) { --x: 0; --y: 4; opacity: .26; }
++.backdrop i:nth-child(4) { --x: 0; --y: -4; opacity: .26; }
++.backdrop i:nth-child(5) { --x: 9; --y: -5; }
++.backdrop i:nth-child(6) { --x: 9; --y: 5; }
++
++#app {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  gap: min(12.5vw, 20vh, 230px);
++  padding-block: 4vh;
++  font-size: clamp(13px, min(1.34vw, 2.1vh), 20px);
++}
++.console { width: 25em; }
++.eyebrow {
++  display: flex;
++  gap: .95em;
++  align-items: center;
++  font: bold .76em/1.3 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
++  text-transform: uppercase;
++  letter-spacing: .18em;
++  color: var(--muted);
++}
++.eyebrow svg {
++  color: var(--lime);
++  width: 1.65em;
++  height: 1.4em;
++}
++h1 {
++  font-size: 5.25em;
++  line-height: 1.04;
++  letter-spacing: -.055em;
++  font-weight: 700;
++  margin: .17em 0 .47em -.047em;
++  white-space: nowrap;
++}
++h1 span { color: var(--lime); letter-spacing: -.04em; }
++.modes { display: grid; gap: .83em; }
++.mode {
++  display: flex;
++  align-items: center;
++  justify-content: flex-start;
++  gap: 1.38em;
++  height: 4.4em;
++  padding: 0 1.58em;
++  border: 1px solid #869cd93b;
++  border-radius: .88em;
++  background: linear-gradient(112deg, #243455e6, #1d2b4be0);
++  box-shadow: inset 0 1px #ffffff08, 0 4px 0 #070e2180, 0 7px 16px #02061a29;
++  transition: background-color .18s, transform .15s, box-shadow .18s, border-color .2s;
++}
++.mode span {
++  font-size: 1.38em;
++  font-weight: 600;
++  letter-spacing: -.023em;
++}
++.mode .icon {
++  width: 1.85em;
++  height: 1.85em;
++  color: #c2d0f0;
++}
++.chevron {
++  width: .56em;
++  height: 1em;
++  color: #8799bd;
++  margin-left: auto;
++}
++.mode[aria-pressed="true"] {
++  color: var(--navy);
++  border-color: #d3ff9f;
++  background: linear-gradient(108deg, #c8fa86, #b6f370);
++  box-shadow: inset 0 1px #f6ffe580, 0 4px 0 #7fac4b, 0 9px 23px #a0ef521a;
++}
++.mode[aria-pressed="true"] svg { color: inherit; }
++.tools {
++  margin: 2em .22em 0;
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  color: #becbe3;
++}
++.tools button {
++  display: flex;
++  align-items: center;
++  gap: .6em;
++  min-height: 2.4em;
++  font-size: .99em;
++  line-height: 1;
++  font-weight: 500;
++  transition: color .15s ease;
++}
++.tools svg {
++  width: 1.27em;
++  height: 1.27em;
++  fill: none;
++  stroke: currentColor;
++  stroke-width: 1.8;
++  stroke-linejoin: round;
++  stroke-linecap: round;
++}
++#help svg { width: 1.4em; height: 1.4em; }
++.switch {
++  width: 2.15em;
++  height: 1.2em;
++  background: #61708f;
++  border-radius: 2em;
++  display: flex;
++  align-items: center;
++  padding: .18em;
++  margin-left: .1em;
++  transition: background .2s ease;
++}
++.switch::after {
++  content: "";
++  border-radius: 50%;
++  height: .85em;
++  width: .85em;
++  background: var(--navy);
++  transition: transform .18s ease;
++}
++[aria-checked="true"] .switch { background: var(--lime); }
++[aria-checked="true"] .switch::after { transform: translateX(.94em); }
++[aria-checked="false"] .waves, [aria-checked="true"] .mute { display: none; }
++@media (hover: hover) {
++  .mode:hover { transform: translateY(-2px); border-color: #9cb4e994; }
++  .mode[aria-pressed="true"]:hover { filter: brightness(1.05); border-color: #e4ffbd; }
++  .tools button:hover, .close:hover { color: #fff; }
++  [data-key]:hover > .key-light, [data-key]:hover .cap .key-light { opacity: .32; }
++}
++.mode:active {
++  transform: translateY(3px);
++  box-shadow: 0 1px 2px #070d23;
++}
++.phone {
++  width: clamp(245px, min(40vh, 38vw), 426px);
++  aspect-ratio: 360 / 800;
++  position: relative;
++  user-select: none;
++  -webkit-user-select: none;
++  flex: none;
++}
++.phone::before {
++  content: "";
++  position: absolute;
++  z-index: -1;
++  inset: 2% 2% 1%;
++  border-radius: 34% 34% 42% 42% / 11% 11% 15% 15%;
++  box-shadow:
++    .5em .9em 1em #0204159e,
++    1.2em 1.8em 2.5em #010617b8,
++    2em 3em 4.5em #03071761;
++}
++.handset {
++  width: 100%;
++  height: 100%;
++  display: block;
++  overflow: visible;
++}
++.handset text { font-family: Arial, Helvetica, sans-serif; }
++.handset .letters { letter-spacing: -.3px; }
++.handset .letters.ru { font-size: 12.5px; letter-spacing: -.6px; }
++[data-key] {
++  cursor: pointer;
++  touch-action: manipulation;
++  outline: none;
++}
++.cap, .key-light { transition: transform 70ms ease-out, opacity 90ms ease-out; }
++[data-key]:active .cap, [data-key].pressed .cap, .button:has(.pressed) .cap {
++  transform: translateY(2.5px);
++}
++[data-key].pressed .key-light, [data-key]:active .key-light, [data-key]:focus-visible .key-light {
++  fill: #c1e6ff;
++  opacity: .53;
++}
++[data-key]:focus-visible .key-light { stroke: #8fef2f; stroke-width: 4; }
++.lcd {
++  position: absolute;
++  left: 13.33333%;
++  top: 19.125%;
++  width: 73.33333%;
++  height: 19.75%;
++  overflow: hidden;
++  border-radius: 2.4% / 4.4%;
++  background: radial-gradient(ellipse at 48% 56%, #d7ed92 0%, #c4de80 62%, #b4cf70 100%);
++  box-shadow: inset 0 .18em .46em #2831109c, inset .08em 0 .24em #21280969, inset 0 -.13em .28em #5065295c;
++  cursor: pointer;
++  touch-action: none;
++}
++.lcd::after {
++  content:"";
++  position: absolute;
++  inset: 0;
++  background: linear-gradient(144deg, #fcffe026, transparent 56%), var(--texture);
++  opacity: .09;
++  pointer-events: none;
++}
++#screen, #message {
++  display: block;
++  position: absolute;
++  left: 2.27273%;
++  top: 4.43038%;
++  width: 95.45454%;
++  height: 91.13924%;
++}
++#screen { filter: drop-shadow(.03em .05em .035em #43540a42); }
++#message {
++  top: 22%;
++  height: 54%;
++  font-size: 16px;
++  border: 0;
++  outline: none;
++  resize: none;
++  padding: 0;
++  appearance: none;
++  background: transparent;
++  cursor: text;
++  opacity: 0;
++}
++#message[hidden] { display: none; }
++
++dialog {
++  width: min(470px, 92vw);
++  max-height: 90svh;
++  padding: clamp(22px, 4vw, 34px);
++  border: 1px solid #43577f;
++  border-radius: 23px;
++  background: linear-gradient(140deg, #202f50, #111b35 92%);
++  color: #eff5ff;
++  box-shadow: 0 24px 96px #0007;
++  font-size: 16px;
++  line-height: 1.47;
++  scrollbar-color: #63779c transparent;
++}
++dialog::backdrop {
++  background: #050916b8;
++  backdrop-filter: blur(7px);
++}
++.close {
++  position: absolute;
++  display: grid;
++  place-items: center;
++  width: 36px;
++  height: 36px;
++  top: 18px;
++  right: 18px;
++  color: var(--muted);
++  border-radius: 50%;
++  background: #ffffff10;
++}
++.close svg { width: 20px; }
++h2 { font-size: 1.65em; margin-bottom: .3em; }
++h3 { font-size: 1.12em; color: var(--lime); margin: 1.1em 0 .25em; }
++dialog p { color: #c8d5f0; }
++dialog b { color: #f8fbff; }
++.legend {
++  margin-top: 1.12em;
++  display: grid;
++  gap: .62em;
++  font-size: .93em;
++}
++.legend div { display: flex; align-items: center; }
++.legend span { flex: 0 0 7.1em; }
++kbd {
++  display: inline-block;
++  text-align: center;
++  padding: .1em .45em;
++  min-width: 2em;
++  border-radius: 6px;
++  background: #ffffff10;
++  border: 1px solid #92abe34d;
++  box-shadow: 0 2px 0 #0003;
++}
++.dash { color: #69afff; }
++
++@media (max-width: 950px) and (min-width: 721px) {
++  #app { gap: 8vw; font-size: min(1.62vw, 2.35vh); }
++}
++@media (max-width: 720px) and (orientation: portrait), (max-width: 660px) and (min-height: 581px), (max-width: 630px) {
++  .backdrop {
++    background: radial-gradient(ellipse 76% 57% at 50% 50%, #304d8b, #152753 53%, #0a1125 100%);
++  }
++  .backdrop i { display: none; }
++  #app {
++    width: min(93%, 520px);
++    padding-block: 15px 20px;
++    flex-direction: column;
++    gap: clamp(18px, 2.7svh, 30px);
++    font-size: clamp(13px, 3.65vw, 18px);
++  }
++  .console { width: 100%; position: relative; }
++  .eyebrow, .chevron { display: none; }
++  h1 { font-size: 2.1em; margin: .11em 0 .6em .08em; }
++  .modes { grid-template-columns: 1fr 1.34fr 1fr; gap: .5em; }
++  .mode {
++    height: 3.18em;
++    border-radius: .72em;
++    gap: .46em;
++    padding: 0;
++    justify-content: center;
++  }
++  .mode span { font-size: .94em; }
++  .mode .icon { width: 1.2em; height: 1.2em; }
++  .tools {
++    position: absolute;
++    top: -.35em;
++    right: 0;
++    margin: 0;
++    gap: .45em;
++  }
++  .tools button {
++    overflow: hidden;
++    width: 39px;
++    height: 39px;
++    font-size: 0;
++    justify-content: center;
++    border-radius: 50%;
++    background: #233357;
++  }
++  .tools svg, #help svg { width: 22px; height: 22px; flex: none; }
++  #sound[aria-checked="true"] { color: var(--lime); }
++  .switch { display: none; }
++  .phone {
++    width: clamp(228px, min(84vw, calc((100svh - 9em - 29px) * .45)), 380px);
++  }
++}
++@media (max-width: 360px) {
++  .mode .icon { display: none; }
++}
++@media (max-height: 580px) and (min-width: 631px) {
++  #app { font-size: clamp(11px, 2.18vh, 13px); padding-block: 12px; gap: 9vw; }
++  .phone { width: max(206px, 41vh); }
++}
++@media (prefers-reduced-motion: reduce) {
++  *, *::after { transition: none !important; }
++}

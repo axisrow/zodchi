@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1124">
+  <title>Nokia 3310 — Эмулятор телефона</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <main id="app">
+    <section class="console" aria-label="Эмулятор телефона">
+      <header>
+        <div class="eyebrow">
+          <svg width="23" height="19" viewBox="0 0 23 19" aria-hidden="true">
+            <path fill="currentColor" d="M0 14h4v5H0zM6 10h4v9H6zM12 5h4v14h-4zM18 0h4v19h-4z"/>
+          </svg>
+          Эмулятор телефона
+        </div>
+        <h1>Nokia <span>3310</span></h1>
+      </header>
+
+      <nav class="modes" aria-label="Режим телефона">
+        <button type="button" class="mode" data-mode="snake" aria-pressed="true">
+          <svg class="icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M11 1h6v1h1v1h1v5h-8V7h-1v3h1v1h4v1h1v1h1v4h-1v1h-1v1H4v-1H3v-1H2v-5H1v-1H0v-1h4v1h1v5h9v-2h-4v-1H8v-1H7V5h1V4h2V2h1zM15 3v2h2V3z"/>
+          </svg>
+          <span>Змейка</span>
+          <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true"><path fill="currentColor" d="M0 0h2v2h2v2h2v2h2v2H6v2H4v2H2v2H0v-3h2V9h2V5H2V3H0z"/></svg>
+        </button>
+        <button type="button" class="mode" data-mode="sms" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M0 3h20v14H0zm2 2v1h2v1h2v1h2v1h4V8h2V7h2V6h2V5zm0 3v7h16V8h-2v1h-2v1h-2v1H8v-1H6V9H4V8z"/>
+          </svg>
+          <span>Написать SMS</span>
+          <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true"><path fill="currentColor" d="M0 0h2v2h2v2h2v2h2v2H6v2H4v2H2v2H0v-3h2V9h2V5H2V3H0z"/></svg>
+        </button>
+        <button type="button" class="mode" data-mode="tone" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M15 1h3v14h-1v1h-1v1h-4v-1h-1v-3h1v-1h1v-1h3V6h-3v1H9v1H7v9H6v1H5v1H1v-1H0v-3h1v-1h1v-1h3V3h4V2h6z"/>
+          </svg>
+          <span>Рингтон</span>
+          <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true"><path fill="currentColor" d="M0 0h2v2h2v2h2v2h2v2H6v2H4v2H2v2H0v-3h2V9h2V5H2V3H0z"/></svg>
+        </button>
+      </nav>
+
+      <div class="tools">
+        <button type="button" id="sound" role="switch" aria-checked="true" aria-label="Звук">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+            <path class="waves" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9.5 9.5 0 0 1 0 13"/>
+            <path class="mute" d="m16 10 5 5m0-5-5 5"/>
+          </svg>
+          Звук <span class="switch"></span>
+        </button>
+        <button type="button" id="help" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="1.5" y="5" width="21" height="14" rx="2.4"/>
+            <path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8.5 15.3h7"/>
+          </svg>
+          Управление
+        </button>
+      </div>
+    </section>
+
+    <section class="phone" aria-label="Nokia 3310">
+      <svg class="handset" viewBox="0 0 360 800" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+        <defs>
+          <!-- The sides, face and bevels follow separate contours. -->
+          <path id="shell" d="M180 7C128 7 73 11 46 23C23 33 16 48 11 88C0 171 1 275 6 363C10 430 16 502 15 575C14 623 11 665 15 701C19 744 34 768 73 782C102 792 147 796 180 796S258 792 287 782C326 768 341 744 345 701C349 665 346 623 345 575C344 502 350 430 354 363C359 275 360 171 349 88C344 48 337 33 314 23C287 11 232 7 180 7Z"/>
+          <path id="face" d="M180 14C130 14 73 17 48 30C28 40 22 58 18 98C9 180 10 277 15 363C19 430 25 511 24 575C23 623 21 663 25 700C29 739 42 760 78 772C105 782 147 785 180 785S255 782 282 772C318 760 331 739 335 700C339 663 337 623 336 575C335 511 341 430 345 363C350 277 351 180 342 98C338 58 332 40 312 30C287 17 230 14 180 14Z"/>
+          <path id="trim" d="M180 87C129 87 80 90 53 99C33 105 27 119 23 151C17 205 17 273 22 320C24 342 31 353 49 363C85 381 109 414 145 422C166 427 194 427 215 422C251 414 275 381 311 363C329 353 336 342 338 320C343 273 343 205 337 151C333 119 327 105 307 99C280 90 231 87 180 87Z"/>
+          <path id="lens" d="M180 98C132 98 86 100 65 108Q44 115 41 143C35 187 35 267 39 310C40 326 46 333 60 335Q180 348 300 335C314 333 320 326 321 310C325 267 325 187 319 143Q316 115 295 108C274 100 228 98 180 98Z"/>
+          <linearGradient id="edge">
+            <stop stop-color="#161b33"/><stop offset=".009" stop-color="#3b4668"/><stop offset=".018" stop-color="#7683a5"/>
+            <stop offset=".05" stop-color="#394569"/><stop offset=".15" stop-color="#1b2747"/><stop offset=".5" stop-color="#283250"/>
+            <stop offset=".86" stop-color="#10162f"/><stop offset=".96" stop-color="#202943"/><stop offset=".987" stop-color="#11162a"/><stop offset="1" stop-color="#030617"/>
+          </linearGradient>
+          <linearGradient id="blue">
+            <stop stop-color="#384777"/><stop offset=".017" stop-color="#66759e"/><stop offset=".047" stop-color="#465687"/>
+            <stop offset=".12" stop-color="#334373"/><stop offset=".35" stop-color="#2a3966"/><stop offset=".7" stop-color="#23315b"/>
+            <stop offset=".89" stop-color="#202b51"/><stop offset=".96" stop-color="#1c2546"/><stop offset="1" stop-color="#101831"/>
+          </linearGradient>
+          <linearGradient id="rounding" x2="0" y2="1">
+            <stop stop-color="#c1d3f6" stop-opacity=".85"/><stop offset=".005" stop-color="#91a2d0" stop-opacity=".6"/>
+            <stop offset=".016" stop-color="#7489c4" stop-opacity=".24"/><stop offset=".064" stop-color="#8296c7" stop-opacity=".06"/>
+            <stop offset=".19" stop-color="#2e3862" stop-opacity="0"/><stop offset=".54" stop-color="#425582" stop-opacity=".07"/>
+            <stop offset=".75" stop-color="#3d5386" stop-opacity=".14"/><stop offset=".94" stop-color="#313a61" stop-opacity=".08"/>
+            <stop offset=".972" stop-color="#070d24" stop-opacity=".32"/><stop offset=".99" stop-color="#0b0f29" stop-opacity=".67"/><stop offset="1" stop-color="#080c20"/>
+          </linearGradient>
+          <linearGradient id="edgeLight" x2=".28" y2="1">
+            <stop stop-color="#cad6f6" stop-opacity=".9"/><stop offset=".12" stop-color="#7382ad" stop-opacity=".18"/>
+            <stop offset=".56" stop-color="#212949" stop-opacity=".15"/><stop offset=".92" stop-color="#090e24" stop-opacity=".3"/><stop offset="1" stop-color="#020513" stop-opacity=".95"/>
+          </linearGradient>
+          <radialGradient id="shine" cx=".28" cy="0" r=".92">
+            <stop stop-color="#8094d3" stop-opacity=".22"/><stop offset=".55" stop-color="#52649e" stop-opacity=".025"/><stop offset="1" stop-color="#131a38" stop-opacity=".18"/>
+          </radialGradient>
+          <linearGradient id="aluminium" x1="0" y1=".15" x2=".96" y2=".55">
+            <stop stop-color="#f8f9fd"/><stop offset=".08" stop-color="#dadee8"/><stop offset=".26" stop-color="#aeB6c5"/>
+            <stop offset=".66" stop-color="#c7ced9"/><stop offset=".95" stop-color="#949eaf"/><stop offset="1" stop-color="#81899b"/>
+          </linearGradient>
+          <linearGradient id="rimLight">
+            <stop stop-color="#80899f"/><stop offset=".018" stop-color="#f5f6f9"/><stop offset=".035" stop-color="#fff" stop-opacity="0"/>
+            <stop offset=".94" stop-color="#ecf1fa" stop-opacity="0"/><stop offset=".985" stop-color="#535c72" stop-opacity=".55"/><stop offset="1" stop-color="#ccd0dc" stop-opacity=".6"/>
+          </linearGradient>
+          <linearGradient id="rimEdge" x2="0" y2="1">
+            <stop stop-color="#fff"/><stop offset=".1" stop-color="#dfe5f1"/><stop offset=".75" stop-color="#949eaf"/>
+            <stop offset=".91" stop-color="#636b7d"/><stop offset="1" stop-color="#4a5063"/>
+          </linearGradient>
+          <linearGradient id="glass" x2=".85" y2="1">
+            <stop stop-color="#495372"/><stop offset=".21" stop-color="#28304f"/><stop offset=".48" stop-color="#1b2544"/><stop offset="1" stop-color="#10152b"/>
+          </linearGradient>
+          <linearGradient id="groove" x2=".1" y2="1">
+            <stop stop-color="#020412"/><stop offset=".43" stop-color="#101527"/><stop offset=".7" stop-color="#3c4564"/><stop offset="1" stop-color="#77809e"/>
+          </linearGradient>
+          <linearGradient id="keyEdge" x1=".2" y1="0" x2=".4" y2="1">
+            <stop stop-color="#fff"/><stop offset=".37" stop-color="#ecf0f8"/><stop offset=".73" stop-color="#949db1"/><stop offset=".94" stop-color="#747e97"/><stop offset="1" stop-color="#434c66"/>
+          </linearGradient>
+          <linearGradient id="pearl" x1=".37" y1="0" x2=".5" y2="1">
+            <stop stop-color="#eef2fc"/><stop offset=".18" stop-color="#f9fbff"/><stop offset=".47" stop-color="#e4e9f4"/><stop offset=".85" stop-color="#c5ccde"/><stop offset="1" stop-color="#a8b2c8"/>
+          </linearGradient>
+          <linearGradient id="keyGloss">
+            <stop stop-color="#6b7896" stop-opacity=".47"/><stop offset=".055" stop-color="#fff" stop-opacity=".3"/>
+            <stop offset=".19" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#b3bacf" stop-opacity="0"/>
+            <stop offset=".95" stop-color="#818ba7" stop-opacity=".22"/><stop offset="1" stop-color="#515d80" stop-opacity=".5"/>
+          </linearGradient>
+          <linearGradient id="keyWell" x2=".07" y2="1">
+            <stop stop-color="#040715"/><stop offset=".55" stop-color="#0d1228"/><stop offset=".9" stop-color="#171c37"/><stop offset="1" stop-color="#7786b3"/>
+          </linearGradient>
+          <linearGradient id="naviBlue" x2="0" y2="1">
+            <stop stop-color="#0631a9"/><stop offset=".6" stop-color="#005cf1"/><stop offset="1" stop-color="#008bff"/>
+          </linearGradient>
+          <path id="navi" d="M-59 -6C-57 -20 -35 -23 0 -23S57 -20 59 -6C62 11 30 24 0 24S-62 11 -59 -6Z"/>
+          <path id="wing" d="M-41 -27C-37 -45 -18 -33 -2 -22C18 -8 42 10 40 25C38 40 19 36 -2 24C-25 11 -46 -3 -41 -27Z"/>
+          <path id="middle" d="M-46 -2Q-47 -19 -25 -21Q0 -24 25 -21Q47 -19 46 -2C45 16 30 23 0 23S-45 16 -46 -2Z"/>
+          <path id="side" d="M-42 -12Q-44 -28 -23 -25C-7 -23 20 -17 34 -9C45 -3 44 14 35 21Q30 26 17 25C-22 22 -41 10 -42 -12Z"/>
+          <filter id="grain" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency=".87" numOctaves="3" stitchTiles="stitch"/>
+            <feColorMatrix type="saturate" values="0"/>
+          </filter>
+          <clipPath id="bodyClip"><use xlink:href="#shell"/></clipPath>
+        </defs>
+
+        <rect x="143" y="1" width="74" height="16" rx="8" fill="url(#groove)" stroke="#0a0c1a" stroke-width="2"/>
+        <path d="M150 3h59" stroke="#71819c" stroke-linecap="round"/>
+        <use xlink:href="#shell" fill="url(#edge)" stroke="#090e20" stroke-width="2"/>
+        <use xlink:href="#shell" fill="url(#edgeLight)"/>
+        <use xlink:href="#face" fill="url(#blue)" stroke="url(#edgeLight)" stroke-width="2.5"/>
+        <use xlink:href="#face" fill="url(#rounding)"/>
+        <use xlink:href="#face" fill="url(#shine)"/>
+        <path d="M19 158Q22 52 47 37Q65 23 136 19" fill="none" stroke="#dae2ff" stroke-width="2" opacity=".27"/>
+        <path d="M343 141Q338 58 317 41Q303 27 254 22" fill="none" stroke="#8b9bc8" opacity=".32"/>
+        <path d="M25 616Q20 722 47 748Q73 781 180 782Q294 780 315 745" fill="none" stroke="#8395c0" stroke-width="1.6" opacity=".18"/>
+
+        <g fill="#080d20" stroke="url(#groove)" stroke-width="2.4">
+          <rect x="132" y="49" width="6.5" height="16" rx="3.25"/>
+          <rect x="147" y="46.5" width="6.5" height="21" rx="3.25"/>
+          <rect x="162" y="44.5" width="6.5" height="25" rx="3.25"/>
+          <rect x="176.75" y="43.5" width="6.5" height="27" rx="3.25"/>
+          <rect x="191.5" y="44.5" width="6.5" height="25" rx="3.25"/>
+          <rect x="206.5" y="46.5" width="6.5" height="21" rx="3.25"/>
+          <rect x="221.5" y="49" width="6.5" height="16" rx="3.25"/>
+        </g>
+
+        <use xlink:href="#trim" y="2" fill="#060a1b" stroke="url(#keyWell)" stroke-width="9"/>
+        <use xlink:href="#trim" fill="url(#aluminium)" stroke="url(#rimEdge)" stroke-width="4"/>
+        <use xlink:href="#trim" fill="url(#rimLight)"/>
+        <use xlink:href="#lens" fill="url(#glass)" stroke="url(#rimEdge)" stroke-width="6"/>
+        <use xlink:href="#lens" fill="none" stroke="#10162c" stroke-width="2"/>
+        <path d="M46 134Q49 112 71 108Q100 101 175 101Q274 101 298 111" fill="none" stroke="#c1cde0" opacity=".28" stroke-width="2"/>
+        <!-- Lettering on the lens -->
+        <g fill="#f1f3fa" transform="translate(119.4 114) scale(.94)">
+          <path d="M0 20V0H10L21 14V0H27V20H17L6 6V20Z"/>
+          <path fill-rule="evenodd" d="M39 0H50Q58 0 58 7V13Q58 20 50 20H39Q31 20 31 13V7Q31 0 39 0ZM41 5Q38 5 38 8V12Q38 15 41 15H48Q51 15 51 12V8Q51 5 48 5Z"/>
+          <path d="M62 0H69V20H62ZM69 10 79 0H88L77 10 88 20H79ZM90 0H97V20H90Z"/>
+          <path fill-rule="evenodd" d="M99 20 109 0H119L129 20H121L119.5 16.5H108.5L107 20ZM111 12H117L114 5Z"/>
+        </g>
+
+        <rect x="43" y="148" width="274" height="168" rx="11" fill="url(#groove)"/>
+        <rect x="46" y="151" width="268" height="162" rx="9" fill="#080d19"/>
+        <rect x="48" y="153" width="264" height="158" rx="7" fill="#bad57c"/>
+        <path d="M51 321Q180 330 309 321" stroke="#7b88ad" fill="none" opacity=".14"/>
+        <rect x="166" y="753" width="28" height="6" rx="3" fill="#080e21" stroke="url(#groove)" stroke-width="2.5"/>
+        <g clip-path="url(#bodyClip)" opacity=".085" pointer-events="none">
+          <rect width="360" height="800" filter="url(#grain)"/>
+        </g>
+        <g id="keys"></g>
+      </svg>
+      <div class="lcd">
+        <canvas id="screen" width="672" height="384" aria-label="Экран телефона" role="img"></canvas>
+        <textarea id="message" maxlength="160" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Текст SMS" hidden></textarea>
+      </div>
+      <div role="status" id="status" class="sr-only"></div>
+    </section>
+  </main>
+
+  <dialog id="instructions" aria-labelledby="help-title">
+    <form method="dialog">
+      <button class="close" aria-label="Закрыть" autofocus>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M4 16 16 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    <h2 id="help-title">Управление</h2>
+    <p>Нажимайте кнопки телефона или используйте клавиатуру.</p>
+    <div class="legend">
+      <div><span><kbd class="dash">━</kbd> <kbd>Enter</kbd></span>Выбрать или поставить на паузу</div>
+      <div><span><kbd>C</kbd> <kbd>Esc</kbd></span>Вернуться назад</div>
+      <div><span><kbd>▲</kbd> <kbd>▼</kbd></span>Сменить режим на заставке</div>
+    </div>
+    <h3>Змейка</h3>
+    <p>Задавайте направление стрелками, клавишами <b>2, 4, 6, 8</b> или свайпом по экрану. Края поля соединены. Избегайте столкновений с хвостом.</p>
+    <h3>Написать SMS</h3>
+    <p>Печатайте с клавиатуры или нажимайте цифру несколько раз для выбора буквы. <b>0</b> — пробел, <b>✱</b> — язык, <b>#</b> — регистр и цифры, <b>C</b> — удалить. Стрелки сдвигают курсор. Черновик хранится на этом устройстве.</p>
+    <h3>Рингтон</h3>
+    <p>Слушайте Nokia Tune и меняйте громкость стрелками <b>▲</b> и <b>▼</b>. Нажмите <b>C</b>, чтобы остановить мелодию.</p>
+  </dialog>
+</body>
+</html>

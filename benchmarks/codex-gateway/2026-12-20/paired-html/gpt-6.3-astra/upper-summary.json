@@ -1,0 +1,213 @@
+{
+  "complete": true,
+  "efforts": {
+    "high": {
+      "codex": {
+        "delivered_mean_token_components": {
+          "cached_input": 748091,
+          "uncached_input": 46916,
+          "output": 25741.3
+        },
+        "recorded": 3,
+        "delivered": 3,
+        "visual_smoke_pass": 3,
+        "delivered_token_summary": {
+          "n": 3,
+          "mean": 820748.3,
+          "ci95": [
+            618667,
+            1022829
+          ]
+        },
+        "all_metered_attempts_token_summary": {
+          "n": 3,
+          "mean": 820748.3,
+          "ci95": [
+            618667,
+            1022829
+          ]
+        }
+      },
+      "zodchi": {
+        "delivered_mean_token_components": {
+          "cached_input": 5025,
+          "uncached_input": 3104.7,
+          "output": 19279.7
+        },
+        "recorded": 3,
+        "delivered": 3,
+        "visual_smoke_pass": 2,
+        "delivered_token_summary": {
+          "n": 3,
+          "mean": 27409.3,
+          "ci95": [
+            10771,
+            44048
+          ]
+        },
+        "all_metered_attempts_token_summary": {
+          "n": 3,
+          "mean": 27409.3,
+          "ci95": [
+            10771,
+            44048
+          ]
+        }
+      }
+    },
+    "xhigh": {
+      "codex": {
+        "delivered_mean_token_components": {
+          "cached_input": 1883821,
+          "uncached_input": 66361.3,
+          "output": 42765.3
+        },
+        "recorded": 3,
+        "delivered": 3,
+        "visual_smoke_pass": 3,
+        "delivered_token_summary": {
+          "n": 3,
+          "mean": 1992947.7,
+          "ci95": [
+            1686317,
+            2299579
+          ]
+        },
+        "all_metered_attempts_token_summary": {
+          "n": 3,
+          "mean": 1992947.7,
+          "ci95": [
+            1686317,
+            2299579
+          ]
+        }
+      },
+      "zodchi": {
+        "delivered_mean_token_components": {
+          "cached_input": 63632.3,
+          "uncached_input": 11429.7,
+          "output": 34777.7
+        },
+        "recorded": 3,
+        "delivered": 3,
+        "visual_smoke_pass": 2,
+        "delivered_token_summary": {
+          "n": 3,
+          "mean": 109839.7,
+          "ci95": [
+            -194584,
+            414263
+          ]
+        },
+        "all_metered_attempts_token_summary": {
+          "n": 3,
+          "mean": 109839.7,
+          "ci95": [
+            -194584,
+            414263
+          ]
+        }
+      }
+    },
+    "max": {
+      "codex": {
+        "delivered_mean_token_components": {
+          "cached_input": 3025875.7,
+          "uncached_input": 86620,
+          "output": 56693.7
+        },
+        "recorded": 3,
+        "delivered": 3,
+        "visual_smoke_pass": 3,
+        "delivered_token_summary": {
+          "n": 3,
+          "mean": 3169189.3,
+          "ci95": [
+            49952,
+            6288426
+          ]
+        },
+        "all_metered_attempts_token_summary": {
+          "n": 3,
+          "mean": 3169189.3,
+          "ci95": [
+            49952,
+            6288426
+          ]
+        }
+      },
+      "zodchi": {
+        "delivered_mean_token_components": {
+          "cached_input": 17755.7,
+          "uncached_input": 14856,
+          "output": 47131.3
+        },
+        "recorded": 3,
+        "delivered": 3,
+        "visual_smoke_pass": 3,
+        "delivered_token_summary": {
+          "n": 3,
+          "mean": 79743,
+          "ci95": [
+            -45377,
+            204863
+          ]
+        },
+        "all_metered_attempts_token_summary": {
+          "n": 3,
+          "mean": 79743,
+          "ci95": [
+            -45377,
+            204863
+          ]
+        }
+      }
+    }
+  },
+  "quota": {
+    "codex": [
+      {
+        "phase": "initial",
+        "before": {
+          "used": 2.0,
+          "reset": 1798322342,
+          "observed_epoch": 1797742349,
+          "at": "2026-12-20T04:53:07.714858+00:00"
+        },
+        "after": {
+          "used": 4.0,
+          "reset": 1798322342,
+          "observed_epoch": 1797747860,
+          "at": "2026-12-20T06:24:20.267310+00:00"
+        }
+      }
+    ],
+    "zodchi": [
+      {
+        "phase": "initial",
+        "before": {
+          "used": 5.0,
+          "reset": 1798322342,
+          "observed_epoch": 1797755392,
+          "at": "2026-12-20T08:30:14.609483+00:00"
+        },
+        "after": {
+          "used": 5.0,
+          "reset": 1798322342,
+          "observed_epoch": 1797758630,
+          "at": "2026-12-20T09:24:26.498578+00:00"
+        }
+      }
+    ]
+  },
+  "prompt_scope": "Byte-identical Russian task and baseline; Codex includes a harness preamble and Zodchi has its own planning/edit context. Not identical full instructions.",
+  "notes": "Token totals include cached input as a subset. t intervals are exploratory; n<3 gets no interval. Quota is rounded shared account usage, not per-run cost. Smoke checks initial load and layout, not Snake/SMS/ringtone interaction.",
+  "complete_means": "All 18 instrumented runs delivered and completed initial browser smoke checks; functional acceptance is separate.",
+  "historical_zodchi_runs": [
+    "high/01",
+    "xhigh/01",
+    "max/01"
+  ],
+  "quota_coverage": "Displayed weekly share: direct Codex 2% to 4% used (9 runs); Zodchi 5% to 5% (6 new runs only, omits 3 historical runs). Not matched windows; no per-run or comparable quota estimate.",
+  "excluded_infrastructure": "Six earlier Zodchi-block attempts failed in local proxy transport before delivering an artifact. Kept in private diagnostics; excluded from performance."
+}

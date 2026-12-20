@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf0f7">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <path id="wordmark" fill-rule="evenodd" d="M0 0H14L30 22V0H39V32H25L9 10V32H0Z M53 0H75Q85 0 85 10V22Q85 32 75 32H53Q43 32 43 22V10Q43 0 53 0M56 8Q53 8 53 11V21Q53 24 56 24H72Q75 24 75 21V11Q75 8 72 8Z M89 0H99V32H89Z M99 15L114 0H127L111 15L129 32H115Z M130 0H140V32H130Z M143 32L160 0H173L190 32H179L176 26H156L153 32Z M160 19H172L166 7Z"/>
+      <path id="arrow" d="M3 12h17m-7-7 7 7-7 7"/>
+      <path id="volume" d="M11 4 5 9H2v6h3l6 5zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+      <path id="muted" d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/>
+      <path id="play" fill="currentColor" stroke="none" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/>
+      <path id="pause" fill="currentColor" stroke="none" d="M5 4H10V20H5ZM14 4H19V20H14Z"/>
+      <path id="repeat" d="M4 11V8a2 2 0 0 1 2-2h14l-3.5-3.5M20 6l-3.5 3.5M20 13v3a2 2 0 0 1-2 2H4l3.5 3.5M4 18l3.5-3.5"/>
+      <path id="close" d="m6 6 12 12M6 18 18 6"/>
+      <path id="keyboard" d="M3 5h18q2 0 2 2v10q0 2-2 2H3q-2 0-2-2V7q0-2 2-2Zm2 4h.1M8.5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12.2h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8.5 15.5h7"/>
+      <!-- Pixel icons use a common 18 by 18 grid. -->
+      <path id="snake-icon" fill-rule="evenodd" d="M1 15H3V13H11V11H5V10H4V9H3V5H4V4H5V3H10V2H11V1H16V2H17V7H16V8H11V7H10V6H6V8H12V9H13V10H14V14H13V15H12V16H3V17H1ZM13 3V5H15V3ZM15 9H17V11H15Z"/>
+      <path id="sms-icon" fill-rule="evenodd" d="M1 3H17V4H18V15H0V4H1ZM3 5V6H5V7H7V8H8V9H10V8H11V7H13V6H15V5ZM2 8V13H16V8H15V9H13V10H11V11H7V10H5V9H3V8Z"/>
+      <path id="music-icon" d="M5 4H8V3H12V2H16V14H15V15H11V14H10V12H11V11H14V6H12V7H8V8H7V16H6V17H2V16H1V14H2V13H5Z"/>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="#app" aria-label="Nokia 3310, главный экран">
+      <svg viewBox="0 0 190 32" aria-hidden="true"><use href="#wordmark"/></svg>
+    </a>
+    <div class="tools">
+      <button class="tool sound" aria-label="Звук" aria-pressed="true" title="Выключить звук">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#volume"/></svg>
+      </button>
+      <button class="tool help"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#keyboard"/></svg>Управление</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+  <main id="app">
+    <section class="console" aria-label="Панель управления">
+      <div id="home" class="view">
+        <div class="spec">
+          <svg width="20" height="16" viewBox="0 0 20 16" fill="currentColor" aria-hidden="true">
+            <path d="M0 12h3v4H0zM5 8h3v8H5zM10 4h3v12h-3zM15 0h3v16h-3z"/>
+          </svg>
+          GSM 900/1800 <i></i> 2000 год
+        </div>
+        <h1>Nokia 3310</h1>
+        <nav class="modes" aria-label="Главное меню">
+          <button data-mode="snake">
+            <svg class="pixel" viewBox="0 0 18 18" aria-hidden="true"><use href="#snake-icon"/></svg>
+            Змейка<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
+          </button>
+          <button data-mode="sms">
+            <svg class="pixel" viewBox="0 0 18 18" aria-hidden="true"><use href="#sms-icon"/></svg>
+            <span><span class="wide-only">Написать </span>SMS</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
+          </button>
+          <button data-mode="music">
+            <svg class="pixel" viewBox="0 0 18 18" aria-hidden="true"><use href="#music-icon"/></svg>
+            Рингтон<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
+          </button>
+        </nav>
+      </div>
+      <div id="feature" class="view" hidden>
+        <button id="back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>Главное меню</button>
+        <h2 tabindex="-1"></h2>
+        <section id="snake" class="panel" hidden>
+          <div class="scores">
+            <div>Счёт <b id="score">000</b></div>
+            <div>Рекорд <b id="best">000</b></div>
+          </div>
+          <div class="setting">Скорость
+            <div id="speeds" role="group" aria-label="Скорость игры">
+              <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button>
+            </div>
+          </div>
+          <button id="start" class="primary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg><span>Играть</span></button>
+          <p>Повороты — стрелками или кнопками 2, 4, 6, 8. Пробел ставит игру на паузу.</p>
+        </section>
+        <section id="sms" class="panel" hidden>
+          <div class="message">
+            <textarea maxlength="160" enterkeyhint="send" placeholder="Текст сообщения…" aria-label="Текст сообщения" spellcheck="false"></textarea>
+            <div class="setting"><button id="alphabet" title="Сменить раскладку"></button><span id="counter"></span></div>
+          </div>
+          <button id="send" class="primary"><svg class="pixel" viewBox="0 0 18 18" aria-hidden="true"><use href="#sms-icon"/></svg>Отправить</button>
+          <p id="sms-hint" aria-live="polite"></p>
+        </section>
+        <section id="music" class="panel" hidden>
+          <div class="player">
+            <div class="setting"><strong>Nokia Tune</strong><span id="time"></span></div>
+            <div id="wave" aria-hidden="true"></div>
+            <div class="setting">
+              <svg class="ico" viewBox="0 0 24 24"><use href="#volume"/></svg>
+              <input aria-label="Громкость" type="range" min="0" max="100" value="55">
+              <button id="loop" aria-label="Повтор" aria-pressed="true" title="Повтор">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#repeat"/></svg>
+              </button>
+            </div>
+          </div>
+          <button id="listen" class="primary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg><span>Слушать</span></button>
+        </section>
+      </div>
+      <div class="finishes" role="group" aria-label="Цвет корпуса">
+        <span>Цвет корпуса</span>
+        <button style="--paint:#303955" aria-label="Тёмно-синий" aria-pressed="true"></button>
+        <button style="--paint:#99b9d1" aria-label="Голубой" aria-pressed="false"></button>
+        <button style="--paint:#b73542" aria-label="Красный" aria-pressed="false"></button>
+        <button style="--paint:#d7d6c9" aria-label="Жемчужный" aria-pressed="false"></button>
+      </div>
+    </section>
+
+    <div class="stage">
+      <div class="circles" aria-hidden="true"></div>
+      <div class="phone" aria-label="Телефон Nokia 3310" role="group">
+        <svg id="hardware" viewBox="0 0 320 736" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="edge">
+              <stop stop-color="#303542"/><stop offset=".018" stop-color="#748096"/>
+              <stop offset=".045" stop-color="#101525"/><stop offset=".945" stop-color="#090e18"/>
+              <stop offset=".977" stop-color="#454a56"/><stop offset="1" stop-color="#10131a"/>
+            </linearGradient>
+            <linearGradient id="shell">
+              <stop stop-color="#030715" stop-opacity=".7"/>
+              <stop offset=".015" stop-color="#0e162a" stop-opacity=".12"/>
+              <stop offset=".041" stop-color="#e4edff" stop-opacity=".36"/>
+              <stop offset=".069" stop-color="#a1b3d5" stop-opacity=".22"/>
+              <stop offset=".135" stop-color="#cedbff" stop-opacity=".07"/>
+              <stop offset=".27" stop-color="#ccd9ff" stop-opacity=".03"/>
+              <stop offset=".68" stop-color="#131837" stop-opacity=".08"/>
+              <stop offset=".87" stop-color="#090f22" stop-opacity=".23"/>
+              <stop offset=".936" stop-color="#050816" stop-opacity=".45"/>
+              <stop offset=".976" stop-color="#212739" stop-opacity=".58"/>
+              <stop offset=".99" stop-color="#101425" stop-opacity=".82"/>
+              <stop offset="1" stop-color="#030510" stop-opacity=".95"/>
+            </linearGradient>
+            <linearGradient id="ends" x2="0" y2="1">
+              <stop stop-color="#11192c" stop-opacity=".6"/>
+              <stop offset=".009" stop-color="#fff" stop-opacity=".47"/>
+              <stop offset=".024" stop-color="#bacded" stop-opacity=".27"/>
+              <stop offset=".085" stop-color="#8f9dbc" stop-opacity=".09"/>
+              <stop offset=".2" stop-color="#475b88" stop-opacity="0"/>
+              <stop offset=".53" stop-color="#0a1124" stop-opacity=".14"/>
+              <stop offset=".83" stop-color="#1f2c51" stop-opacity="0"/>
+              <stop offset=".925" stop-color="#151a38" stop-opacity=".09"/>
+              <stop offset=".975" stop-color="#060a19" stop-opacity=".5"/>
+              <stop offset=".992" stop-color="#242b40" stop-opacity=".7"/>
+              <stop offset="1" stop-color="#03050f" stop-opacity=".94"/>
+            </linearGradient>
+            <linearGradient id="silver" x1="0" y1=".2" x2="1" y2=".25">
+              <stop stop-color="#636e83"/><stop offset=".025" stop-color="#dae0ee"/>
+              <stop offset=".09" stop-color="#f6f7fa"/><stop offset=".32" stop-color="#dce0ea"/>
+              <stop offset=".76" stop-color="#bac0d1"/><stop offset=".932" stop-color="#c5ccdc"/>
+              <stop offset=".973" stop-color="#939caf"/><stop offset="1" stop-color="#596279"/>
+            </linearGradient>
+            <linearGradient id="trim">
+              <stop stop-color="#81889c"/><stop offset=".022" stop-color="#f5f7ff"/>
+              <stop offset=".09" stop-color="#d2d7e3"/><stop offset=".45" stop-color="#e7eaf0"/>
+              <stop offset=".815" stop-color="#c5cada"/><stop offset=".952" stop-color="#a7aec0"/>
+              <stop offset="1" stop-color="#697080"/>
+            </linearGradient>
+            <linearGradient id="glass" x1=".42" y1="0" x2=".58" y2="1">
+              <stop stop-color="#fafcff" stop-opacity=".17"/>
+              <stop offset=".35" stop-color="#c4d4ff" stop-opacity=".04"/>
+              <stop offset="1" stop-color="#000818" stop-opacity=".27"/>
+            </linearGradient>
+            <linearGradient id="rim" x1=".3" y1="0" x2=".65" y2="1">
+              <stop stop-color="#050813"/><stop offset=".53" stop-color="#202638"/>
+              <stop offset="1" stop-color="#828ca5"/>
+            </linearGradient>
+            <linearGradient id="keyEdge" x1=".35" y1="0" x2=".58" y2="1">
+              <stop stop-color="#dde0ea"/><stop offset=".21" stop-color="#c4ccdc"/>
+              <stop offset=".7" stop-color="#9ca4b4"/><stop offset=".89" stop-color="#828899"/>
+              <stop offset="1" stop-color="#54586b"/>
+            </linearGradient>
+            <linearGradient id="keyFace" x1=".45" y1="0" x2=".56" y2="1">
+              <stop stop-color="#fff"/><stop offset=".08" stop-color="#f7f8fb"/>
+              <stop offset=".35" stop-color="#ebedf4"/><stop offset=".83" stop-color="#d0d5e0"/>
+              <stop offset="1" stop-color="#b1b8c6"/>
+            </linearGradient>
+            <linearGradient id="shine">
+              <stop stop-color="#fcfeff" stop-opacity=".77"/>
+              <stop offset=".13" stop-color="#eff6ff" stop-opacity="0"/>
+              <stop offset=".65" stop-color="#e5e9f4" stop-opacity="0"/>
+              <stop offset=".95" stop-color="#626e85" stop-opacity=".2"/>
+              <stop offset="1" stop-color="#273251" stop-opacity=".38"/>
+            </linearGradient>
+            <filter id="grain" x="0%" y="0%" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/>
+              <feColorMatrix type="saturate" values="0"/>
+            </filter>
+            <path id="shape" d="M160 4C100 4 57 11 32 31C10 49 6 74 5 110Q0 217 9 321C15 395 14 432 15 490L20 651C22 707 48 725 118 730Q160 733 202 730C272 725 298 707 300 651L305 490C306 432 305 395 311 321Q320 217 315 110C314 74 310 49 288 31C263 11 220 4 160 4Z"/>
+            <clipPath id="bodyClip"><use href="#shape"/></clipPath>
+            <path id="frame" d="M160 76Q226 76 274 89C294 95 300 103 300 128Q302 215 295 296C293 324 287 339 270 354L233 382C209 404 192 413 160 413S111 404 87 382L50 354C33 339 27 324 25 296Q18 215 20 128C20 103 26 95 46 89Q94 76 160 76Z"/>
+            <path id="lens" d="M160 82Q226 82 268 94C283 98 288 104 288 122Q290 204 285 277C284 294 275 302 260 305Q160 320 60 305C45 302 36 294 35 277Q30 204 32 122C32 104 37 98 52 94Q94 82 160 82Z"/>
+          </defs>
+          <g id="power" role="button" aria-label="Питание" tabindex="0" data-key="power">
+            <rect x="128" width="64" height="18" rx="8" fill="url(#edge)"/>
+            <rect x="136" y="1" width="48" height="4" rx="2" fill="#404453"/>
+          </g>
+          <use href="#shape" transform="translate(-2.56 -2) scale(1.016 1.008)" fill="url(#edge)" stroke="#0a101f" stroke-width="1.5"/>
+          <use href="#shape" fill="currentColor"/>
+          <use href="#shape" fill="url(#ends)"/>
+          <use href="#shape" fill="url(#shell)"/>
+          <path d="M10 100C18 27 70 7 211 11C65 10 21 29 10 100" fill="#fff" opacity=".22"/>
+          <g id="speaker"></g>
+          <use href="#frame" transform="translate(0 2)" stroke="#0d1221" stroke-width="4" fill="none"/>
+          <use href="#frame" fill="url(#trim)" stroke="url(#silver)" stroke-width="2.5"/>
+          <path d="M34 245Q33 294 65 299H255Q285 294 286 245L282 310Q280 326 236 361Q206 398 160 398Q114 398 84 361Q40 326 38 310Z" fill="url(#silver)" opacity=".55"/>
+          <use href="#lens" transform="translate(0 2)" fill="#f3f5ff" stroke="#f7f9ff" stroke-opacity=".55" stroke-width="1.5"/>
+          <use href="#lens" fill="#29324e" stroke="#121728" stroke-width="2"/>
+          <use href="#lens" fill="url(#glass)"/>
+          <path d="M36 160V119Q36 102 56 98Q160 70 264 98" fill="none" stroke="#fff" opacity=".15" stroke-width="1.8"/>
+          <use href="#wordmark" transform="translate(105.85 96) scale(.57)" fill="#fafbff"/>
+          <rect x="36" y="122" width="248" height="170" rx="14" fill="url(#rim)"/>
+          <rect x="39" y="125" width="242" height="162" rx="11" fill="#131720"/>
+          <rect x="42" y="129" width="236" height="154" rx="8" fill="#829269"/>
+          <g clip-path="url(#bodyClip)" opacity=".115" pointer-events="none">
+            <rect width="320" height="736" filter="url(#grain)"/>
+          </g>
+          <g id="keypad"></g>
+          <g transform="translate(160 699)">
+            <ellipse rx="10" ry="5" cy="1" fill="#cad6fb" opacity=".27"/>
+            <ellipse rx="10" ry="5" fill="#161c2e"/>
+            <ellipse rx="7.5" ry="3" fill="#040610"/>
+          </g>
+        </svg>
+        <div id="lcd" aria-label="Экран телефона" role="img">
+          <canvas width="840" height="480" aria-hidden="true"></canvas>
+        </div>
+        <button class="power-target" data-key="power" aria-label="Включить или выключить телефон" tabindex="-1"></button>
+      </div>
+    </div>
+  </main>
+  </div>
+
+  <dialog aria-labelledby="tips">
+    <div class="setting"><h3 id="tips">Управление</h3><button class="tool" aria-label="Закрыть" autofocus><svg class="ico" viewBox="0 0 24 24"><use href="#close"/></svg></button></div>
+    <p>Для выбора нажмите клавишу с синей полоской или коснитесь экрана телефона.</p>
+    <dl>
+      <dt>Меню и выбор</dt><dd><kbd>Enter</kbd></dd>
+      <dt>Перемещение</dt><dd><kbd>↑</kbd> <kbd>↓</kbd></dd>
+      <dt>Назад</dt><dd><kbd>Esc</kbd> или <kbd>C</kbd> на телефоне</dd>
+      <dt>Старт и пауза</dt><dd><kbd>Пробел</kbd></dd>
+      <dt>Повороты змейки</dt><dd><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></dd>
+    </dl>
+    <p>В «Змейке» можно менять направление свайпом по экрану телефона или кнопками 2, 4, 6 и 8.</p>
+    <h4>Набор SMS</h4>
+    <p>Пишите в поле ввода или нажимайте цифру несколько раз для выбора буквы. Стрелки на телефоне двигают курсор.</p>
+    <dl>
+      <dt>Пробел</dt><dd><kbd>0</kbd></dd>
+      <dt>Язык и цифры</dt><dd><kbd>✱</kbd></dd>
+      <dt>Регистр</dt><dd><kbd>#</kbd></dd>
+      <dt>Стереть символ</dt><dd><kbd>C</kbd></dd>
+    </dl>
+    <p>Отправка SMS имитируется на устройстве.</p>
+  </dialog>
+</body>
+</html>

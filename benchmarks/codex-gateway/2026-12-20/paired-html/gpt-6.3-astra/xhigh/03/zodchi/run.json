@@ -1,0 +1,24 @@
+{
+  "method": "zodchi",
+  "model": "gpt-6.3-astra",
+  "effort": "xhigh",
+  "run": "03",
+  "base": "4081730f6deca9325beb14504e78920c35d3f3c6",
+  "prompt_sha256": "d9e94ccd46efede20f8aefb57fc555523d33666b17dd2a511fdbe8ec8cb05027",
+  "delivered": true,
+  "checked_at_utc": "2026-12-20T09:04:25.250Z",
+  "historical_run": false,
+  "status": "delivered",
+  "seconds": 1101.372,
+  "usage": {
+    "inputTokens": 214930,
+    "cachedInputTokens": 190897,
+    "outputTokens": 36396,
+    "reasoningOutputTokens": 16095,
+    "totalTokens": 251326
+  },
+  "visual_smoke_pass": true,
+  "functional_acceptance": null,
+  "standalone": true,
+  "transcript_scope": "Public prompt and final answer, or public artifact diff. No hidden or local logs."
+}

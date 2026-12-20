@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id='app'>
+    <div class='dots dots-a'></div><div class='dots dots-b'></div>
+    <svg class='symbols' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'>
+      <defs>
+        <symbol id='snake-icon' viewBox='0 0 24 24'><path fill='currentColor' fill-rule='evenodd' d='M2 5h2V3h8v2h2v8h2V9h2V7h5v7h-3v2h-2v2h-6v-2h-2V7H6v10h2v4H4v-2H2zM19 9v2h2V9z'/></symbol>
+        <symbol id='sms-icon' viewBox='0 0 24 24'><path fill='currentColor' fill-rule='evenodd' d='M1 4h22v16H1zm3 3v1h2v2h3v2h2v2h2v-2h2v-2h3V8h2V7zm0 5v5h16v-5h-2v2h-3v2H9v-2H6v-2z'/></symbol>
+        <symbol id='music-icon' viewBox='0 0 24 24'><path fill='currentColor' d='M8 4h6V3h5V2h3v15h-2v2h-5v-2h-2v-3h2v-2h4V7h-5v1h-3v11H9v2H4v-2H2v-3h2v-2h4z'/></symbol>
+        <symbol id='chevron' viewBox='0 0 12 16'><path fill='currentColor' d='M1 0h4v2h2v2h2v2h2v4H9v2H7v2H5v2H1v-4h2v-2h2V8h2V6H5V4H3V3H1z'/></symbol>
+        <symbol id='spark' viewBox='0 0 13 13'><path fill='currentColor' d='M5 0h3v4h1v1h4v3H9v1H8v4H5V9H4V8H0V5h4V4h1z'/></symbol>
+      </defs>
+    </svg>
+    <button id='sound' aria-label='Выключить звук' title='Выключить звук' aria-pressed='true'>
+      <svg viewBox='0 0 24 24' aria-hidden='true'><path fill='currentColor' d='M2 9h4V7h2V5h2V3h3v18h-3v-2H8v-2H6v-2H2z'/><path class='waves' fill='currentColor' d='M15 8h2v2h1v4h-1v2h-2zm3-4h2v2h2v3h1v6h-1v3h-2v2h-2v-3h2v-2h1V9h-1V7h-2z'/><path class='muted' stroke='currentColor' stroke-width='2.5' d='m16 9 6 6m0-6-6 6'/></svg>
+    </button>
+    <div class='layout'>
+      <section class='phone-wrap' aria-label='Телефон Nokia 3310'>
+        <svg class='decoration glint-a' aria-hidden='true'><use href='#spark'/></svg>
+        <svg class='decoration glint-b' aria-hidden='true'><use href='#spark'/></svg>
+        <svg class='decoration glint-c' aria-hidden='true'><use href='#spark'/></svg>
+        <div class='phone'>
+          <svg id='handset' viewBox='0 0 354 780' xmlns='http://www.w3.org/2000/svg'>
+            <defs>
+              <linearGradient id='rim' x1='0' x2='1' y1='0' y2='0'><stop stop-color='#070e1b'/><stop offset='.025' stop-color='#495a76'/><stop offset='.06' stop-color='#17243b'/><stop offset='.5' stop-color='#101b2c'/><stop offset='.94' stop-color='#111c30'/><stop offset='.98' stop-color='#060c17'/><stop offset='1' stop-color='#35445c'/></linearGradient>
+              <linearGradient id='shell' x1='0' x2='1' y1='0' y2='.23'><stop stop-color='#617490'/><stop offset='.07' stop-color='#3b4e6d'/><stop offset='.25' stop-color='#2d405e'/><stop offset='.65' stop-color='#22334f'/><stop offset='.91' stop-color='#1b2c48'/><stop offset='1' stop-color='#0b1629'/></linearGradient>
+              <linearGradient id='shine' x1='0' x2='0' y1='0' y2='1'><stop stop-color='#a6b7cd' stop-opacity='.43'/><stop offset='.075' stop-color='#7089ac' stop-opacity='.04'/><stop offset='.5' stop-color='#06101f' stop-opacity='.03'/><stop offset='.89' stop-color='#050b19' stop-opacity='.13'/><stop offset='1' stop-color='#050b19' stop-opacity='.65'/></linearGradient>
+              <linearGradient id='metal' x1='0' y1='0' x2='.9' y2='1'><stop stop-color='#eff1ed'/><stop offset='.25' stop-color='#cdd3d6'/><stop offset='.53' stop-color='#a8b3bf'/><stop offset='.76' stop-color='#dbe0e2'/><stop offset='1' stop-color='#778596'/></linearGradient>
+              <linearGradient id='bezel' x1='0' x2='0' y1='0' y2='1'><stop stop-color='#111a28'/><stop offset='.6' stop-color='#354154'/><stop offset='1' stop-color='#596779'/></linearGradient>
+              <linearGradient id='key-edge' x1='0' x2='.2' y1='0' y2='1'><stop stop-color='#f9fbfc'/><stop offset='.35' stop-color='#b1bac8'/><stop offset='1' stop-color='#5c6879'/></linearGradient>
+              <linearGradient id='key-top' x1='.17' y1='0' x2='.45' y2='1'><stop stop-color='#fcfdfc'/><stop offset='.32' stop-color='#e6e9eb'/><stop offset='.72' stop-color='#c3cad3'/><stop offset='1' stop-color='#a9b5c3'/></linearGradient>
+              <radialGradient id='ear'><stop stop-color='#172339'/><stop offset='.76' stop-color='#1e2d45'/><stop offset='1' stop-color='#485c77'/></radialGradient>
+              <linearGradient id='blue' x1='0' y1='0' x2='0' y2='1'><stop stop-color='#a5edff'/><stop offset='.55' stop-color='#36b1e6'/><stop offset='1' stop-color='#166f9d'/></linearGradient>
+              <filter id='key-shadow' x='-25%' y='-30%' width='150%' height='170%'><feDropShadow dx='1.5' dy='3' stdDeviation='1.6' flood-color='#020814' flood-opacity='.8'/></filter>
+              <filter id='grain' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter>
+              <path id='body-shape' d='M177 7C88 7 39 17 19 57Q3 88 4 166L7 308Q8 371 16 457L21 644Q23 719 47 746C70 770 119 777 177 777S284 770 307 746Q331 719 333 644L338 457Q346 371 347 308L350 166Q351 88 335 57C315 17 266 7 177 7Z'/>
+              <clipPath id='body-clip'><use href='#body-shape'/></clipPath>
+              <path id='plate' d='M20 143Q21 99 53 83Q79 70 104 70L118 96Q124 111 143 111H211Q230 111 236 96L250 70Q275 70 301 83Q333 99 334 143L330 307Q328 368 303 397Q257 446 177 449Q97 446 51 397Q26 368 24 307Z'/>
+              <path id='number-key' d='M-39-5Q-39-18-26-21Q0-26 26-21Q39-18 39-5L38 6Q36 18 23 21Q0 26-23 21Q-36 18-38 6Z'/>
+              <path id='center-key' d='M-40-7Q-40-20-26-22Q0-25 26-22Q40-20 40-7L39 7Q37 19 23 22Q0 25-23 22Q-37 19-39 7Z'/>
+            </defs>
+            <rect x='149' y='1' width='56' height='14' rx='6' fill='#111b2b' stroke='#4c5c71' stroke-width='2'/>
+            <use href='#body-shape' fill='url(#rim)' stroke='#08101d' stroke-width='2'/>
+            <path d='M177 11C89 11 44 21 24 60Q9 90 10 165L13 308Q14 373 22 456L27 640Q29 710 53 738C75 761 121 768 177 768S279 761 301 738Q325 710 327 640L332 456Q340 373 341 308L344 165Q345 90 330 60C310 21 265 11 177 11Z' fill='url(#shell)' stroke='#4c5f7c' stroke-width='1.5'/>
+            <use href='#body-shape' fill='url(#shine)'/>
+            <path d='M16 178Q12 80 38 49Q65 15 177 16Q291 15 319 51' fill='none' stroke='#a5b5c9' stroke-width='2.5' opacity='.42'/>
+            <path d='M25 400 32 633Q35 714 61 735' fill='none' stroke='#8293ae' stroke-width='2' opacity='.28'/>
+            <path d='M330 402 322 640Q319 715 295 737' fill='none' stroke='#0b172b' stroke-width='3' opacity='.5'/>
+            <ellipse cx='177' cy='46' rx='49' ry='22' fill='url(#ear)' stroke='#63748a' stroke-width='1'/>
+            <g fill='#080e18' stroke='#51627c' stroke-width='1.3'>
+              <rect x='144' y='40' width='7' height='13' rx='3.5'/><rect x='159' y='35' width='7' height='23' rx='3.5'/><rect x='173.5' y='32' width='7' height='29' rx='3.5'/><rect x='188' y='35' width='7' height='23' rx='3.5'/><rect x='203' y='40' width='7' height='13' rx='3.5'/>
+            </g>
+            <use href='#plate' transform='translate(0 4)' fill='#101c2e' stroke='#0a1525' stroke-width='4'/>
+            <use href='#plate' fill='url(#metal)' stroke='#e6ebeb' stroke-width='2'/>
+            <path d='M103 71Q108 78 115 94Q122 113 142 113H212Q232 113 239 94Q246 78 251 71' fill='#243651'/>
+            <g transform='translate(117 80) scale(1.02 1)' fill='#f4f6f7' fill-rule='evenodd'>
+              <path d='M0 0H7L17 13V0H23V21H16L6 8V21H0Z'/><path d='M31 0H46Q51 0 51 5V16Q51 21 46 21H31Q26 21 26 16V5Q26 0 31 0ZM34 5Q32 5 32 7V14Q32 16 34 16H43Q45 16 45 14V7Q45 5 43 5Z'/><path d='M54 0H60V9L70 0H79L67 10L80 21H71L60 12V21H54Z'/><path d='M82 0H88V21H82Z'/><path d='M91 21 101 0H109L119 21H112L110 17H100L98 21ZM102 12H108L105 5Z'/>
+            </g>
+            <rect x='34' y='120' width='286' height='197' rx='19' fill='url(#bezel)' stroke='#eef1ef' stroke-width='2'/>
+            <rect x='42' y='126' width='270' height='183' rx='12' fill='#15202a' stroke='#101923' stroke-width='3'/>
+            <path d='M49 312Q177 318 305 312' fill='none' stroke='#fbfcf8' stroke-opacity='.6' stroke-width='2'/>
+            <path d='M35 345Q34 325 53 325H301Q320 325 319 345Q315 385 280 407Q232 437 177 438Q122 437 74 407Q39 385 35 345Z' fill='url(#shell)' stroke='#68778a' stroke-width='2.5'/>
+            <path d='M39 349Q39 330 55 330H299Q315 330 315 349' fill='none' stroke='#101c2f' stroke-width='3'/>
+            <g class='phone-key' data-key='ok' role='button' tabindex='0' aria-label='Выбрать или начать'>
+              <g class='cap' filter='url(#key-shadow)'>
+                <path d='M106 341Q109 331 124 330H230Q245 331 248 341L241 365Q238 378 218 382Q177 391 136 382Q116 378 113 365Z' fill='url(#key-edge)' stroke='#101c30' stroke-width='3'/>
+                <path d='M109 341Q111 333 125 332H229Q243 333 245 341L238 360Q235 372 216 376Q177 383 138 376Q119 372 116 360Z' fill='url(#key-top)' stroke='#f6f7f5' stroke-width='1.4'/>
+                <rect x='149' y='349' width='56' height='9' rx='4.5' fill='#50647b'/><rect x='151' y='350' width='52' height='6' rx='3' fill='url(#blue)'/>
+              </g>
+            </g>
+            <g class='phone-key' data-key='clear' role='button' tabindex='0' aria-label='Назад или удалить'>
+              <g class='cap' filter='url(#key-shadow)'>
+                <path d='M48 349Q49 338 62 337H85Q96 337 100 349L113 379Q119 394 109 401Q100 409 87 402Q53 384 48 349Z' fill='url(#key-edge)' stroke='#111c30' stroke-width='3'/>
+                <path d='M51 348Q52 340 63 340H84Q93 340 97 350L110 377Q115 389 107 396Q101 402 89 396Q57 378 51 348Z' fill='url(#key-top)' stroke='#f8f9f8' stroke-width='1.5'/>
+                <text x='81' y='374' text-anchor='middle' font-family='Arial,sans-serif' font-size='24' font-weight='700' fill='#253044' transform='rotate(23 81 366)'>C</text>
+              </g>
+            </g>
+            <g filter='url(#key-shadow)'>
+              <path d='M270 338H293Q308 337 307 351Q300 397 242 416Q220 423 215 408Q211 397 224 387Q251 367 257 348Q260 338 270 338Z' fill='url(#key-edge)' stroke='#101b2f' stroke-width='3'/>
+              <path d='M270 340H292Q305 340 303 351Q295 391 241 410Q224 416 218 406Q215 397 227 389Q254 369 260 349Q263 340 270 340Z' fill='url(#key-top)' stroke='#f5f7f7' stroke-width='1.5'/>
+              <path d='M254 371 272 387' stroke='#8c98a9' stroke-width='1.6'/><path d='M253 373 270 389' stroke='white' stroke-width='1.4'/>
+              <path d='m271 361 10-12 9 12zm-40 31h19l-9 12z' fill='#263448'/>
+            </g>
+            <g class='phone-key rocker' data-key='up' role='button' tabindex='0' aria-label='Вверх'><path d='M254 369 263 337H310L302 369 276 389Z'/></g>
+            <g class='phone-key rocker' data-key='down' role='button' tabindex='0' aria-label='Вниз'><path d='M253 370 277 389 248 418H215V393Z'/></g>
+            <g id='keypad'></g>
+            <g fill='#080f1c' stroke='#4a5a73' stroke-width='1'><rect x='161' y='742' width='32' height='6' rx='3'/></g>
+            <rect width='354' height='780' clip-path='url(#body-clip)' filter='url(#grain)' opacity='.038' pointer-events='none'/>
+          </svg>
+          <div class='screen' id='screen'>
+            <canvas id='lcd' width='480' height='320' role='img' aria-label='Экран телефона'></canvas>
+            <textarea id='typing' maxlength='160' aria-label='Текст SMS' autocapitalize='sentences' spellcheck='false'></textarea>
+          </div>
+        </div>
+      </section>
+      <section class='controls' aria-label='Функции телефона'>
+        <h1 aria-label='Nokia 3310'><svg id='title-art' viewBox='0 0 370 153' aria-hidden='true'></svg></h1>
+        <nav class='modes' aria-label='Выбор режима'>
+          <button class='mode active' data-mode='snake' aria-pressed='true'><svg class='mode-icon' aria-hidden='true'><use href='#snake-icon'/></svg><span>Змейка</span><svg class='arrow' aria-hidden='true'><use href='#chevron'/></svg></button>
+          <button class='mode' data-mode='sms' aria-pressed='false'><svg class='mode-icon' aria-hidden='true'><use href='#sms-icon'/></svg><span>SMS</span><svg class='arrow' aria-hidden='true'><use href='#chevron'/></svg></button>
+          <button class='mode' data-mode='music' aria-pressed='false'><svg class='mode-icon' aria-hidden='true'><use href='#music-icon'/></svg><span>Рингтон</span><svg class='arrow' aria-hidden='true'><use href='#chevron'/></svg></button>
+        </nav>
+        <div id='hints' aria-live='polite'></div>
+      </section>
+    </div>
+    <div class='sr-only' id='status' role='status' aria-live='polite'></div>
+  </main>
+</body>
+</html>

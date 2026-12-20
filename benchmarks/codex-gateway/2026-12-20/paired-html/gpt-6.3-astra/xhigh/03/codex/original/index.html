@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ee">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <h1 aria-label="Nokia 3310">
+      <svg class="wordmark" viewBox="0 0 166 25" aria-hidden="true"><use href="#nokia"/></svg>
+      <span>3310</span>
+    </h1>
+    <div class="tools">
+      <button id="sound" class="raised" aria-pressed="true" aria-label="Звук" title="Выключить звук"></button>
+      <button id="help" class="raised" aria-label="Справка" title="Справка" aria-haspopup="dialog"></button>
+    </div>
+  </header>
+  <main id="app">
+    <nav aria-label="Режимы" class="modes side">
+      <h2>Режимы</h2>
+      <button class="raised" data-mode="snake" aria-pressed="true">Змейка</button>
+      <button class="raised" data-mode="sms" aria-pressed="false">SMS</button>
+      <button class="raised" data-mode="ring" aria-pressed="false">Рингтон</button>
+    </nav>
+    <section class="device" aria-label="Телефон">
+      <div id="phone"></div>
+      <textarea id="typing" aria-label="Текст SMS" rows="1" autocomplete="off" autocapitalize="sentences" spellcheck="false" tabindex="-1" hidden></textarea>
+      <div id="colors" role="group" aria-label="Цвет корпуса"></div>
+    </section>
+    <section class="guide side" aria-labelledby="guide-title">
+      <h2 id="guide-title">Управление</h2>
+      <div id="shortcuts"></div>
+    </section>
+    <div class="sr-only" id="status" role="status"></div>
+  </main>
+  <dialog id="manual" aria-labelledby="manual-title">
+    <div class="dialog-header">
+      <h2 id="manual-title">Как пользоваться</h2>
+      <button id="close" class="raised" aria-label="Закрыть"></button>
+    </div>
+    <p>Нажимайте клавиши телефона или используйте свою клавиатуру. Синяя черта под экраном выбирает действие, <b>C</b> возвращает назад.</p>
+    <section>
+      <h3 data-icon="snake">Змейка</h3>
+      <p>Начните игру синей клавишей или пробелом. Для поворотов используйте стрелки, цифры <b>2, 4, 6, 8</b> или смахивайте по экрану. Пробел ставит игру на паузу, <b>R</b> или <b>0</b> начинает заново.</p>
+    </section>
+    <section>
+      <h3 data-icon="sms">SMS</h3>
+      <p>Набирайте текст с клавиатуры или коснитесь экрана. На телефоне нажимайте цифру несколько раз для выбора буквы. <b>0</b> — пробел, <b>*</b> — знаки, <b>#</b> — язык и регистр, <b>C</b> — стереть.</p>
+      <p>Синяя клавиша откроет отправку. Это имитация, сообщения остаются на устройстве.</p>
+    </section>
+    <section>
+      <h3 data-icon="ring">Рингтон</h3>
+      <p>Синяя клавиша или пробел включает мелодию и ставит её на паузу. Стрелки вверх и вниз меняют темп, <b>0</b> начинает с первой ноты.</p>
+    </section>
+  </dialog>
+</body>
+</html>
