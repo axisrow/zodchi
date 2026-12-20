@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "benchmark": "nokia-3310",
+  "status": "passed_exercised_checks",
+  "failed_checks": [],
+  "requested_model": "gpt-6.2-astra",
+  "actual_models": [
+    "gpt-6.2-astra"
+  ],
+  "effort_requested": "xhigh",
+  "effort_observed_independently": null,
+  "provider": "codex",
+  "zodchi_version": "1.0.14",
+  "codex_version": "0.179.0",
+  "fixture_commit": "4081730f6deca9325beb14504e78920c35d3f3c6",
+  "fixture_sha256": {
+    "index.html": "250292445e9b822112026a83eb91e0776566d7666776f62c35aa54d1190790bd",
+    "style.css": "2c653984ce0cc85d0064ed2f6e3df99a6d511bd349354c4c92b05ba958f776a8",
+    "app.js": "f937c9acf58182bf852ba68f3cb2f256f710d53498dbd5ebdd2e83478bdb3bea"
+  },
+  "output_sha256": {
+    "index.html": "d885fda4e4d7a5f268970cf4311fe17426524cb0c1d92749472b5e72fb5eb965",
+    "style.css": "ae9e962742bef9044ae9066d21644609a1b07a80d1eb50379ab723e1b2e7df20",
+    "app.js": "4a615f9611546ea311923e8531409fa69f794637d83f1ccd871dd54bd4632fb0"
+  },
+  "prompt_sha256": "d9e94ccd46efede20f8aefb57fc555523d33666b17dd2a511fdbe8ec8cb05027",
+  "started_at": "2026-12-20T01:22:15.239Z",
+  "finished_at": "2026-12-20T01:25:30.453Z",
+  "elapsed_ms": 195214,
+  "tokens": {
+    "totalTokens": 14570,
+    "inputTokens": 5099,
+    "cachedInputTokens": 0,
+    "cacheWriteInputTokens": 0,
+    "outputTokens": 9471,
+    "reasoningOutputTokens": 1277,
+    "cacheCreationInputTokens": 0
+  },
+  "quota": {
+    "before": {
+      "used": 1,
+      "reset": 1798322342,
+      "minutes": 10080,
+      "at": "2026-12-20T01:22:09.803Z"
+    },
+    "after": {
+      "used": 1,
+      "reset": 1798322342,
+      "minutes": 10080,
+      "at": "2026-12-20T01:28:15.570Z"
+    },
+    "displayed_delta_pp": 0,
+    "attributable_delta_pp": null,
+    "note": "Account counter, not exact per-run charge."
+  },
+  "n": 1,
+  "ci95": null
+}

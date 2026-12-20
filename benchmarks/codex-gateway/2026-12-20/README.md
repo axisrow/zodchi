@@ -19,3 +19,4 @@ The planned matrix is 9 models × 5 reasoning levels, with 6 of 45 cells checked
 - [GPT-6.2 Astra low](actual-html/gpt-6.2-astra/low/README.md): working Nokia 3310 with no Snake pause; 390 px fits; original and standalone HTML, screenshots and measurements.
 - [GPT-6.2 Astra medium](actual-html/gpt-6.2-astra/medium/README.md): all exercised app checks passed; generated patch recovered from the gateway because the wrapper receipt was missing.
 - [GPT-6.2 Astra high](actual-html/gpt-6.2-astra/high/README.md): all exercised checks passed, including 390 px layout; original and standalone HTML, screenshots and measurements.
+- [GPT-6.2 Astra xhigh](actual-html/gpt-6.2-astra/xhigh/README.md): all exercised checks passed, including 390 px layout and local SMS draft restoration after reloading.
