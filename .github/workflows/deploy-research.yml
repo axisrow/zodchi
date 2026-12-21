@@ -5,6 +5,7 @@ on:
       - benchmarks/codex-gateway-2026-12-20
     paths:
       - research-site/**
+      - .github/research/**
       - .github/workflows/deploy-research.yml
 permissions:
   contents: read
@@ -24,8 +25,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: research-site
+          sparse-checkout: |
+            research-site
+            .github/research
+            benchmarks/codex-gateway/2026-12-20
+            benchmarks/nokia-3310-2026-12-21
       - uses: actions/configure-pages@v5
+      - run: python3 .github/research/collect-gallery-images.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: research-site
