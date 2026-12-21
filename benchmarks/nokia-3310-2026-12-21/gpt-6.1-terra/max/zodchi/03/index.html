@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id='app'>
+  <header class='masthead'>
+    <a class='identity' href='#app' aria-label='Nokia 3310 — в начало'>
+      <span class='identity-mark' aria-hidden='true'><i></i><i></i><i></i><i></i></span>
+      <span><strong>NOKIA 3310</strong><small>ЦИФРОВАЯ НОСТАЛЬГИЯ</small></span>
+    </a>
+    <div class='top-caption'>НЕМНОГО ПРОЩЕ <span>✳</span> НЕМНОГО ТЕПЛЕЕ</div>
+    <div class='live-tag'><i></i> ИНТЕРАКТИВНАЯ ВЕРСИЯ</div>
+  </header>
+
+  <section class='layout' aria-label='Интерактивный Nokia 3310'>
+    <div class='intro'>
+      <div class='eyebrow'><span></span> СНОВА НА СВЯЗИ</div>
+      <h1>Маленький<br><em>большой</em><br>мир<span class='period'>.</span></h1>
+      <p class='intro-copy'>Змейка, сообщения и та самая мелодия. Возьми паузу и вернись к простым радостям.</p>
+      <div class='guide'>
+        <span class='guide-icon' aria-hidden='true'>↗</span>
+        <div><strong>КАК ПОЛЬЗОВАТЬСЯ</strong><p id='guide-copy'>Управляй стрелками или клавишами 2, 4, 6, 8. OK — старт и пауза.</p></div>
+      </div>
+      <div class='intro-index'><span>01 — 03</span><span>НЕМНОГО НОСТАЛЬГИИ</span></div>
+    </div>
+
+    <div class='phone-stage'>
+      <span class='stage-spark' aria-hidden='true'>✳</span>
+      <div class='phone' aria-label='Телефон Nokia 3310'>
+        <div class='speaker' aria-hidden='true'></div>
+        <div class='phone-logo'>NOKIA</div>
+        <div class='screen-bezel'>
+          <div class='lcd' aria-label='Экран телефона'>
+            <div class='lcd-top' aria-hidden='true'><span>▂▄▆</span><span>NOKIA</span><span>▰▰▰</span></div>
+            <div class='screen-view' id='screen-snake'>
+              <div class='screen-heading'><span>ЗМЕЙКА</span><span>СЧЁТ <b id='score'>00</b></span></div>
+              <canvas id='snake-canvas' width='192' height='64' aria-label='Игровое поле змейки'></canvas>
+              <p class='screen-hint' id='game-hint' aria-live='polite'>OK — НАЧАТЬ ИГРУ</p>
+            </div>
+            <div class='screen-view' id='screen-sms' hidden>
+              <div class='screen-heading'><span>НОВОЕ SMS</span><span id='sms-count'>0/160</span></div>
+              <label class='sr-only' for='sms-input'>Текст сообщения</label>
+              <textarea id='sms-input' maxlength='160' placeholder='Текст сообщения...' spellcheck='false'></textarea>
+              <p class='screen-hint'>ЧЕРНОВИК · БЕЗ ОТПРАВКИ</p>
+            </div>
+            <div class='screen-view' id='screen-tone' hidden>
+              <div class='screen-heading'><span>РИНГТОН</span><span>♫</span></div>
+              <div class='wave screen-wave' id='screen-wave' aria-hidden='true'></div>
+              <div class='tone-note' id='tone-note'>♪ КЛАССИКА</div>
+              <p class='screen-hint' id='tone-hint' aria-live='polite'>OK — СЛУШАТЬ</p>
+            </div>
+            <div class='screen-view' id='screen-menu' hidden>
+              <div class='screen-heading'><span>МЕНЮ</span><span id='menu-position'>1/3</span></div>
+              <div class='menu-options'>
+                <div class='menu-option'>1 &nbsp; ЗМЕЙКА</div>
+                <div class='menu-option'>2 &nbsp; SMS</div>
+                <div class='menu-option'>3 &nbsp; РИНГТОН</div>
+              </div>
+              <p class='screen-hint'>▲▼ — ВЫБРАТЬ</p>
+            </div>
+            <div class='lcd-bottom' aria-hidden='true'><span id='lcd-left'>МЕНЮ</span><span id='lcd-right'>СТАРТ</span></div>
+          </div>
+        </div>
+
+        <div class='phone-controls'>
+          <button type='button' class='utility-key' id='menu-key' aria-label='Открыть меню'>МЕНЮ</button>
+          <div class='nav-pad' aria-label='Кнопки навигации'>
+            <button type='button' class='pad-up' data-dir='up' aria-label='Вверх'>▲</button>
+            <button type='button' class='pad-left' data-dir='left' aria-label='Влево'>◀</button>
+            <button type='button' class='pad-ok' id='ok-key' aria-label='OK'>OK</button>
+            <button type='button' class='pad-right' data-dir='right' aria-label='Вправо'>▶</button>
+            <button type='button' class='pad-down' data-dir='down' aria-label='Вниз'>▼</button>
+          </div>
+          <button type='button' class='utility-key utility-clear' id='clear-key' aria-label='C: назад, удалить или начать заново'>C</button>
+        </div>
+        <div class='keypad' aria-label='Клавиатура телефона'>
+          <button type='button' class='digit' data-key='1'><b>1</b><small>.,?!</small></button>
+          <button type='button' class='digit' data-key='2'><b>2</b><small>АБВГ</small></button>
+          <button type='button' class='digit' data-key='3'><b>3</b><small>ДЕЖЗ</small></button>
+          <button type='button' class='digit' data-key='4'><b>4</b><small>ИЙКЛ</small></button>
+          <button type='button' class='digit' data-key='5'><b>5</b><small>МНОП</small></button>
+          <button type='button' class='digit' data-key='6'><b>6</b><small>РСТУ</small></button>
+          <button type='button' class='digit' data-key='7'><b>7</b><small>ФХЦЧ</small></button>
+          <button type='button' class='digit' data-key='8'><b>8</b><small>ШЩЪЫ</small></button>
+          <button type='button' class='digit' data-key='9'><b>9</b><small>ЬЭЮЯ</small></button>
+          <button type='button' class='digit' data-key='*'><b>*</b><small></small></button>
+          <button type='button' class='digit' data-key='0'><b>0</b><small>ПРОБЕЛ</small></button>
+          <button type='button' class='digit' data-key='#'><b>#</b><small></small></button>
+        </div>
+        <div class='microphone' aria-hidden='true'></div>
+      </div>
+    </div>
+
+    <section class='explore' aria-labelledby='explore-title'>
+      <div class='explore-head'>
+        <div class='eyebrow'><span></span> ЧТО БУДЕМ ДЕЛАТЬ?</div>
+        <h2 id='explore-title'>Выбирай<br><em>настроение</em><span>✳</span></h2>
+        <p>Нажми на карточку или выбери раздел в меню телефона.</p>
+      </div>
+      <div class='features' aria-label='Разделы телефона'>
+        <button type='button' class='feature active' data-feature='snake' aria-pressed='true'><span class='feature-num'>01</span><span class='feature-text'><strong>Змейка</strong><small>ИГРАЙ И НАБИРАЙ ОЧКИ</small></span><span class='feature-arrow'>↗</span></button>
+        <button type='button' class='feature' data-feature='sms' aria-pressed='false'><span class='feature-num'>02</span><span class='feature-text'><strong>Сообщения</strong><small>НАПИШИ ПАРУ СТРОК</small></span><span class='feature-arrow'>↗</span></button>
+        <button type='button' class='feature' data-feature='tone' aria-pressed='false'><span class='feature-num'>03</span><span class='feature-text'><strong>Рингтон</strong><small>ПОСЛУШАЙ КЛАССИКУ</small></span><span class='feature-arrow'>↗</span></button>
+      </div>
+      <div class='tone-card'>
+        <div class='tone-card-top'><span>ВКЛЮЧИ ЗВУК</span><span>♫</span></div>
+        <div class='tone-card-middle'>
+          <div class='wave side-wave' id='side-wave' aria-hidden='true'></div>
+          <button type='button' id='tone-shortcut' aria-label='Воспроизвести рингтон' aria-pressed='false'>▶</button>
+        </div>
+        <div class='tone-card-bottom'><span>КЛАССИЧЕСКИЙ РИНГТОН</span><span id='side-tone-state'>PLAY</span></div>
+      </div>
+    </section>
+  </section>
+  <footer class='bottom-bar'><span>NOKIA 3310 &nbsp; / &nbsp; НАЗАД К ПРОСТОМУ</span><span>СОЗДАНО ДЛЯ ВОСПОМИНАНИЙ <b>✳</b></span></footer>
+</main>
+</body>
+</html>

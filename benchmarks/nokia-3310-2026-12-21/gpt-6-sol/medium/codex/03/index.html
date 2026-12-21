@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar"><a class="wordmark" href="#home">NOKIA <span>/ 3310</span></a><span class="topbar-note"><i></i> ЛЕГЕНДА НА СВЯЗИ</span><span class="topbar-year">2000 — ∞</span></header>
+    <section class="hero" id="home">
+      <div class="intro">
+        <p class="eyebrow">━ &nbsp; ВОЗВРАЩЕНИЕ К ИСТОКАМ</p>
+        <h1>Тот самый.<br><em>В твоих руках.</em></h1>
+        <p class="intro-copy">Знакомый щелчок кнопок, зелёный экран и ещё одна попытка побить рекорд в «Змейке». Всё здесь. Всё работает.</p>
+        <nav class="features" aria-label="Возможности">
+          <button class="feature active" data-open="snake"><small>01</small><span>Змейка</span><b>↗</b></button>
+          <button class="feature" data-open="sms"><small>02</small><span>Сообщения</span><b>↗</b></button>
+          <button class="feature" data-open="ringtone"><small>03</small><span>Рингтон</span><b>↗</b></button>
+        </nav>
+        <p class="hint">✳ &nbsp; Нажми на кнопки телефона или используй клавиатуру</p>
+      </div>
+      <div class="phone-stage">
+        <div class="stage-glow"></div>
+        <div class="phone" aria-label="Интерактивная Nokia 3310">
+          <div class="phone-top"><span class="earpiece"></span><strong>NOKIA</strong></div>
+          <div class="screen-bezel"><div class="screen">
+            <div class="statusbar"><span>▂▄▆█</span><span id="screen-time">12:00</span><span class="battery"><i></i></span></div>
+            <div class="screen-content" id="screen-content"></div>
+            <div class="soft-labels"><span id="soft-left">МЕНЮ</span><span id="soft-right">НАЗАД</span></div>
+          </div></div>
+          <div class="controls">
+            <div class="key-row"><button class="key soft left-soft" data-key="left" aria-label="Левая кнопка: выбрать"><i></i></button><button class="key nav" data-key="up" aria-label="Вверх">▲</button><button class="key soft right-soft" data-key="right" aria-label="Правая кнопка: назад"><i></i></button></div>
+            <div class="key-row"><button class="key nav" data-key="navleft" aria-label="Влево">◀</button><button class="key select" data-key="select" aria-label="Выбрать">OK</button><button class="key nav" data-key="navright" aria-label="Вправо">▶</button></div>
+            <div class="key-row"><button class="key action call" data-key="call" aria-label="Открыть сообщения">☎</button><button class="key nav" data-key="down" aria-label="Вниз">▼</button><button class="key action end" data-key="end" aria-label="Главный экран">■</button></div>
+            <div class="number-grid">
+              <button class="key number" data-key="1"><strong>1</strong><small>.,?!</small></button><button class="key number" data-key="2"><strong>2</strong><small>АБВГ</small></button><button class="key number" data-key="3"><strong>3</strong><small>ДЕЁЖЗ</small></button>
+              <button class="key number" data-key="4"><strong>4</strong><small>ИЙКЛ</small></button><button class="key number" data-key="5"><strong>5</strong><small>МНОП</small></button><button class="key number" data-key="6"><strong>6</strong><small>РСТУ</small></button>
+              <button class="key number" data-key="7"><strong>7</strong><small>ФХЦЧ</small></button><button class="key number" data-key="8"><strong>8</strong><small>ШЩЪЫ</small></button><button class="key number" data-key="9"><strong>9</strong><small>ЬЭЮЯ</small></button>
+              <button class="key number" data-key="star"><strong>*</strong><small>СИМВ.</small></button><button class="key number" data-key="0"><strong>0</strong><small>ПРОБЕЛ</small></button><button class="key number" data-key="hash"><strong>#</strong><small>ABC</small></button>
+            </div>
+          </div>
+          <div class="phone-bottom">•••••</div>
+        </div>
+        <span class="stage-caption">БЕССМЕРТНАЯ КЛАССИКА · № 3310</span>
+      </div>
+      <aside class="side-note"><div></div><span>01 / 03</span><p id="context-note">Собирай точки.<br>Не кусай хвост.</p><div></div></aside>
+    </section>
+    <footer><span>СДЕЛАНО С НОСТАЛЬГИЕЙ</span><span>PRESS START TO REMEMBER &nbsp; ✳</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

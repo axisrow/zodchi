@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="page-glow" aria-hidden="true"></div>
+  <div class="site-wrap">
+    <header class="topbar">
+      <a class="wordmark" href="#home" aria-label="Nokia 3310, на главный экран">
+        <span class="wordmark-mark">N<span class="wordmark-dot">•</span></span>
+        <span>THE ORIGINAL<br><strong>3310 EXPERIENCE</strong></span>
+      </a>
+      <div class="topbar-right"><span class="live-dot"></span> ИНТЕРАКТИВНЫЙ ЭКСПОНАТ <span class="topbar-year">/ 2000</span></div>
+    </header>
+
+    <main class="layout" id="app">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow"><span class="eyebrow-line"></span> ВОЗВРАЩЕНИЕ В 2000-Е</div>
+        <h1 id="page-title">Маленький<br>телефон.<br><em>Большая</em><br>эпоха.</h1>
+        <p class="intro-copy">Когда для счастья хватало полной батареи, одного SMS и ещё одной попытки побить рекорд в «Змейке».</p>
+        <div class="intro-divider"></div>
+        <div class="intro-note"><span class="note-icon">✳</span><span>Нажимайте кнопки телефона<br>или используйте клавиатуру</span></div>
+        <div class="edition">NOKIA 3310 <span>·</span> DIGITAL REISSUE</div>
+      </section>
+
+      <section class="phone-stage" aria-label="Интерактивный телефон Nokia 3310">
+        <div class="stage-ring stage-ring-one" aria-hidden="true"></div>
+        <div class="stage-ring stage-ring-two" aria-hidden="true"></div>
+        <div class="phone-shadow" aria-hidden="true"></div>
+        <div class="phone">
+          <div class="phone-inner">
+            <div class="earpiece" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="phone-brand">NOKIA</div>
+            <div class="screen-bezel">
+              <div class="bezel-caption">NOKIA <span>3310</span></div>
+              <div class="lcd" id="lcd">
+                <div class="lcd-status">
+                  <span class="signal" aria-label="Сигнал: четыре деления"><i></i><i></i><i></i><i></i></span>
+                  <span class="status-title" id="status-title">NOKIA</span>
+                  <span class="battery" aria-label="Батарея: полная"><i></i><i></i><i></i></span>
+                </div>
+                <div class="screen-content" id="screen-content" aria-live="polite"></div>
+                <div class="lcd-softkeys"><span id="softkey-left">Меню</span><span id="softkey-right">Контакты</span></div>
+              </div>
+            </div>
+
+            <div class="navigation" aria-label="Навигация телефона">
+              <button class="soft-button soft-left" type="button" data-action="select" aria-label="Выбрать или открыть меню"><span class="soft-button-line"></span></button>
+              <button class="soft-button soft-right" type="button" data-action="back" aria-label="SMS или назад"><span class="soft-button-line"></span></button>
+              <button class="nav-arrow nav-up" type="button" data-direction="up" aria-label="Вверх">▲</button>
+              <button class="nav-arrow nav-left" type="button" data-direction="left" aria-label="Влево">◀</button>
+              <button class="nav-center" type="button" data-action="select" aria-label="Выбрать">●</button>
+              <button class="nav-arrow nav-right" type="button" data-direction="right" aria-label="Вправо">▶</button>
+              <button class="nav-arrow nav-down" type="button" data-direction="down" aria-label="Вниз">▼</button>
+              <button class="call-button" type="button" data-action="home" aria-label="На главный экран">↗</button>
+              <button class="end-button" type="button" data-action="home" aria-label="Завершить и вернуться на главный экран">↘</button>
+            </div>
+
+            <div class="keypad" aria-label="Клавиатура телефона">
+              <button class="key" type="button" data-key="1"><strong>1</strong><small>.,?!</small></button>
+              <button class="key" type="button" data-key="2"><strong>2</strong><small>АБВГ</small></button>
+              <button class="key" type="button" data-key="3"><strong>3</strong><small>ДЕЖЗ</small></button>
+              <button class="key" type="button" data-key="4"><strong>4</strong><small>ИЙКЛ</small></button>
+              <button class="key" type="button" data-key="5"><strong>5</strong><small>МНОП</small></button>
+              <button class="key" type="button" data-key="6"><strong>6</strong><small>РСТУ</small></button>
+              <button class="key" type="button" data-key="7"><strong>7</strong><small>ФХЦЧ</small></button>
+              <button class="key" type="button" data-key="8"><strong>8</strong><small>ШЩЪЫ</small></button>
+              <button class="key" type="button" data-key="9"><strong>9</strong><small>ЬЭЮЯ</small></button>
+              <button class="key" type="button" data-key="*"><strong>✱</strong><small>СИМВ.</small></button>
+              <button class="key" type="button" data-key="0"><strong>0</strong><small>ПРОБЕЛ</small></button>
+              <button class="key" type="button" data-key="#"><strong>#</strong><small>УДАЛ.</small></button>
+            </div>
+            <div class="phone-chin" aria-hidden="true"><span></span></div>
+          </div>
+        </div>
+        <div class="stage-caption"><span>◀</span> НАСТОЯЩИЕ КНОПКИ. НАСТОЯЩАЯ НОСТАЛЬГИЯ. <span>▶</span></div>
+      </section>
+
+      <aside class="features" aria-label="Режимы телефона">
+        <div class="features-top"><span>01 — 03</span><span class="features-cross">✳</span></div>
+        <h2>Всё, что<br>нужно.</h2>
+        <p class="features-copy">Три повода задержаться у экрана ещё на минуту.</p>
+        <div class="mode-list">
+          <button type="button" class="mode-card" data-mode="snake">
+            <span class="mode-num">01</span><span class="mode-text"><strong>Змейка</strong><small>Побейте свой рекорд</small></span><span class="mode-arrow">↗</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="sms">
+            <span class="mode-num">02</span><span class="mode-text"><strong>SMS</strong><small>140 символов ностальгии</small></span><span class="mode-arrow">↗</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="ringtone">
+            <span class="mode-num">03</span><span class="mode-text"><strong>Рингтон</strong><small>Тот самый мотив</small></span><span class="mode-arrow">↗</span>
+          </button>
+        </div>
+        <div class="help-card">
+          <div class="help-head"><span>ПОДСКАЗКА</span><span>↘</span></div>
+          <p id="mode-hint">Выберите режим справа или откройте меню на телефоне. Стрелки работают и на клавиатуре.</p>
+          <div class="help-keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd><span>УПРАВЛЕНИЕ</span></div>
+        </div>
+      </aside>
+    </main>
+    <footer class="footer"><span>СОЗДАНО С ЛЮБОВЬЮ К ПРОСТЫМ ВЕЩАМ</span><span>PRESS PLAY ON THE PAST <b>✳</b></span></footer>
+  </div>
+</body>
+</html>

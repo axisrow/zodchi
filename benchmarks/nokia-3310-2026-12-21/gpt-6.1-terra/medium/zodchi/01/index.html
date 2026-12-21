@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <section class="phone" aria-label="Nokia 3310">
+      <div class="brand">NOKIA</div>
+      <div class="screen">
+        <div class="status"><span>▮▮▮</span><span id="clock">12:00</span><span>▰</span></div>
+        <div id="display"></div>
+        <div class="soft"><span id="soft-left">Выбрать</span><span id="soft-right">Назад</span></div>
+      </div>
+      <div class="controls">
+        <button id="select" class="nav" aria-label="Выбрать">●</button>
+        <div class="arrows"><button data-dir="up" aria-label="Вверх">▲</button><button data-dir="left" aria-label="Влево">◀</button><button data-dir="down" aria-label="Вниз">▼</button><button data-dir="right" aria-label="Вправо">▶</button></div>
+        <button id="back" class="back">C</button>
+      </div>
+      <div class="keypad">
+        <button data-key="1">1<small> </small></button><button data-key="2">2<small>ABC</small></button><button data-key="3">3<small>DEF</small></button>
+        <button data-key="4">4<small>GHI</small></button><button data-key="5">5<small>JKL</small></button><button data-key="6">6<small>MNO</small></button>
+        <button data-key="7">7<small>PQRS</small></button><button data-key="8">8<small>TUV</small></button><button data-key="9">9<small>WXYZ</small></button>
+        <button data-key="*">*<small> </small></button><button data-key="0">0<small>+</small></button><button data-key="#">#<small> </small></button>
+      </div>
+      <div class="speaker">● ● ● ● ●</div>
+    </section>
+    <p class="hint">Стрелки для навигации · Enter — выбрать · Esc — назад</p>
+  </main>
+</body>
+</html>

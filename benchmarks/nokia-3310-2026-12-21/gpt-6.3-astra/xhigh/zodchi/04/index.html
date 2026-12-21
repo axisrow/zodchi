@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id='app'>
+    <header class='topbar'>
+      <h1><svg viewBox='0 0 32 28' aria-hidden='true'><path d='M0 21h5v7H0zM9 14h5v14H9zM18 7h5v21h-5zM27 0h5v28h-5z'/></svg>Nokia 3310</h1>
+      <div class='utilities'>
+        <button id='sound' class='utility' aria-pressed='true'><span data-icon='sound'></span><span id='sound-label'>Звук вкл.</span></button>
+        <button id='help' class='utility' aria-label='Как пользоваться'>?</button>
+      </div>
+    </header>
+    <div class='studio'>
+      <aside class='left-panel'>
+        <nav class='applications' aria-label='Приложения'>
+          <h2>Приложения</h2>
+          <div class='tabs'>
+            <button class='tab selected' data-mode='game' aria-pressed='true'><span data-icon='snake'></span>Змейка<i></i></button>
+            <button class='tab' data-mode='sms' aria-pressed='false'><span data-icon='mail'></span>SMS<i></i></button>
+            <button class='tab' data-mode='tone' aria-pressed='false'><span data-icon='music'></span>Рингтон<i></i></button>
+          </div>
+        </nav>
+        <section class='finishes'>
+          <h2>Цвет корпуса</h2>
+          <div id='swatches' aria-label='Цвет корпуса'></div>
+        </section>
+      </aside>
+      <section class='device' aria-label='Телефон Nokia 3310'>
+        <svg class='spark spark-a' viewBox='0 0 52 50' aria-hidden='true'><path d='M15 0h5v10h5v5h10v5H25v5h-5v10h-5V25h-5v-5H0v-5h10v-5h5z'/><path fill='white' d='M40 28h4v7h7v4h-7v7h-4v-7h-7v-4h7z'/></svg>
+        <svg class='spark spark-b' viewBox='0 0 52 50' aria-hidden='true'><path d='M30 14h5v10h5v5h10v5H40v5h-5v10h-5V39h-5v-5H15v-5h10v-5h5z'/><path fill='white' d='M7 0h4v7h7v4h-7v7H7v-7H0V7h7z'/></svg>
+        <div id='phone'></div>
+        <canvas id='lcd' width='504' height='288' tabindex='0' role='button' aria-label='Змейка. Нажмите, чтобы играть'></canvas>
+      </section>
+      <aside class='controls'>
+        <h2>Управление</h2>
+        <section id='game-panel' class='panel'>
+          <div class='dpad' aria-label='Направление движения'>
+            <button class='keycap up' data-key='2' aria-label='Вверх'><span data-icon='arrow'></span></button>
+            <button class='keycap left' data-key='4' aria-label='Влево'><span data-icon='arrow'></span></button>
+            <div class='grip' aria-hidden='true'></div>
+            <button class='keycap right' data-key='6' aria-label='Вправо'><span data-icon='arrow'></span></button>
+            <button class='keycap down' data-key='8' aria-label='Вниз'><span data-icon='arrow'></span></button>
+          </div>
+          <div class='shortcuts'>
+            <div><span>Старт / пауза</span><button class='keycap small enter' data-key='N'>Enter <span data-icon='enter'></span></button></div>
+            <div><span>Заново</span><button class='keycap small' data-key='R'>R</button></div>
+            <div><span>Назад</span><button class='keycap small' data-key='C'>Esc</button></div>
+          </div>
+        </section>
+        <section id='sms-panel' class='panel' hidden>
+          <label class='field-label' for='message'>Ваше сообщение</label>
+          <div class='editor'><textarea id='message' maxlength='160' placeholder='Введите текст…' spellcheck='false'></textarea><output id='count'>0 / 160</output></div>
+          <button class='primary' id='send'><span data-icon='mail'></span>Отправить</button>
+          <p class='hint' id='sms-hint'>Набирайте текст с клавиатуры или кнопками телефона. <b>#</b> — смена алфавита, <b>C</b> — стереть.</p>
+        </section>
+        <section id='tone-panel' class='panel' hidden>
+          <div class='track'><span data-icon='music'></span><div><strong>Nokia Tune</strong><small>Классический рингтон</small></div></div>
+          <input type='range' id='progress' aria-label='Позиция воспроизведения' min='0' max='1000' value='0'>
+          <div class='time'><span id='elapsed'>0:00</span><span id='duration'>0:00</span></div>
+          <div class='transport'>
+            <button class='keycap' data-key='C' aria-label='Остановить'><span data-icon='stop'></span></button>
+            <button class='primary' id='play' data-key='N' aria-label='Воспроизвести'><span data-icon='play'></span></button>
+            <button class='keycap' id='repeat' aria-pressed='true' aria-label='Повтор'><span data-icon='repeat'></span></button>
+          </div>
+          <div class='volume'><label for='volume'>Громкость</label><output id='volume-label'>65%</output></div>
+          <input type='range' id='volume' aria-label='Громкость' min='0' max='100' value='65'>
+          <div class='shortcuts'><div><span>Старт / пауза</span><button class='keycap small enter' data-key='N'>Enter <span data-icon='enter'></span></button></div></div>
+        </section>
+      </aside>
+    </div>
+    <dialog id='guide'>
+      <form method='dialog'><button class='utility close' aria-label='Закрыть'>×</button></form>
+      <h3>Как пользоваться</h3>
+      <div class='guide-item'><span data-icon='snake'></span><div><strong>Змейка</strong><p>Нажмите центральную кнопку с синей полоской или Enter. Управляйте стрелками, клавишами 2, 4, 6, 8 или проводите пальцем по экрану. Собирайте яблоки и избегайте стен и хвоста.</p></div></div>
+      <div class='guide-item'><span data-icon='mail'></span><div><strong>SMS</strong><p>Нажимайте цифру несколько раз, чтобы выбрать букву. 0 — пробел, 1 и ✱ — знаки, # — алфавит и регистр. Стрелки перемещают курсор. Отправка имитируется на телефоне.</p></div></div>
+      <div class='guide-item'><span data-icon='music'></span><div><strong>Рингтон</strong><p>Центральная кнопка запускает и приостанавливает мелодию. Стрелки меняют громкость, C останавливает воспроизведение.</p></div></div>
+    </dialog>
+  </main>
+</body>
+</html>

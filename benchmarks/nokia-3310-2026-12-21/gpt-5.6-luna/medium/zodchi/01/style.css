@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+:root {
+  --body: #173642;
+  --body-light: #245064;
+  --screen: #a9c77e;
+  --screen-dark: #193b35;
+  --screen-mid: #557a52;
+  --ink: #e6f4c5;
+  --chrome: #b7c8ca;
+  --chrome-dark: #536873;
+  --orange: #e5a84e;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: #eaf3ed;
+  background: #10191e;
+  font-family: 'VT323', monospace;
+  background-image: radial-gradient(#29404a 1px, transparent 1px);
+  background-size: 13px 13px;
+}
+body::before { content: 'NOKIA 3310'; position: fixed; top: 24px; left: 28px; color: #38535d; font: 10px 'Press Start 2P'; letter-spacing: 3px; }
+#app { width: min(94vw, 430px); }
+.phone {
+  position: relative;
+  padding: 21px 19px 24px;
+  border: 4px solid #0a161c;
+  border-radius: 35px 35px 45px 45px;
+  background: linear-gradient(145deg, #2d6479, #102d39 52%, #183e4c);
+  box-shadow: 0 25px 0 #091116, 0 30px 35px #000b, inset 3px 3px #4f8795, inset -5px -5px #0b232c;
+}
+.brand { padding: 5px 8px 17px; color: #b7d5d8; font: 12px 'Press Start 2P'; text-align: center; text-shadow: 2px 2px #0a2029; }
+.brand span { display: block; margin-top: 6px; color: var(--orange); font: 11px 'VT323'; letter-spacing: 3px; }
+.screen-frame { padding: 12px; border: 3px solid #0b1820; border-radius: 12px; background: #71838a; box-shadow: inset 0 2px #d5dddd, 0 4px #071218; }
+.screen { min-height: 380px; padding: 11px; overflow: hidden; color: var(--screen-dark); border: 4px solid #263d3d; background: var(--screen); box-shadow: inset 0 0 24px #48684388; image-rendering: pixelated; }
+.status { display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 2px solid var(--screen-mid); font: 11px 'Press Start 2P'; }
+.signal { letter-spacing: -3px; }
+.view-title { margin: 13px 0 9px; font: 13px 'Press Start 2P'; text-align: center; text-transform: uppercase; }
+.home-logo { margin: 42px auto 22px; width: 120px; padding: 10px 4px; border: 3px solid var(--screen-dark); text-align: center; font: 16px 'Press Start 2P'; }
+.home-logo small { display: block; margin-top: 12px; font: 18px 'VT323'; }
+.menu-hint { margin-top: 40px; padding-top: 8px; border-top: 2px solid var(--screen-mid); text-align: center; font-size: 22px; }
+.menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 24px; }
+.menu-item, button { cursor: pointer; color: var(--screen-dark); border: 2px solid var(--screen-dark); background: transparent; font: 20px 'VT323'; }
+.menu-item { min-height: 68px; padding: 7px; text-align: center; }
+.menu-item b { display: block; margin-bottom: 7px; font: 10px 'Press Start 2P'; }
+.menu-item:hover, .menu-item.active, button:hover { color: var(--screen); background: var(--screen-dark); }
+.controls { display: flex; justify-content: space-between; gap: 8px; margin-top: 11px; }
+button { padding: 5px 9px; font-size: 18px; }
+.back { border-color: #7d4930; color: #683b27; }
+.snake-wrap { text-align: center; }
+#snakeCanvas { width: 100%; max-width: 260px; aspect-ratio: 1; border: 3px solid var(--screen-dark); background: #91b568; image-rendering: pixelated; }
+.game-info { display: flex; justify-content: space-between; margin: 5px 3px; font-size: 22px; }
+.help { margin: 7px 0; font-size: 18px; text-align: center; }
+textarea { width: 100%; height: 160px; resize: none; padding: 9px; color: var(--screen-dark); border: 3px solid var(--screen-dark); outline: 0; background: #b6d38a; font: 22px 'VT323'; }
+textarea:focus { box-shadow: 0 0 0 2px var(--orange); }
+.sms-meta { display: flex; justify-content: space-between; margin: 5px 2px; font-size: 18px; }
+.sms-actions { display: flex; gap: 8px; }
+.sms-actions button { flex: 1; }
+.visualizer { display: flex; align-items: end; justify-content: center; gap: 5px; height: 190px; padding: 18px 10px; border: 3px solid var(--screen-dark); background: #91b568; }
+.bar { width: 13px; height: 20%; background: var(--screen-dark); box-shadow: 3px 0 var(--screen-mid); }
+.ringtone-note { margin: 13px 0; text-align: center; font-size: 25px; }
+.large-btn { width: 100%; padding: 8px; font: 12px 'Press Start 2P'; }
+.keypad { width: 236px; margin: 23px auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.key { height: 39px; color: #d3e2e1; border: 2px solid #0b2029; border-radius: 9px; background: linear-gradient(#42758a, #163846); box-shadow: inset 1px 1px #6b9aa6, 0 3px #08161c; font: 16px 'Press Start 2P'; }
+.key:active { transform: translateY(2px); box-shadow: none; }
+.nav-ring { width: 108px; height: 38px; margin: 14px auto 0; border: 7px solid #0a1d26; border-radius: 22px; background: #5b8290; box-shadow: inset 0 0 0 5px #274f5d; }
+.credit { margin-top: 17px; color: #60838a; text-align: center; font-size: 16px; }
+@media (max-height: 760px) { .phone { transform: scale(.88); transform-origin: top center; margin-bottom: -48px; } }

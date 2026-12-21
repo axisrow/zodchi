@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d43">
+  <title>Nokia 3310 · pocket classic</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <header class="app-header">
+      <div class="brand-lockup">
+        <div class="eyebrow"><span class="eyebrow-mark"></span> POCKET CLASSIC / 1999</div>
+        <h1>NOKIA <span>3310</span></h1>
+      </div>
+      <div class="header-status">
+        <span class="status-pulse"></span>
+        <span>локальная симуляция</span>
+        <span class="header-divider"></span>
+        <span>без сети</span>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="module-panel" aria-label="Модули телефона">
+        <div class="panel-kicker">01 / МОДУЛИ</div>
+        <p class="panel-intro">Выберите режим<br>классического телефона.</p>
+        <nav class="module-list">
+          <button class="module-button is-active" data-module="home" type="button">
+            <span class="module-index">00</span><span class="module-icon">⌂</span><span class="module-name">Главный экран</span><span class="module-arrow">↗</span>
+          </button>
+          <button class="module-button" data-module="snake" type="button">
+            <span class="module-index">01</span><span class="module-icon">▦</span><span class="module-name">Игра «Змейка»</span><span class="module-arrow">↗</span>
+          </button>
+          <button class="module-button" data-module="sms" type="button">
+            <span class="module-index">02</span><span class="module-icon">✉</span><span class="module-name">Новое SMS</span><span class="module-arrow">↗</span>
+          </button>
+          <button class="module-button" data-module="ringtone" type="button">
+            <span class="module-index">03</span><span class="module-icon">◒</span><span class="module-name">Рингтон</span><span class="module-arrow">↗</span>
+          </button>
+          <button class="module-button" data-module="about" type="button">
+            <span class="module-index">04</span><span class="module-icon">i</span><span class="module-name">О телефоне</span><span class="module-arrow">↗</span>
+          </button>
+        </nav>
+        <div class="panel-footnote">
+          <span class="mini-led"></span>
+          <span>READY TO PLAY</span>
+        </div>
+      </aside>
+
+      <section class="phone-stage" aria-label="Интерактивный Nokia 3310">
+        <div class="stage-topline">
+          <span class="stage-tag">MODEL 3310 / BLUE</span>
+          <span class="stage-line"></span>
+          <span class="stage-tag">SERIAL 01999</span>
+        </div>
+
+        <div class="phone" id="phone">
+          <div class="phone-top-slope"></div>
+          <div class="phone-brand-row">
+            <div class="nokia-wordmark">NOKIA</div>
+            <div class="earpiece" aria-label="Динамик"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="model-number">3310</div>
+          </div>
+
+          <div class="display-bezel">
+            <div class="display-screen" id="display-screen">
+              <div class="screen-status">
+                <span class="signal-mark" aria-label="Сигнал"><i></i><i></i><i></i><i></i></span>
+                <span class="status-network">MTS</span>
+                <span class="screen-status-spacer"></span>
+                <span class="status-bell">◖</span>
+                <span id="screen-time">09:41</span>
+                <span class="battery-mark" aria-label="Батарея"><i></i><i></i><i></i><i></i></span>
+              </div>
+              <div id="screen-content" class="screen-content" aria-live="polite"></div>
+              <div class="soft-row">
+                <button id="soft-left" class="soft-label" type="button">МЕНЮ</button>
+                <span class="soft-center-mark">·</span>
+                <button id="soft-right" class="soft-label" type="button">ИМЕНА</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-controls">
+            <button class="hard-soft hard-soft-left" data-control="left" type="button" aria-label="Левая софт-клавиша"><span></span></button>
+            <div class="nav-cluster" aria-label="Навигация">
+              <button class="nav-button nav-up" data-control="up" type="button" aria-label="Вверх">▲</button>
+              <button class="nav-button nav-left" data-control="left-direction" type="button" aria-label="Влево">◀</button>
+              <button class="nav-button nav-ok" data-control="center" type="button" aria-label="Выбрать">OK</button>
+              <button class="nav-button nav-right" data-control="right-direction" type="button" aria-label="Вправо">▶</button>
+              <button class="nav-button nav-down" data-control="down" type="button" aria-label="Вниз">▼</button>
+            </div>
+            <button class="hard-soft hard-soft-right" data-control="right" type="button" aria-label="Правая софт-клавиша"><span></span></button>
+          </div>
+
+          <div class="keypad" aria-label="Цифровая клавиатура">
+            <button class="key key-1" data-key="1" type="button"><strong>1</strong><small>.,?!</small></button>
+            <button class="key" data-key="2" type="button"><strong>2</strong><small>ABC</small></button>
+            <button class="key" data-key="3" type="button"><strong>3</strong><small>DEF</small></button>
+            <button class="key" data-key="4" type="button"><strong>4</strong><small>GHI</small></button>
+            <button class="key" data-key="5" type="button"><strong>5</strong><small>JKL</small></button>
+            <button class="key" data-key="6" type="button"><strong>6</strong><small>MNO</small></button>
+            <button class="key" data-key="7" type="button"><strong>7</strong><small>PQRS</small></button>
+            <button class="key" data-key="8" type="button"><strong>8</strong><small>TUV</small></button>
+            <button class="key" data-key="9" type="button"><strong>9</strong><small>WXYZ</small></button>
+            <button class="key key-star" data-key="*" type="button"><strong>✱</strong><small></small></button>
+            <button class="key" data-key="0" type="button"><strong>0</strong><small>+</small></button>
+            <button class="key key-hash" data-key="#" type="button"><strong>#</strong><small></small></button>
+          </div>
+
+          <div class="phone-foot">
+            <span>CLASSIC BLUE</span>
+            <span class="phone-foot-rule"></span>
+            <span>MADE IN FINLAND</span>
+          </div>
+        </div>
+
+        <div class="stage-caption">
+          <span class="caption-dot"></span>
+          <span>Нажмите MENU или используйте панель слева</span>
+          <span class="caption-hotkeys">ARROWS / ENTER / ESC</span>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-label="Состояние симуляции">
+        <div class="panel-kicker">02 / СТАТУС</div>
+        <div class="status-card">
+          <div class="card-label">АКТИВНЫЙ МОДУЛЬ</div>
+          <div class="live-module"><span class="live-dot"></span><strong id="telemetry-mode">Главный экран</strong></div>
+          <div class="status-rule"></div>
+          <div class="telemetry-grid">
+            <div><span>ВРЕМЯ</span><strong id="telemetry-time">09:41</strong></div>
+            <div><span>СИГНАЛ</span><strong>4 / 4</strong></div>
+            <div><span>ПАМЯТЬ</span><strong>100%</strong></div>
+            <div><span>ЗАРЯД</span><strong>82%</strong></div>
+          </div>
+        </div>
+
+        <div class="status-card shortcut-card">
+          <div class="card-label">БЫСТРЫЕ КЛАВИШИ</div>
+          <div class="shortcut-row"><kbd>1</kbd><span>запустить «Змейку»</span></div>
+          <div class="shortcut-row"><kbd>2</kbd><span>открыть SMS</span></div>
+          <div class="shortcut-row"><kbd>3</kbd><span>включить рингтон</span></div>
+          <div class="shortcut-row"><kbd>ESC</kbd><span>вернуться домой</span></div>
+        </div>
+
+        <div class="quote-card">
+          <div class="quote-mark">“</div>
+          <p>Connecting people,<br>one pixel at a time.</p>
+          <span>— NOKIA / 1999</span>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="app-footer">
+      <span>3310 / DIGITAL RECONSTRUCTION</span>
+      <span class="footer-center"><i></i> AUDIO API READY</span>
+      <span>© LOCAL DEVICE LAB</span>
+    </footer>
+  </main>
+</body>
+</html>

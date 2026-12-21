@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ece9df">
+  <title>Nokia 3310 — Ничего лишнего.</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar"><a class="wordmark" href="#" aria-label="На главную">NOKIA<span>CONNECTING PEOPLE</span></a><span class="archive">ИНТЕРАКТИВНЫЙ АРХИВ / 001</span><span class="edition"><i></i> BACK TO 2000</span></header>
+    <section class="intro"><div class="eyebrow">ТЕЛЕФОН, КОТОРЫЙ МЫ ПОМНИМ</div><h1>Ничего лишнего<span>.</span></h1><p>Одна легенда. Три способа вернуться в нулевые.</p><span class="year">EST.<b>2000</b></span></section>
+    <section class="experience" aria-label="Интерактивная Nokia 3310">
+      <div class="phone-stage">
+        <div class="stage-label"><span>01 — ОРИГИНАЛЬНАЯ КЛАССИКА</span><span>3310</span></div>
+        <div class="phone" aria-label="Телефон Nokia 3310">
+          <div class="speaker"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="screen-surround"><div class="phone-logo">NOKIA</div><div class="lcd"><canvas id="screen" width="168" height="120" aria-label="Экран телефона"></canvas></div></div>
+          <div class="nav-keys"><button class="clear-key" data-action="back" aria-label="Назад или удалить">c</button><button class="select-key" data-action="select" aria-label="Выбрать"><span></span></button><div class="scroll-keys"><button data-action="up" aria-label="Вверх">⌃</button><button data-action="down" aria-label="Вниз">⌄</button></div></div>
+          <div class="keypad" aria-label="Клавиатура телефона">
+            <button data-key="1"><b>1</b><span>• •</span></button><button data-key="2"><b>2</b><span>abc</span></button><button data-key="3"><b>3</b><span>def</span></button>
+            <button data-key="4"><b>4</b><span>ghi</span></button><button data-key="5"><b>5</b><span>jkl</span></button><button data-key="6"><b>6</b><span>mno</span></button>
+            <button data-key="7"><b>7</b><span>pqrs</span></button><button data-key="8"><b>8</b><span>tuv</span></button><button data-key="9"><b>9</b><span>wxyz</span></button>
+            <button data-key="*"><b>✳</b><span>+</span></button><button data-key="0"><b>0</b><span>⌴</span></button><button data-key="#"><b>#</b><span>⇧</span></button>
+          </div>
+          <div class="phone-bottom"></div>
+        </div>
+        <div class="stage-caption"><span class="tiny-cross">+</span> 133 ГРАММА НОСТАЛЬГИИ <span class="tiny-cross">+</span></div>
+      </div>
+      <div class="control-side">
+        <div class="section-label"><span>ВЫБЕРИТЕ ВОСПОМИНАНИЕ</span><span>↓</span></div>
+        <div class="mode-list" role="tablist" aria-label="Режим телефона">
+          <button class="mode active" id="tab-snake" role="tab" aria-selected="true" aria-controls="mode-panel" data-mode="snake"><span class="mode-num">01</span><span class="mode-copy"><strong>Ещё одну партию</strong><small>Та самая «Змейка»</small></span><span class="mode-icon snake-icon">▟</span><span class="mode-arrow">↗</span></button>
+          <button class="mode" id="tab-sms" role="tab" aria-selected="false" aria-controls="mode-panel" data-mode="sms"><span class="mode-num">02</span><span class="mode-copy"><strong>Уложиться в 160</strong><small>Сообщения с характером</small></span><span class="mode-icon">✉</span><span class="mode-arrow">↗</span></button>
+          <button class="mode" id="tab-tone" role="tab" aria-selected="false" aria-controls="mode-panel" data-mode="tone"><span class="mode-num">03</span><span class="mode-copy"><strong>Узнать с первой ноты</strong><small>Легендарный Nokia Tune</small></span><span class="mode-icon">♫</span><span class="mode-arrow">↗</span></button>
+        </div>
+        <div class="mode-panel" id="mode-panel" role="tabpanel" aria-labelledby="tab-snake">
+          <div id="snake-panel"><div class="panel-top"><span class="status"><i></i><span id="game-status">ГОТОВЫ К ИГРЕ</span></span><span class="record">РЕКОРД <b id="record">000</b></span></div><h2>Начиналось с одного пикселя.</h2><p>Собирайте еду, растите и не врезайтесь.<br>Всё просто. Пока не попробуете.</p><button id="play-snake" class="primary">Начать игру <span>↗</span></button><div class="help"><span class="arrow-key">↑</span><span class="arrow-key">←</span><span class="arrow-key">↓</span><span class="arrow-key">→</span><span>или 2, 4, 6, 8 на телефоне</span></div></div>
+          <div id="sms-panel" hidden><div class="panel-top"><span class="status"><i></i> НОВОЕ СООБЩЕНИЕ</span><span class="record" id="sms-count">0 / 160</span></div><h2>Больше смысла. Меньше букв.</h2><label class="field-label" for="sms-text">КОМУ: СТАРОМУ ДРУГУ</label><textarea id="sms-text" maxlength="160" placeholder="Привет! Встретимся у подъезда?" aria-label="Текст SMS"></textarea><button id="send-sms" class="primary">Отправить SMS <span>↗</span></button><div class="help" id="sms-help" aria-live="polite">Пишите здесь или кнопками телефона.</div></div>
+          <div id="tone-panel" hidden><div class="panel-top"><span class="status"><i></i><span id="tone-status">NOKIA TUNE</span></span><span class="record">МОНО / 13 НОТ</span></div><h2>Мелодия целого поколения.</h2><p>Знакомые ноты. Пиксельный ритм.<br>Звук, который всегда был с нами.</p><button id="play-tone" class="primary">Включить рингтон <span>♪</span></button><label class="volume-label" for="volume">ГРОМКОСТЬ <input id="volume" type="range" min="0" max="100" value="35"><span id="volume-value">35%</span></label></div>
+        </div>
+        <div class="side-note"><span>✳</span><p>Можно нажимать прямо на кнопки телефона.<br>Да, почти как тогда.</p></div>
+      </div>
+    </section>
+    <footer><span>ЛЕГЕНДА В ВАШЕМ БРАУЗЕРЕ.</span><span>БЕЗ СЕТИ. БЕЗ СПЕШКИ. <span class="footer-heart">♥</span></span><span>DESIGNED TO RECONNECT ↗</span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id='app' class='app-shell'>
+  <header class='masthead'>
+    <a class='brand-lockup' href='#app' aria-label='Nokia 3310 — начало'>
+      <span class='brand-symbol' aria-hidden='true'>⌁</span>
+      <span class='brand-copy'><strong>NOKIA</strong><small>3310 / REPLAY</small></span>
+    </a>
+    <p class='edition'>ИНТЕРАКТИВНАЯ МОДЕЛЬ <span>•</span> 01</p>
+  </header>
+
+  <section class='hero' aria-labelledby='hero-title'>
+    <div class='intro'>
+      <p class='eyebrow'><span class='eyebrow-dot'></span> РЕТРО / НАСТОЯЩЕЕ</p>
+      <h1 id='hero-title'>Нажми.<br><em>И вспомни.</em></h1>
+      <p class='intro-copy'>Знакомая форма, пиксельный экран и три режима, которые не требуют инструкции.</p>
+      <div class='feature-stack' aria-label='Выбрать режим'>
+        <button class='feature-link' data-open='snake'><span class='feature-number'>01</span><span class='feature-text'><strong>Змейка</strong><small>игра на кнопках</small></span><span class='feature-arrow' aria-hidden='true'>↗</span></button>
+        <button class='feature-link' data-open='sms'><span class='feature-number'>02</span><span class='feature-text'><strong>Сообщение</strong><small>составить SMS</small></span><span class='feature-arrow' aria-hidden='true'>↗</span></button>
+        <button class='feature-link' data-open='ringtone'><span class='feature-number'>03</span><span class='feature-text'><strong>Рингтон</strong><small>пиксельный визуализатор</small></span><span class='feature-arrow' aria-hidden='true'>↗</span></button>
+      </div>
+      <p class='intro-hint'><span>↘</span> Выберите режим или нажмите MENU на телефоне</p>
+    </div>
+
+    <div class='phone-scene'>
+      <div class='scene-ring ring-a' aria-hidden='true'></div>
+      <div class='scene-ring ring-b' aria-hidden='true'></div>
+      <div class='phone-shadow' aria-hidden='true'></div>
+      <div class='phone-shell' aria-label='Интерактивная модель телефона Nokia 3310'>
+        <div class='phone-top'>
+          <div class='speaker' aria-hidden='true'><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class='phone-brand'>NOKIA</div>
+          <div class='phone-model'>3310</div>
+        </div>
+        <div class='screen-bezel'>
+          <div class='screen' id='screen' role='region' aria-live='polite' aria-label='Экран телефона'>
+            <div class='boot-screen'><span class='boot-logo'>NOKIA</span><span>ЗАГРУЗКА...</span></div>
+          </div>
+        </div>
+        <div class='phone-controls'>
+          <div class='softbar' aria-label='Софт-клавиши'>
+            <button class='soft-key' id='soft-left' data-action='soft-left'><span id='soft-left-label'>МЕНЮ</span></button>
+            <button class='soft-key' id='soft-right' data-action='soft-right'><span id='soft-right-label'>РИНГТОН</span></button>
+          </div>
+          <div class='command-row'>
+            <button class='call-key' data-action='call' aria-label='Открыть сообщения'><span aria-hidden='true'>●</span><small>ОТВЕТ</small></button>
+            <div class='nav-cluster' aria-label='Кнопки навигации'>
+              <button class='nav-key nav-up' data-action='up' aria-label='Вверх'>▲</button>
+              <button class='nav-key nav-left' data-action='left' aria-label='Влево'>◀</button>
+              <button class='nav-key nav-select' data-action='select' aria-label='ОК'>OK</button>
+              <button class='nav-key nav-right' data-action='right' aria-label='Вправо'>▶</button>
+              <button class='nav-key nav-down' data-action='down' aria-label='Вниз'>▼</button>
+            </div>
+            <button class='end-key' data-action='end' aria-label='Назад'><span aria-hidden='true'>■</span><small>НАЗАД</small></button>
+          </div>
+          <div class='keypad' aria-label='Цифровая клавиатура'>
+            <button class='digit-key' data-action='key' data-key='1'><span>1</span><small>.,?!</small></button>
+            <button class='digit-key' data-action='key' data-key='2'><span>2</span><small>ABC</small></button>
+            <button class='digit-key' data-action='key' data-key='3'><span>3</span><small>DEF</small></button>
+            <button class='digit-key' data-action='key' data-key='4'><span>4</span><small>GHI</small></button>
+            <button class='digit-key' data-action='key' data-key='5'><span>5</span><small>JKL</small></button>
+            <button class='digit-key' data-action='key' data-key='6'><span>6</span><small>MNO</small></button>
+            <button class='digit-key' data-action='key' data-key='7'><span>7</span><small>PQRS</small></button>
+            <button class='digit-key' data-action='key' data-key='8'><span>8</span><small>TUV</small></button>
+            <button class='digit-key' data-action='key' data-key='9'><span>9</span><small>WXYZ</small></button>
+            <button class='digit-key symbol-key' data-action='key' data-key='*'><span>*</span><small>ТОЧКА</small></button>
+            <button class='digit-key' data-action='key' data-key='0'><span>0</span><small>ПРОБЕЛ</small></button>
+            <button class='digit-key symbol-key' data-action='key' data-key='#'><span>#</span><small>ЗНАК</small></button>
+          </div>
+          <div class='phone-caption'><span>3310</span><span class='caption-divider'>•</span><span>НАЖМИ И ИГРАЙ</span></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class='side-note' aria-label='О режимах'>
+      <p class='side-kicker'>ОДИН ТЕЛЕФОН</p>
+      <div class='side-item'><span>01</span><p><strong>Играй</strong><br>Проведи змейку по экрану.</p></div>
+      <div class='side-item'><span>02</span><p><strong>Пиши</strong><br>Набери своё короткое сообщение.</p></div>
+      <div class='side-item'><span>03</span><p><strong>Слушай глазами</strong><br>Запусти движение рингтон-волны.</p></div>
+      <div class='side-stamp'><span>KEYPAD</span><strong>EDITION</strong><i aria-hidden='true'>✳</i></div>
+    </aside>
+  </section>
+
+  <footer class='page-footer'><span>3310 / REPLAY</span><p>Стрелки — навигация · OK — выбор · красная клавиша — назад</p><span class='footer-status'><i></i> ГОТОВ К РАБОТЕ</span></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#162638">
+  <title>Nokia 3310 — pocket classic</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app" aria-label="Винтажный Nokia 3310">
+    <section class="intro" aria-label="Описание телефона">
+      <p class="eyebrow">NOKIA / 3310</p>
+      <h1>Маленький телефон.<br><em>Большие воспоминания.</em></h1>
+      <p class="intro-copy">Карманная классика снова на связи: сыграйте партию в «Змейку», напишите SMS или включите тот самый рингтон.</p>
+      <div class="feature-list">
+        <span><i>01</i> Пиксельный экран</span>
+        <span><i>02</i> Игры и сообщения</span>
+        <span><i>03</i> Рингтон 1999</span>
+      </div>
+    </section>
+
+    <section class="phone-wrap" aria-label="Телефон Nokia 3310">
+      <div class="phone-shadow"></div>
+      <div class="phone">
+        <div class="brand">NOKIA</div>
+        <div class="speaker" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        <div class="screen-bezel">
+          <div class="lcd" id="lcd" tabindex="0">
+            <div class="status-row"><span id="signal">▂▄▆</span><span id="network">NOKIA</span><span id="clock">12:00</span><span class="battery"><i id="battery-level"></i></span></div>
+            <div class="lcd-content" id="screen-content"></div>
+            <div class="soft-row"><button id="soft-left" type="button">Меню</button><button id="soft-right" type="button">Имена</button></div>
+          </div>
+        </div>
+        <div class="keypad" aria-label="Клавиатура телефона">
+          <div class="function-row"><button class="key soft-key" data-key="back" aria-label="Назад">◀</button><button class="key select-key" data-key="select" aria-label="Выбрать">OK</button><button class="key soft-key" data-key="home" aria-label="Домой">▶</button></div>
+          <div class="nav-cluster">
+            <button class="nav-key nav-up" data-key="up" aria-label="Вверх">▲</button>
+            <button class="nav-key nav-left" data-key="left" aria-label="Влево">◀</button>
+            <button class="nav-key nav-center" data-key="select" aria-label="Выбрать">●</button>
+            <button class="nav-key nav-right" data-key="right" aria-label="Вправо">▶</button>
+            <button class="nav-key nav-down" data-key="down" aria-label="Вниз">▼</button>
+          </div>
+          <div class="number-grid">
+            <button class="num-key" data-number="1"><strong>1</strong><small>.,?!</small></button>
+            <button class="num-key" data-number="2"><strong>2</strong><small>ABC</small></button>
+            <button class="num-key" data-number="3"><strong>3</strong><small>DEF</small></button>
+            <button class="num-key" data-number="4"><strong>4</strong><small>GHI</small></button>
+            <button class="num-key" data-number="5"><strong>5</strong><small>JKL</small></button>
+            <button class="num-key" data-number="6"><strong>6</strong><small>MNO</small></button>
+            <button class="num-key" data-number="7"><strong>7</strong><small>PQRS</small></button>
+            <button class="num-key" data-number="8"><strong>8</strong><small>TUV</small></button>
+            <button class="num-key" data-number="9"><strong>9</strong><small>WXYZ</small></button>
+            <button class="num-key" data-number="*"><strong>*</strong><small>+</small></button>
+            <button class="num-key" data-number="0"><strong>0</strong><small>пробел</small></button>
+            <button class="num-key" data-number="#"><strong>#</strong><small>режим</small></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="hint-card">
+      <div class="hint-icon">⌁</div>
+      <div><strong>Управление</strong><p>Кнопки телефона или стрелки клавиатуры · <kbd>Enter</kbd> — выбор · <kbd>Esc</kbd> — назад</p></div>
+    </aside>
+  </main>
+</body>
+</html>

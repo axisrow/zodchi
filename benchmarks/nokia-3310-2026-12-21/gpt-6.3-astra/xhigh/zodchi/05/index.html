@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id='app'>
+    <div class='device' id='device'>
+      <svg class='phone' viewBox='0 0 360 776' xmlns='http://www.w3.org/2000/svg' aria-label='Телефон Nokia 3310'>
+        <defs>
+          <linearGradient id='edge' x2='1' y2='.18'>
+            <stop stop-color='#111829'/><stop offset='.025' stop-color='#50617e'/><stop offset='.07' stop-color='#18233b'/><stop offset='.46' stop-color='#25314b'/><stop offset='.91' stop-color='#10182a'/><stop offset='.975' stop-color='#293753'/><stop offset='1' stop-color='#080d17'/>
+          </linearGradient>
+          <linearGradient id='blue' x1='.02' y1='0' x2='.9' y2='1'>
+            <stop stop-color='#53678b'/><stop offset='.16' stop-color='#344970'/><stop offset='.45' stop-color='#263b62'/><stop offset='.75' stop-color='#223454'/><stop offset='1' stop-color='#131e35'/>
+          </linearGradient>
+          <linearGradient id='sides'>
+            <stop stop-color='#070e21' stop-opacity='.9'/><stop offset='.036' stop-color='#96add6' stop-opacity='.22'/><stop offset='.095' stop-color='#96add6' stop-opacity='0'/><stop offset='.74' stop-color='#02071b' stop-opacity='0'/><stop offset='.94' stop-color='#02071b' stop-opacity='.28'/><stop offset='.985' stop-color='#8ba3c9' stop-opacity='.13'/><stop offset='1' stop-color='#02071b' stop-opacity='.85'/>
+          </linearGradient>
+          <linearGradient id='rim' x2='0' y2='1'>
+            <stop stop-color='#9aacc8'/><stop offset='.1' stop-color='#344663'/><stop offset='.5' stop-color='#536888'/><stop offset='.95' stop-color='#192238'/><stop offset='1' stop-color='#42516d'/>
+          </linearGradient>
+          <linearGradient id='silver' x1='0' y1='.3' x2='1' y2='.55'>
+            <stop stop-color='#707e92'/><stop offset='.04' stop-color='#bdc6d1'/><stop offset='.12' stop-color='#e0e5e9'/><stop offset='.43' stop-color='#c8cfd8'/><stop offset='.73' stop-color='#acb6c4'/><stop offset='.92' stop-color='#9ba6b7'/><stop offset='.975' stop-color='#bdc4d0'/><stop offset='1' stop-color='#66738a'/>
+          </linearGradient>
+          <linearGradient id='metal' x2='.2' y2='1'>
+            <stop stop-color='#fff' stop-opacity='.5'/><stop offset='.35' stop-color='#fff' stop-opacity='0'/><stop offset='.85' stop-color='#24334e' stop-opacity='.1'/><stop offset='1' stop-color='#1a2945' stop-opacity='.3'/>
+          </linearGradient>
+          <linearGradient id='glassRim' x2='0' y2='1'>
+            <stop stop-color='#4a5666'/><stop offset='.12' stop-color='#7d8794'/><stop offset='.88' stop-color='#afb8c3'/><stop offset='1' stop-color='#f9fbfd'/>
+          </linearGradient>
+          <linearGradient id='lcd' x1='.1' y1='0' x2='.8' y2='1'>
+            <stop stop-color='#a0b86a'/><stop offset='.28' stop-color='#bfd781'/><stop offset='.73' stop-color='#b6ce78'/><stop offset='1' stop-color='#a1b86a'/>
+          </linearGradient>
+          <linearGradient id='well' x2='0' y2='1'>
+            <stop stop-color='#070c19'/><stop offset='.57' stop-color='#0c1529'/><stop offset='1' stop-color='#6b7e9d'/>
+          </linearGradient>
+          <linearGradient id='keySide' x2='.15' y2='1'>
+            <stop stop-color='#c6ccd6'/><stop offset='.55' stop-color='#929bad'/><stop offset='.93' stop-color='#677184'/><stop offset='1' stop-color='#49556c'/>
+          </linearGradient>
+          <linearGradient id='keyFace' x1='.18' y1='0' x2='.65' y2='1'>
+            <stop stop-color='#fcfdfe'/><stop offset='.16' stop-color='#e6eaf0'/><stop offset='.62' stop-color='#cdd4df'/><stop offset='.93' stop-color='#b3bdcc'/><stop offset='1' stop-color='#9ca9bb'/>
+          </linearGradient>
+          <linearGradient id='keyStroke' x2='.15' y2='1'>
+            <stop stop-color='#fff'/><stop offset='.5' stop-color='#d8dfe9'/><stop offset='1' stop-color='#9ca8b9'/>
+          </linearGradient>
+          <linearGradient id='plaque' x2='.12' y2='1'>
+            <stop stop-color='#475b7d'/><stop offset='.25' stop-color='#243958'/><stop offset='1' stop-color='#192a49'/>
+          </linearGradient>
+          <filter id='grain' x='0' y='0' width='100%' height='100%'>
+            <feTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/>
+          </filter>
+          <filter id='soft' x='-25%' y='-25%' width='150%' height='150%'><feGaussianBlur stdDeviation='3.7'/></filter>
+          <filter id='keyShadow' x='-35%' y='-50%' width='170%' height='220%'><feGaussianBlur stdDeviation='2.1'/></filter>
+          <path id='shell' d='M180 5C267 5 314 13 336 46C352 71 355 135 355 193C355 270 348 319 344 374C340 435 341 504 337 576C333 650 331 693 325 715C315 755 263 772 180 772C97 772 45 755 35 715C29 693 27 650 23 576C19 504 20 435 16 374C12 319 5 270 5 193C5 135 8 71 24 46C46 13 93 5 180 5Z'/>
+          <path id='surround' d='M180 76C113 76 65 79 46 95C27 111 23 157 23 211C23 263 25 297 35 309C46 324 72 323 94 339C114 353 117 393 180 397C243 393 246 353 266 339C288 323 314 324 325 309C335 297 337 263 337 211C337 157 333 111 314 95C295 79 247 76 180 76Z'/>
+          <path id='centerKey' d='M-41 -11C-39 -21 -20 -23 0 -23C20 -23 39 -21 41 -11C44 0 39 15 28 20C18 24 -18 24 -28 20C-39 15 -44 0 -41 -11Z'/>
+          <path id='sideKey' d='M-40 -9C-41 -20 -32 -24 -15 -23C7 -23 30 -18 37 -9C43 -1 39 15 29 20C18 25 -14 22 -28 15C-36 11 -39 2 -40 -9Z'/>
+          <path id='menuKey' d='M-64 -9C-63 -23 -40 -27 0 -27C40 -27 63 -23 64 -9C66 6 39 28 0 28C-39 28 -66 6 -64 -9Z'/>
+          <path id='functionKey' d='M-47 -4C-47 -16 -31 -20 -9 -19C22 -18 48 -9 48 4C48 17 28 21 3 19C-25 17 -47 10 -47 -4Z'/>
+          <clipPath id='displayClip'><rect x='42' y='128' width='276' height='165' rx='8'/></clipPath>
+        </defs>
+        <rect x='148' y='1' width='64' height='13' rx='6' fill='#111a2b' stroke='#4c5870'/>
+        <use href='#shell' fill='url(#edge)' stroke='#080d19' stroke-width='2'/>
+        <use href='#shell' transform='translate(3.6 4.65) scale(.98 .988)' fill='#10192b' stroke='url(#rim)' stroke-width='1.5'/>
+        <use href='#shell' transform='translate(7.2 9.3) scale(.96 .976)' fill='url(#blue)' stroke='url(#rim)' stroke-width='2'/>
+        <use href='#shell' transform='translate(7.2 9.3) scale(.96 .976)' fill='url(#sides)'/>
+        <path d='M25 92Q31 40 77 28Q122 15 197 18' stroke='#bbcae5' stroke-opacity='.3' fill='none' stroke-width='2.5' stroke-linecap='round'/>
+        <path d='M42 700C49 744 112 757 180 757C248 757 311 744 318 700' stroke='#101a2d' stroke-opacity='.55' stroke-width='2' fill='none'/>
+        <path d='M51 719C71 748 132 753 180 753C228 753 283 748 307 719' fill='none' stroke='#687e9f' stroke-opacity='.25'/>
+        <g id='speaker'></g>
+        <use href='#surround' transform='translate(0 3)' fill='#0b152a' stroke='#122039' stroke-width='5'/>
+        <use href='#surround' fill='url(#silver)' stroke='#65748c' stroke-width='1.5'/>
+        <use href='#surround' fill='url(#metal)' stroke='#e9eef4' stroke-opacity='.75' stroke-width='1.2'/>
+        <path d='M32 179Q32 109 64 97Q87 87 125 86' fill='none' stroke='#fff' stroke-opacity='.44' stroke-width='2.4' stroke-linecap='round'/>
+        <path d='M104 72Q104 65 114 64Q180 58 246 64Q256 65 256 72L253 100Q252 111 241 112Q180 116 119 112Q108 111 107 100Z' fill='#6e7c91' stroke='#d9e0e9' stroke-width='1.5'/>
+        <path d='M106 71Q106 66 116 65Q180 60 244 65Q254 66 254 71L251 99Q250 108 240 109Q180 113 120 109Q110 108 109 99Z' fill='url(#plaque)' stroke='#182b48' stroke-width='1.5'/>
+        <g transform='translate(120 77) scale(1 .94)' fill='#f7f9ff' fill-rule='evenodd'>
+          <path d='M0 22V0H10L21 15V0H27V22H17L6 7V22ZM36 0H49Q55 0 55 6V16Q55 22 49 22H36Q30 22 30 16V6Q30 0 36 0ZM38 5Q36 5 36 7V15Q36 17 38 17H47Q49 17 49 15V7Q49 5 47 5ZM58 0H65V9L75 0H84L72 10L85 22H75L65 12V22H58ZM86 0H93V22H86ZM94 22L103 0H111L120 22H113L111.5 18H102L100.5 22ZM104 13H110L107 5Z'/>
+        </g>
+        <rect x='35' y='121' width='290' height='181' rx='15' fill='url(#glassRim)'/>
+        <rect x='38' y='124' width='284' height='173' rx='11' fill='#202d33' stroke='#3b4754' stroke-width='1.5'/>
+        <rect x='42' y='128' width='276' height='165' rx='8' fill='url(#lcd)'/>
+        <g clip-path='url(#displayClip)'>
+          <rect x='42' y='128' width='276' height='165' rx='7' fill='none' stroke='#26351c' stroke-opacity='.77' stroke-width='10' filter='url(#soft)'/>
+          <path d='M42 128H318V140Q172 126 42 150Z' fill='#27351b' opacity='.07'/>
+        </g>
+        <path d='M51 304Q180 310 309 304' stroke='#fff' stroke-opacity='.38' stroke-width='1.2' fill='none'/>
+        <use href='#shell' transform='translate(7.2 9.3) scale(.96 .976)' filter='url(#grain)' opacity='.055' pointer-events='none'/>
+        <g id='keys'></g>
+        <ellipse cx='180' cy='731' rx='6' ry='3.9' fill='#637492' opacity='.6'/>
+        <ellipse cx='180' cy='730' rx='5.4' ry='3.4' fill='#080e1a'/>
+        <path d='M176 729Q180 727 184 729' fill='none' stroke='#030610' stroke-width='1.2'/>
+      </svg>
+      <canvas id='lcd' width='504' height='288' aria-label='Пиксельный экран Nokia'></canvas>
+    </div>
+    <div class='panel'>
+      <header class='brand'>
+        <div class='eyebrow'><i class='signal' aria-hidden='true'><i></i><i></i><i></i><i></i><i></i></i>Эмулятор телефона</div>
+        <h1 aria-label='Nokia 3310'>
+          <svg class='wordmark' viewBox='0 0 234 68' aria-hidden='true' fill='currentColor' fill-rule='evenodd'>
+            <path d='M0 65V2H14L41 42V2H55V65H41L14 25V65ZM86.5 16C101.8 16 112 26.4 112 41.5S101.8 67 86.5 67S61 56.6 61 41.5S71.2 16 86.5 16ZM86.5 27.5C79 27.5 74.7 33 74.7 41.5S79 55.5 86.5 55.5S98.3 50 98.3 41.5S94 27.5 86.5 27.5ZM118 65V1H131.5V37L148 17.5H164L145 38.5L165 65H148.5L136 47.5L131.5 52V65ZM169 17.5H182.5V65H169ZM175.7 .3A7.6 7.6 0 1 1 175.7 15.5A7.6 7.6 0 1 1 175.7 .3ZM189.5 32C190.7 21.7 199.4 16 211.6 16C225 16 232.5 22.2 232.5 34V65H220V59.4C217 64.2 211.9 66.7 205.1 66.7C194.6 66.7 188 61.2 188 52.3C188 43 194.5 38.7 206 37L219.2 35.1V33.5C219.2 28.5 216.4 26 211.3 26C206.3 26 203.3 28.2 202.6 32ZM219.2 43.5L209 45.3C203.9 46 201.5 48.1 201.5 51.4C201.5 54.9 204.4 56.8 208.5 56.8C214.9 56.8 219.2 52.6 219.2 46.7Z'/>
+          </svg>
+          <span id='model' aria-hidden='true'></span>
+        </h1>
+      </header>
+      <nav class='tabs' aria-label='Режим телефона'>
+        <button data-tab='snake' class='active' aria-pressed='true'><span data-icon='snake'></span>Змейка</button>
+        <button data-tab='sms' aria-pressed='false'><span data-icon='mail'></span>SMS</button>
+        <button data-tab='ring' aria-pressed='false'><span data-icon='music'></span>Рингтон</button>
+      </nav>
+      <section class='controls' aria-label='Управление'>
+        <div class='stats data' data-mode='snake'>
+          <div class='stat'><span class='label'>Счёт</span><output id='score' class='digits' aria-label='Счёт: 0'></output></div>
+          <div class='divider'></div>
+          <div class='stat'><span class='label'>Рекорд</span><output id='best' class='digits' aria-label='Рекорд: 0'></output></div>
+          <div class='divider'></div>
+          <div class='stat speed'><span class='label'>Скорость</span><div class='stepper'><button class='small' id='slower' aria-label='Уменьшить скорость' data-icon='minus'></button><output id='speed' class='digits'></output><button class='small' id='faster' aria-label='Увеличить скорость' data-icon='plus'></button></div></div>
+        </div>
+        <div class='compose data' data-mode='sms' hidden>
+          <textarea id='message' maxlength='160' placeholder='Текст сообщения…' aria-label='Текст SMS' rows='3' spellcheck='false'></textarea>
+          <div class='counter'><span id='language'>АБВ</span><span id='count'>0 / 160</span></div>
+        </div>
+        <div class='player data' data-mode='ring' hidden>
+          <div class='track'><strong>Nokia Tune</strong><span id='time'>0:00 / 0:04</span></div>
+          <div class='wave'><div id='bars' aria-hidden='true'></div><input id='seek' type='range' min='0' max='4' step='.01' value='0' aria-label='Позиция рингтона'></div>
+        </div>
+        <div class='actions'>
+          <button class='primary' id='action'></button>
+          <button class='secondary' id='extra'></button>
+          <button class='secondary' id='sound'></button>
+        </div>
+        <div class='help keyboard-help' data-mode='snake'>
+          <span class='hint'><span class='arrows'><kbd data-icon='left'></kbd><kbd data-icon='up'></kbd><kbd data-icon='down'></kbd><kbd data-icon='right'></kbd></span>Движение</span>
+          <span class='hint'><kbd>Пробел</kbd>Пауза</span>
+        </div>
+        <div class='help touch-help' data-mode='snake'><span class='hint'><span class='arrows'><kbd>2</kbd><kbd>4</kbd><kbd>6</kbd><kbd>8</kbd></span>или свайп для движения</span></div>
+        <div class='help sms-help' data-mode='sms' hidden><span class='hint'><kbd>#</kbd>Язык</span><span class='hint'><kbd>0</kbd>Пробел</span><span class='hint'><kbd>C</kbd>Стереть</span></div>
+        <div class='help volume' data-mode='ring' hidden><span data-icon='quiet'></span><input id='volume' aria-label='Громкость' type='range' min='0' max='100' value='65'><span id='percent'>65%</span></div>
+        <div id='status' role='status' aria-live='polite'></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

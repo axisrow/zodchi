@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="header"><a class="wordmark" href="./" aria-label="Nokia — главная">NOKIA<span>Connecting people.</span></a><span class="collection">ЦИФРОВАЯ КОЛЛЕКЦИЯ / 01</span><button class="sound-toggle" id="soundToggle" aria-pressed="true">♪ <span>Звук включён</span></button></header>
+    <main id="app">
+      <section class="intro">
+        <div class="eyebrow"><span></span> ЗНАКОМЫЙ ДО КАЖДОЙ КНОПКИ</div>
+        <h1>Меньше шума.<br>Больше <em>ностальгии.</em></h1>
+        <p class="description">Тот самый Nokia 3310. Пиксельный экран,<br class="desktop-break"> любимая «Змейка» и мелодия, которую<br class="desktop-break"> невозможно забыть. Всё снова в ваших руках.</p>
+        <nav class="experiences" aria-label="Возможности телефона">
+          <button class="experience active" data-mode="snake" aria-pressed="true"><span class="experience-icon">▦</span><span class="experience-copy"><strong>Ещё одну партию</strong><small>Змейка · побей свой рекорд</small></span><span class="experience-arrow">↗</span></button>
+          <button class="experience" data-mode="sms" aria-pressed="false"><span class="experience-icon">▤</span><span class="experience-copy"><strong>Скажи в 160 символах</strong><small>SMS · слова, которые важны</small></span><span class="experience-arrow">↗</span></button>
+          <button class="experience" data-mode="ring" aria-pressed="false"><span class="experience-icon">♫</span><span class="experience-copy"><strong>Узнаешь с первой ноты</strong><small>Nokia Tune · визуализатор</small></span><span class="experience-arrow">↗</span></button>
+        </nav>
+        <div class="interaction-note"><span>↖</span> Это не просто картинка. Нажимайте на кнопки.</div>
+      </section>
+      <section class="showcase" aria-label="Интерактивный Nokia 3310">
+        <span class="giant-number" aria-hidden="true">3310</span><div class="orbit" aria-hidden="true"></div>
+        <div class="model-label">NOKIA <b>3310</b><span>ПРОСТО. ЗНАКОМО. НАВСЕГДА.</span></div>
+        <div class="phone">
+          <div class="phone-top"><span class="speaker"></span><span class="speaker"></span><span class="speaker"></span></div>
+          <div class="screen-surround"><div class="phone-logo">NOKIA</div>
+            <div class="lcd">
+              <div class="lcd-status"><span class="signal" aria-label="Сигнал">▂▄▆█</span><span id="screenClock">12:00</span><span class="battery" aria-label="Батарея заряжена"></span></div>
+              <div class="lcd-title"><span id="screenTitle">Змейка</span><span id="screenMeta">000</span></div>
+              <div class="screen-content" id="screenContent"></div>
+              <div class="lcd-soft"><span id="softLeft">Играть</span><span id="softRight">Меню</span></div>
+            </div>
+          </div>
+          <div class="control-deck"><button class="soft-key call-key" id="leftSoft" aria-label="Левая экранная кнопка">━</button><button class="navi-key" id="navi" aria-label="Выбрать / играть / пауза">Navi<span>—</span></button><button class="soft-key end-key" id="rightSoft" aria-label="Назад / меню">⌁</button></div>
+          <div class="scroll-keys"><button id="upKey" aria-label="Вверх">▴</button><button id="downKey" aria-label="Вниз">▾</button></div>
+          <div class="keypad" aria-label="Клавиатура телефона">
+            <button data-key="1"><b>1</b><small>· ·</small></button><button data-key="2"><b>2</b><small>абвг</small></button><button data-key="3"><b>3</b><small>дежз</small></button>
+            <button data-key="4"><b>4</b><small>ийкл</small></button><button data-key="5"><b>5</b><small>мноп</small></button><button data-key="6"><b>6</b><small>рсту</small></button>
+            <button data-key="7"><b>7</b><small>фхцч</small></button><button data-key="8"><b>8</b><small>шщъы</small></button><button data-key="9"><b>9</b><small>ьэюя</small></button>
+            <button data-key="*"><b>＊</b><small>режим</small></button><button data-key="0"><b>0</b><small>пробел</small></button><button data-key="#"><b>#</b><small>стереть</small></button>
+          </div><div class="phone-bottom"></div>
+        </div>
+        <div class="floating-tag"><span class="live-dot"></span> НИКАКИХ УВЕДОМЛЕНИЙ.<br><b>ТОЛЬКО ВЫ И МОМЕНТ.</b></div>
+      </section>
+    </main>
+    <footer><span><span class="footer-dot"></span> МАЛЕНЬКИЙ ЭКРАН. БОЛЬШИЕ ВОСПОМИНАНИЯ.</span><span class="keyboard-tip"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> управление <i></i><kbd>Enter</kbd> выбрать</span></footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>

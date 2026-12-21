@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eeeae2">
+  <title>Nokia 3310 — интерактивная классика</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Nokia 3310, на главную"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>RETRO<span class="brand-slash">/</span>LAB</a>
+      <div class="topbar-right"><span class="live-dot"></span> ИНТЕРАКТИВНЫЙ АРХИВ <span class="topbar-divider">/</span> 2000—2026</div>
+    </header>
+    <main class="workspace">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow"><span class="eyebrow-line"></span> ЛЕГЕНДА НА СВЯЗИ</div>
+        <h1 id="page-title">Nokia<br><em>3310<span class="period">.</span></em></h1>
+        <p class="lead">Телефон, который пережил всё. Вернитесь в 2000-й: сыграйте в «Змейку», наберите SMS и включите тот самый рингтон.</p>
+        <div class="intro-rule"></div>
+        <div class="section-label">ВЫБЕРИТЕ РЕЖИМ <span>01 — 04</span></div>
+        <nav class="mode-list" aria-label="Режимы телефона">
+          <button class="mode-item active" type="button" data-mode="home" aria-current="page"><span class="mode-number">01</span><span class="mode-name">Главная</span><span class="mode-arrow">↗</span></button>
+          <button class="mode-item" type="button" data-mode="snake"><span class="mode-number">02</span><span class="mode-name">Змейка</span><span class="mode-arrow">↗</span></button>
+          <button class="mode-item" type="button" data-mode="sms"><span class="mode-number">03</span><span class="mode-name">SMS</span><span class="mode-arrow">↗</span></button>
+          <button class="mode-item" type="button" data-mode="ringtone"><span class="mode-number">04</span><span class="mode-name">Рингтон</span><span class="mode-arrow">↗</span></button>
+        </nav>
+        <div class="intro-foot"><span class="pixel-snake" aria-hidden="true">▣ ▪ ▪ ▪</span><span>СОЗДАНО ДЛЯ НОСТАЛЬГИИ<br>И ВАШИХ БОЛЬШИХ ПАЛЬЦЕВ</span></div>
+      </section>
+
+      <section class="phone-stage" aria-label="Интерактивный телефон Nokia 3310">
+        <div class="stage-ring ring-one"></div><div class="stage-ring ring-two"></div>
+        <div class="stage-caption"><span>FIG. 01</span><span>НАЖИМАЙТЕ НА КНОПКИ ↘</span></div>
+        <div class="phone">
+          <div class="phone-top"><div class="earpiece"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="nokia-wordmark">NOKIA</div></div>
+          <div class="display-bezel"><div class="lcd">
+            <div class="lcd-status"><span class="signal-icon" aria-label="Сигнал: четыре деления"><i></i><i></i><i></i><i></i></span><span id="lcd-time">12:00</span><span class="battery-icon" aria-label="Батарея заряжена"><i></i></span></div>
+            <div class="lcd-view home-screen" data-screen="home"><div class="home-pixel-logo"><span>◀◀</span> NOKIA <span>▶▶</span></div><div class="home-name">3310</div><div class="home-message">Соединяем с 2000-м...</div><div class="home-icons"><span>☏</span><span>▤</span><span>♫</span></div></div>
+            <div class="lcd-view snake-screen" data-screen="snake" hidden><div class="lcd-title-row"><span>ЗМЕЙКА II</span><span>СЧЁТ <strong id="screen-score">000</strong></span></div><div class="game-wrap"><canvas id="snake-canvas" width="228" height="156" aria-label="Игровое поле Змейки"></canvas><div class="game-overlay" id="game-overlay"><strong>ЗМЕЙКА II</strong><span>НАЖМИТЕ СТАРТ</span></div></div></div>
+            <div class="lcd-view sms-screen" data-screen="sms" hidden><div class="lcd-title-row"><span>НОВОЕ SMS</span><span>✎</span></div><div class="screen-recipient">КОМУ: <span id="screen-recipient">НЕ УКАЗАН</span></div><div class="screen-message" id="screen-message">Ваше сообщение появится здесь</div><div class="screen-sms-counter"><span id="screen-sms-status">ЧЕРНОВИК</span><span id="screen-count">0/160</span></div></div>
+            <div class="lcd-view ringtone-screen" data-screen="ringtone" hidden><div class="lcd-title-row"><span>МЕЛОДИИ</span><span>♫</span></div><div class="ring-icon">♫</div><div class="ring-title">NOKIA TUNE</div><div class="screen-visualizer" id="screen-visualizer" aria-hidden="true"></div><div class="ring-note" id="ring-note">ГОТОВ К ВОСПРОИЗВЕДЕНИЮ</div></div>
+            <div class="lcd-softbar"><span id="soft-left">МЕНЮ</span><span id="soft-right">ИМЕНА</span></div>
+          </div></div>
+          <div class="phone-controls">
+            <div class="control-row"><button class="soft-key left-soft" type="button" id="left-soft" aria-label="Левая кнопка: выбрать"><span></span></button><div class="dpad" aria-label="Навигация"><button class="dpad-up" type="button" data-direction="up" aria-label="Вверх">▲</button><button class="dpad-left" type="button" data-direction="left" aria-label="Влево">◀</button><button class="dpad-center" type="button" id="center-key" aria-label="Выбрать">●</button><button class="dpad-right" type="button" data-direction="right" aria-label="Вправо">▶</button><button class="dpad-down" type="button" data-direction="down" aria-label="Вниз">▼</button></div><button class="soft-key right-soft" type="button" id="right-soft" aria-label="Правая кнопка: назад"><span></span></button></div>
+            <div class="call-row"><button class="call-key" type="button" id="call-key" aria-label="Позвонить или отправить">✆</button><button class="end-key" type="button" id="end-key" aria-label="Закончить или вернуться">✆</button></div>
+            <div class="keypad" aria-label="Клавиатура телефона">
+              <button type="button" data-key="1"><strong>1</strong><small>.,?!</small></button><button type="button" data-key="2"><strong>2</strong><small>АБВГ</small></button><button type="button" data-key="3"><strong>3</strong><small>ДЕЖЗ</small></button>
+              <button type="button" data-key="4"><strong>4</strong><small>ИЙКЛ</small></button><button type="button" data-key="5"><strong>5</strong><small>МНОП</small></button><button type="button" data-key="6"><strong>6</strong><small>РСТУ</small></button>
+              <button type="button" data-key="7"><strong>7</strong><small>ФХЦЧ</small></button><button type="button" data-key="8"><strong>8</strong><small>ШЩЪЫ</small></button><button type="button" data-key="9"><strong>9</strong><small>ЬЭЮЯ</small></button>
+              <button type="button" data-key="*"><strong>✱</strong><small>СТЕРЕТЬ</small></button><button type="button" data-key="0"><strong>0</strong><small>ПРОБЕЛ</small></button><button type="button" data-key="#"><strong>#</strong><small>♫</small></button>
+            </div>
+          </div><div class="phone-bottom"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="stage-bottom"><span>2000</span><span>НЕУБИВАЕМАЯ КЛАССИКА</span><span>2026</span></div>
+      </section>
+
+      <aside class="feature-panel" aria-live="polite">
+        <div class="panel-topline"><span>ПАНЕЛЬ УПРАВЛЕНИЯ</span><span class="panel-index" id="panel-index">01 / 04</span></div>
+        <section class="feature-view" data-panel="home"><div class="feature-icon home-feature-icon">⌁</div><div class="feature-kicker">ВАШ БИЛЕТ В ПРОШЛОЕ</div><h2>Снова на связи.</h2><p>Пиксельный экран, знакомые кнопки и три маленькие радости. Выберите режим и попробуйте всё сами.</p><div class="feature-facts"><div><span>01</span><strong>Змейка</strong><small>Рекорд начинается с одного яблока</small></div><div><span>02</span><strong>SMS</strong><small>160 символов на одну историю</small></div><div><span>03</span><strong>Рингтон</strong><small>Мелодия, которую знают все</small></div></div><button class="primary-button" type="button" data-go="snake">НАЧАТЬ СО ЗМЕЙКИ <span>↗</span></button></section>
+        <section class="feature-view" data-panel="snake" hidden><div class="feature-icon snake-feature-icon">▣</div><div class="feature-kicker">ИГРА № 01</div><h2>Змейка II.</h2><p>Собирайте точки и не дайте змейке столкнуться с собой или краем поля.</p><div class="score-board"><div><small>СЧЁТ</small><strong id="panel-score">000</strong></div><div><small>РЕКОРД</small><strong id="panel-best">000</strong></div></div><button class="primary-button" type="button" id="game-button">НАЧАТЬ ИГРУ <span>▶</span></button><div class="panel-tip"><span>УПРАВЛЕНИЕ</span><p>Стрелки на клавиатуре или кнопки телефона. Пробел — пауза. Кнопки 2, 4, 6, 8 тоже работают.</p></div></section>
+        <section class="feature-view" data-panel="sms" hidden><div class="feature-icon sms-feature-icon">▤</div><div class="feature-kicker">СООБЩЕНИЕ № 02</div><h2>Напишите SMS.</h2><p>Короткое сообщение иногда значит больше длинного разговора.</p><form id="sms-form" class="sms-form"><label for="sms-to">КОМУ</label><input id="sms-to" type="text" inputmode="tel" autocomplete="off" placeholder="Имя или номер" maxlength="24"><label for="sms-text">СООБЩЕНИЕ <span id="sms-limit">0 / 160</span></label><textarea id="sms-text" rows="5" maxlength="160" placeholder="Привет! Как дела? :)" spellcheck="true"></textarea><button class="primary-button" type="submit">ОТПРАВИТЬ <span>↗</span></button></form><div class="sms-feedback" id="sms-feedback" role="status">Кнопки телефона набирают текст по принципу старой клавиатуры.</div><div class="outbox" id="outbox" hidden><span>ПОСЛЕДНЕЕ ОТПРАВЛЕННОЕ</span><p id="outbox-text"></p></div></section>
+        <section class="feature-view" data-panel="ringtone" hidden><div class="feature-icon ring-feature-icon">♫</div><div class="feature-kicker">ЗВУК № 03</div><h2>Тот самый звук.</h2><p>Несколько нот из «Gran Vals», которые стали самым узнаваемым звонком эпохи.</p><div class="wave-card"><div class="wave-head"><span>NOKIA TUNE</span><span id="wave-time">00:00</span></div><div class="wave-bars" id="wave-bars" aria-hidden="true"></div><div class="wave-progress"><span id="wave-progress"></span></div></div><button class="primary-button" type="button" id="ring-button">ВОСПРОИЗВЕСТИ <span>▶</span></button><label class="volume-label" for="volume">ГРОМКОСТЬ <span id="volume-value">35%</span></label><input id="volume" class="volume-slider" type="range" min="0" max="100" value="35"><div class="panel-tip"><span>ПОДСКАЗКА</span><p>Нажмите # на телефоне, чтобы включить или остановить мелодию.</p></div></section>
+        <div class="panel-footer"><span class="footer-dot"></span> СДЕЛАНО С ЛЮБОВЬЮ К МЕЛОЧАМ</div>
+      </aside>
+    </main>
+    <footer class="site-footer"><span>© 2026 RETRO/LAB</span><span>ОДИН ТЕЛЕФОН. ТЫСЯЧА ВОСПОМИНАНИЙ.</span><span>РУССКИЙ / RU</span></footer>
+  </div>
+</body>
+</html>

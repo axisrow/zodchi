@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0ede4">
+  <meta name="description" content="Интерактивная Nokia 3310: Змейка, SMS и классический рингтон.">
+  <title>Nokia 3310 — снова на связи</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Nokia 3310, на главную"><span class="brand-mark">N<span>·</span></span><span class="brand-copy">ЦИФРОВАЯ<br>НОСТАЛЬГИЯ</span></a>
+      <div class="topbar-center">ИНТЕРАКТИВНЫЙ ЭКСПОНАТ <span>№ 3310</span></div>
+      <div class="topbar-right"><span class="live-dot"></span> НА СВЯЗИ С 2000 ГОДА</div>
+    </header>
+    <main id="home" class="main-layout">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow"><span class="eyebrow-line"></span> ЛЕГЕНДА В ВАШИХ РУКАХ</div>
+        <h1 id="page-title">Нажмите<br><em>на ностальгию.</em></h1>
+        <p class="lead">Знакомый щелчок клавиш, любимая мелодия и ещё один рекорд в «Змейке». Всё как тогда — прямо в браузере.</p>
+        <div class="intro-meta"><span>01 / 03</span><span class="meta-rule"></span><span>МАЛЕНЬКАЯ МАШИНА ВРЕМЕНИ</span></div>
+      </section>
+      <section class="phone-stage" aria-label="Интерактивный телефон Nokia 3310">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="stage-label stage-label-top">2000 <span>↘</span></div>
+        <div class="stage-label stage-label-bottom">НЕРАЗРЯЖАЕМАЯ КЛАССИКА <span>✳</span></div>
+        <div class="phone" id="phone">
+          <div class="phone-top-sheen"></div>
+          <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="phone-wordmark">NOKIA</div>
+          <div class="screen-bezel"><div class="screen-glass"><div id="screen" class="screen" aria-live="polite"></div></div></div>
+          <div class="phone-controls">
+            <div class="function-row">
+              <button class="phone-key soft-key left-soft" data-action="left" aria-label="Левая клавиша, меню"><span class="soft-glyph"></span></button>
+              <button class="phone-key nav-up" data-action="up" aria-label="Вверх">▲</button>
+              <button class="phone-key soft-key right-soft" data-action="back" aria-label="Правая клавиша, назад"><span class="soft-glyph"></span></button>
+            </div>
+            <div class="navigation-row">
+              <button class="phone-key call-key" data-action="call" aria-label="Вызов или отправить">✆</button>
+              <button class="phone-key nav-left" data-action="left-arrow" aria-label="Влево">◀</button>
+              <button class="phone-key select-key" data-action="select" aria-label="Выбрать">OK</button>
+              <button class="phone-key nav-right" data-action="right-arrow" aria-label="Вправо">▶</button>
+              <button class="phone-key end-key" data-action="home" aria-label="На главный экран"><span>✆</span></button>
+            </div>
+            <div class="down-row"><button class="phone-key nav-down" data-action="down" aria-label="Вниз">▼</button></div>
+            <div class="number-pad" aria-label="Цифровая клавиатура">
+              <button class="phone-key number-key" data-key="1"><strong>1</strong><small>.,?!</small></button>
+              <button class="phone-key number-key" data-key="2"><strong>2</strong><small>АБВГ</small></button>
+              <button class="phone-key number-key" data-key="3"><strong>3</strong><small>ДЕЁЖ</small></button>
+              <button class="phone-key number-key" data-key="4"><strong>4</strong><small>ЗИЙК</small></button>
+              <button class="phone-key number-key" data-key="5"><strong>5</strong><small>ЛМНО</small></button>
+              <button class="phone-key number-key" data-key="6"><strong>6</strong><small>ПРСТ</small></button>
+              <button class="phone-key number-key" data-key="7"><strong>7</strong><small>УФХЦ</small></button>
+              <button class="phone-key number-key" data-key="8"><strong>8</strong><small>ЧШЩЪ</small></button>
+              <button class="phone-key number-key" data-key="9"><strong>9</strong><small>ЫЬЭЮЯ</small></button>
+              <button class="phone-key number-key special-key" data-key="*"><strong>*</strong><small>ЯЗЫК</small></button>
+              <button class="phone-key number-key" data-key="0"><strong>0</strong><small>ПРОБЕЛ</small></button>
+              <button class="phone-key number-key special-key" data-key="#"><strong>#</strong><small>УДАЛ.</small></button>
+            </div>
+          </div>
+          <div class="phone-bottom-detail"></div>
+        </div>
+      </section>
+      <aside class="features" aria-label="Возможности телефона">
+        <div class="features-heading"><span>ВЫБЕРИТЕ РЕЖИМ</span><span>↓</span></div>
+        <button class="feature-card active" data-mode="snake" aria-pressed="true"><span class="feature-index">01</span><span class="feature-icon snake-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="feature-text"><strong>Змейка</strong><small>Ещё один рекорд?</small></span><span class="feature-arrow">↗</span></button>
+        <button class="feature-card" data-mode="sms" aria-pressed="false"><span class="feature-index">02</span><span class="feature-icon" aria-hidden="true">✉</span><span class="feature-text"><strong>Сообщения</strong><small>Напишите кому-нибудь</small></span><span class="feature-arrow">↗</span></button>
+        <button class="feature-card" data-mode="ringtone" aria-pressed="false"><span class="feature-index">03</span><span class="feature-icon" aria-hidden="true">♫</span><span class="feature-text"><strong>Рингтон</strong><small>Узнаёте с первых нот?</small></span><span class="feature-arrow">↗</span></button>
+        <div class="hint-card"><div class="hint-top"><span>КАК ИГРАТЬ</span><span class="hint-spark">✳</span></div><p id="hint-text">Нажмите центральную кнопку, чтобы начать. Управляйте стрелками на клавиатуре или кнопками телефона.</p><div class="keycap-row" id="hint-keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><span>ДВИЖЕНИЕ</span></div></div>
+      </aside>
+    </main>
+    <footer class="footer"><span>СОЗДАНО С ЛЮБОВЬЮ К МЕЛОЧАМ</span><span>НАЖИМАЙТЕ НА КНОПКИ ↗</span><span>© 2000 → СЕГОДНЯ</span></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8e7df">
+  <meta name="description" content="Интерактивная Nokia 3310: Змейка, SMS и классический рингтон.">
+  <title>Nokia 3310 — легенда снова в игре</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <button class="site-brand" type="button" data-open="home" aria-label="На главный экран">
+        <span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>NOKIA<span class="brand-slash"> / </span><span class="brand-sub">RE:PLAY</span></span>
+      </button>
+      <div class="topbar-meta"><span>DIGITAL EDITION <b>/</b> 2000—2026</span><span class="online"><i></i> НА СВЯЗИ</span></div>
+    </header>
+
+    <main id="app" class="stage">
+      <section class="story" aria-labelledby="page-title">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> КАРМАННАЯ МАШИНА ВРЕМЕНИ <span class="eyebrow-line"></span> № 3310</div>
+        <h1 id="page-title">Легенда<br>снова <em>в игре.</em></h1>
+        <p class="lead">Тот самый телефон. Те самые кнопки. Змейка, SMS и мелодия, которую невозможно забыть.</p>
+        <div class="story-divider"><span>ВЫБЕРИТЕ РЕЖИМ</span><span>↓</span></div>
+        <div class="mode-list" role="group" aria-label="Режимы телефона">
+          <button type="button" class="mode-card" data-mode="snake" aria-pressed="false"><span class="mode-number">01</span><span class="mode-text"><strong>Змейка</strong><small>Ещё одна попытка побить рекорд</small></span><span class="mode-arrow" aria-hidden="true">↗</span></button>
+          <button type="button" class="mode-card" data-mode="sms" aria-pressed="false"><span class="mode-number">02</span><span class="mode-text"><strong>Сообщения</strong><small>160 символов — целая история</small></span><span class="mode-arrow" aria-hidden="true">↗</span></button>
+          <button type="button" class="mode-card" data-mode="ringtone" aria-pressed="false"><span class="mode-number">03</span><span class="mode-text"><strong>Рингтон</strong><small>Один звук, тысячи воспоминаний</small></span><span class="mode-arrow" aria-hidden="true">↗</span></button>
+        </div>
+        <div class="story-bottom"><span>MADE FOR NOSTALGIA</span><span class="story-bottom-star">✳</span><span>NO BATTERIES NEEDED</span></div>
+      </section>
+
+      <section class="phone-stage" aria-label="Интерактивная Nokia 3310">
+        <span class="stage-caption stage-caption-top">ОРИГИНАЛЬНЫЕ ОЩУЩЕНИЯ <i></i></span>
+        <div class="phone" id="phone">
+          <div class="phone-highlight" aria-hidden="true"></div>
+          <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="phone-logo" aria-hidden="true">NOKIA</div>
+          <div class="screen-frame"><div class="screen-glass"><canvas id="screen" width="144" height="96" role="img" aria-label="Экран телефона Nokia 3310"></canvas><div class="screen-shine" aria-hidden="true"></div></div></div>
+          <div class="phone-controls">
+            <button type="button" class="soft-key soft-key-left" data-key="soft-left" aria-label="Левая функциональная кнопка"><span></span></button>
+            <div class="nav-cluster" role="group" aria-label="Навигация">
+              <button type="button" class="nav-key nav-up" data-key="up" aria-label="Вверх">▲</button>
+              <button type="button" class="nav-key nav-select" data-key="select" aria-label="Выбрать"><span></span></button>
+              <button type="button" class="nav-key nav-down" data-key="down" aria-label="Вниз">▼</button>
+            </div>
+            <button type="button" class="soft-key soft-key-right" data-key="soft-right" aria-label="Правая функциональная кнопка"><span></span></button>
+            <button type="button" class="call-key" data-key="call" aria-label="Зелёная кнопка, подтвердить"><span aria-hidden="true">◖</span></button>
+            <button type="button" class="end-key" data-key="end" aria-label="Красная кнопка, главный экран"><span aria-hidden="true">◖</span></button>
+          </div>
+          <div class="keypad" role="group" aria-label="Цифровые кнопки телефона">
+            <button type="button" class="num-key" data-key="1" aria-label="1, знаки препинания"><strong>1</strong><small>.,?!</small></button>
+            <button type="button" class="num-key" data-key="2" aria-label="2, А Б В Г"><strong>2</strong><small>АБВГ</small></button>
+            <button type="button" class="num-key" data-key="3" aria-label="3, Д Е Ж З"><strong>3</strong><small>ДЕЖЗ</small></button>
+            <button type="button" class="num-key" data-key="4" aria-label="4, И Й К Л"><strong>4</strong><small>ИЙКЛ</small></button>
+            <button type="button" class="num-key" data-key="5" aria-label="5, М Н О П"><strong>5</strong><small>МНОП</small></button>
+            <button type="button" class="num-key" data-key="6" aria-label="6, Р С Т У"><strong>6</strong><small>РСТУ</small></button>
+            <button type="button" class="num-key" data-key="7" aria-label="7, Ф Х Ц Ч"><strong>7</strong><small>ФХЦЧ</small></button>
+            <button type="button" class="num-key" data-key="8" aria-label="8, Ш Щ Ъ Ы"><strong>8</strong><small>ШЩЪЫ</small></button>
+            <button type="button" class="num-key" data-key="9" aria-label="9, Ь Э Ю Я"><strong>9</strong><small>ЬЭЮЯ</small></button>
+            <button type="button" class="num-key" data-key="*" aria-label="Звёздочка, знак препинания"><strong>✳</strong></button>
+            <button type="button" class="num-key" data-key="0" aria-label="0, пробел"><strong>0</strong><small>ПРОБЕЛ</small></button>
+            <button type="button" class="num-key" data-key="#" aria-label="Решётка, сменить язык"><strong>#</strong></button>
+          </div>
+          <div class="phone-chin" aria-hidden="true"></div>
+        </div>
+        <span class="stage-caption stage-caption-bottom"><i></i> НАЖМИТЕ НА КНОПКУ</span>
+      </section>
+
+      <aside class="guide" aria-label="Управление и информация">
+        <div class="guide-top"><span>ИНТЕРАКТИВНЫЙ РЕЖИМ</span><span id="guide-count">00 / 03</span></div>
+        <div class="guide-main"><div class="guide-icon" id="guide-icon" aria-hidden="true">⌁</div><h2 id="guide-title">На связи</h2><p id="guide-description">Выберите режим слева или откройте меню кнопкой на телефоне. Всё работает прямо здесь.</p></div>
+        <div class="guide-panel" id="panel-home">
+          <div class="panel-label">БЫСТРЫЙ СТАРТ</div><p class="panel-copy">Почувствуйте щелчок клавиш: нажимайте кнопки телефона или используйте клавиатуру.</p>
+          <div class="instruction-row"><span>МЕНЮ</span><kbd>Enter</kbd></div><div class="instruction-row"><span>НАВИГАЦИЯ</span><div><kbd>↑</kbd><kbd>↓</kbd></div></div><div class="instruction-row"><span>НАЗАД</span><kbd>Esc</kbd></div>
+        </div>
+        <div class="guide-panel" id="panel-menu" hidden><div class="panel-label">МЕНЮ ТЕЛЕФОНА</div><p class="panel-copy">Выберите пункт стрелками и нажмите центральную кнопку. Цифры 1–3 открывают режимы сразу.</p><div class="instruction-row"><span>ВЫБОР</span><kbd>Enter</kbd></div><div class="instruction-row"><span>ПЕРЕХОД</span><div><kbd>↑</kbd><kbd>↓</kbd></div></div></div>
+        <div class="guide-panel" id="panel-snake" hidden><div class="scoreboard"><div><span>СЧЁТ</span><strong id="snake-score">000</strong></div><div><span>РЕКОРД</span><strong id="snake-best">000</strong></div></div><button type="button" class="primary-action" id="snake-action">Начать игру <span>↗</span></button><p class="panel-copy">Управляйте стрелками или кнопками <kbd>2</kbd> <kbd>4</kbd> <kbd>6</kbd> <kbd>8</kbd>. Кнопка <kbd>5</kbd> — пауза.</p></div>
+        <div class="guide-panel" id="panel-sms" hidden><label class="panel-label" for="sms-input">НОВОЕ СООБЩЕНИЕ</label><textarea id="sms-input" maxlength="160" rows="4" placeholder="Напишите что-нибудь важное…" spellcheck="true"></textarea><div class="sms-meta"><span>Черновик хранится в браузере</span><strong id="sms-count">0 / 160</strong></div><div class="sms-actions"><button type="button" class="primary-action" id="sms-save">Сохранить <span>↗</span></button><button type="button" class="secondary-action" id="sms-clear">Очистить</button></div><p class="panel-copy sms-hint">Можно печатать здесь или набирать SMS кнопками телефона. <kbd>#</kbd> меняет язык.</p></div>
+        <div class="guide-panel" id="panel-ringtone" hidden><div class="ring-record"><div class="record-disc" aria-hidden="true"><i></i></div><div><span>СЕЙЧАС ИГРАЕТ</span><strong>Nokia Tune</strong><small>Gran Vals · классическая мелодия</small></div></div><div class="ring-track"><span id="ring-progress"></span></div><button type="button" class="primary-action" id="ring-action">Воспроизвести <span>▶</span></button><p class="panel-copy">Звук создаётся прямо в браузере. Нажмите кнопку, чтобы запустить мелодию и визуализатор.</p></div>
+        <div class="guide-bottom"><span class="guide-bottom-mark">✳</span><span>ПРОСТЫЕ ВЕЩИ.<br>БОЛЬШИЕ ВОСПОМИНАНИЯ.</span></div>
+        <p id="live-status" class="visually-hidden" role="status" aria-live="polite"></p>
+      </aside>
+    </main>
+    <footer class="footer"><span>© 2026 RE:PLAY STUDIO</span><span>СДЕЛАНО С НОСТАЛЬГИЕЙ <span aria-hidden="true">♡</span></span><span>ПОЗВОНИ МНЕ, ПОЗВОНИ</span></footer>
+  </div>
+</body>
+</html>

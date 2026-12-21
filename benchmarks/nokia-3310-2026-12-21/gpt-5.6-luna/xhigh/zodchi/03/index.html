@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang='ru'>
+<head>
+  <meta charset='utf-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1'>
+  <title>Nokia 3310</title>
+  <link rel='stylesheet' href='style.css'>
+  <script defer src='app.js'></script>
+</head>
+<body>
+  <main id='app'>
+    <div class='phone-shell' aria-label='Nokia 3310'>
+      <div class='phone-top'>
+        <div class='speaker' aria-hidden='true'><span></span><span></span><span></span><span></span><span></span></div>
+        <div class='brand'>NOKIA</div>
+        <div class='model-mark'>3310</div>
+      </div>
+      <div class='screen-bezel'>
+        <section id='screen' class='screen' aria-live='polite'>
+          <div class='screen-topline'>
+            <span class='status-left'><i></i><i></i><i></i></span>
+            <span data-clock>12:21</span>
+            <span class='battery'><i></i><i></i><i></i><b></b></span>
+          </div>
+          <div id='screen-content' class='screen-content'></div>
+        </section>
+      </div>
+      <div class='controls'>
+        <div class='soft-row'>
+          <button id='soft-left' class='soft-button' type='button'>МЕНЮ</button>
+          <div class='soft-divider' aria-hidden='true'></div>
+          <button id='soft-right' class='soft-button' type='button'> </button>
+        </div>
+        <div class='nav-pad' aria-label='Навигация'>
+          <button class='nav-button nav-up' data-nav='up' type='button' aria-label='Вверх'>▲</button>
+          <button class='nav-button nav-left' data-nav='left' type='button' aria-label='Влево'>◀</button>
+          <button class='nav-button nav-center' data-nav='center' type='button' aria-label='Выбрать'>OK</button>
+          <button class='nav-button nav-right' data-nav='right' type='button' aria-label='Вправо'>▶</button>
+          <button class='nav-button nav-down' data-nav='down' type='button' aria-label='Вниз'>▼</button>
+        </div>
+        <div class='keypad' aria-label='Клавиатура'>
+          <button data-key='1' type='button'><strong>1</strong><small>.,?!</small></button>
+          <button data-key='2' type='button'><strong>2</strong><small>АБВГ</small></button>
+          <button data-key='3' type='button'><strong>3</strong><small>ДЕЖЗ</small></button>
+          <button data-key='4' type='button'><strong>4</strong><small>ИЙКЛ</small></button>
+          <button data-key='5' type='button'><strong>5</strong><small>МНОП</small></button>
+          <button data-key='6' type='button'><strong>6</strong><small>РСТУ</small></button>
+          <button data-key='7' type='button'><strong>7</strong><small>ФХЦЧ</small></button>
+          <button data-key='8' type='button'><strong>8</strong><small>ШЩЪЫ</small></button>
+          <button data-key='9' type='button'><strong>9</strong><small>ЬЭЮЯ</small></button>
+          <button data-key='*' type='button'><strong>*</strong><small>симв.</small></button>
+          <button data-key='0' type='button'><strong>0</strong><small>пробел</small></button>
+          <button data-key='#' type='button'><strong>#</strong><small>новая строка</small></button>
+        </div>
+      </div>
+      <div class='phone-caption'>ПИКСЕЛЬНАЯ КЛАССИКА</div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2d">
+  <title>Nokia 3310 — pocket simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <header class="topbar">
+      <a class="wordmark" href="#home" aria-label="Nokia 3310, на главную">
+        <span class="wordmark-bars" aria-hidden="true">///</span>
+        <span>NOKIA</span>
+        <small>3310 · POCKET SIMULATOR</small>
+      </a>
+      <div class="topbar-meta">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>LOCAL / NO SIGNAL NEEDED</span>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span>EST. 2000</span>
+      </div>
+    </header>
+
+    <div class="content-grid">
+      <section class="device-stage" aria-label="Интерактивный телефон Nokia 3310">
+        <div class="stage-label">
+          <span class="eyebrow">OBJECT 01</span>
+          <span class="stage-line" aria-hidden="true"></span>
+          <span>HANDHELD / 02.1</span>
+        </div>
+
+        <div class="phone">
+          <div class="phone-top-detail" aria-hidden="true">
+            <span class="speaker"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="top-led"></span>
+          </div>
+          <div class="phone-brand">NOKIA</div>
+
+          <div class="display-frame">
+            <div class="display" role="application" aria-label="Экран Nokia 3310">
+              <div class="screen-status">
+                <span id="signalStatus">▮▮▮ 3310</span>
+                <span id="screenStatus">11:11</span>
+                <span id="batteryStatus">▮▮</span>
+              </div>
+              <div id="screenContent" class="screen-content"></div>
+              <div class="soft-row">
+                <button id="softLeft" class="soft-key" type="button">МЕНЮ</button>
+                <button id="softRight" class="soft-key" type="button">ВЫБОР</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-controls">
+            <div class="soft-hardware-row">
+              <button id="hardwareLeft" class="hardware-soft" type="button" aria-label="Левая функциональная кнопка"></button>
+              <div class="nav-pad" aria-label="Навигация">
+                <button class="nav-button nav-up" data-nav="up" type="button" aria-label="Вверх">▲</button>
+                <button class="nav-button nav-left" data-nav="left" type="button" aria-label="Влево">◀</button>
+                <button class="nav-button nav-center" data-nav="select" type="button" aria-label="Выбрать">SELECT</button>
+                <button class="nav-button nav-right" data-nav="right" type="button" aria-label="Вправо">▶</button>
+                <button class="nav-button nav-down" data-nav="down" type="button" aria-label="Вниз">▼</button>
+              </div>
+              <button id="hardwareRight" class="hardware-soft" type="button" aria-label="Правая функциональная кнопка"></button>
+            </div>
+
+            <div class="keypad" aria-label="Цифровая клавиатура">
+              <button class="key key-wide" data-key="1" type="button"><strong>1</strong><small>.,?!</small></button>
+              <button class="key" data-key="2" type="button"><strong>2</strong><small>ABC</small></button>
+              <button class="key" data-key="3" type="button"><strong>3</strong><small>DEF</small></button>
+              <button class="key key-wide" data-key="4" type="button"><strong>4</strong><small>GHI</small></button>
+              <button class="key" data-key="5" type="button"><strong>5</strong><small>JKL</small></button>
+              <button class="key" data-key="6" type="button"><strong>6</strong><small>MNO</small></button>
+              <button class="key key-wide" data-key="7" type="button"><strong>7</strong><small>PQRS</small></button>
+              <button class="key" data-key="8" type="button"><strong>8</strong><small>TUV</small></button>
+              <button class="key" data-key="9" type="button"><strong>9</strong><small>WXYZ</small></button>
+              <button class="key key-wide key-muted" data-key="*" type="button"><strong>*</strong><small>+</small></button>
+              <button class="key" data-key="0" type="button"><strong>0</strong><small>SPACE</small></button>
+              <button class="key key-muted" data-key="#" type="button"><strong>#</strong><small>↵</small></button>
+            </div>
+          </div>
+
+          <div class="phone-bottom-detail" aria-hidden="true">
+            <span>MADE FOR SNAKE</span>
+            <span class="bottom-dashes">— — — —</span>
+          </div>
+        </div>
+
+        <div class="device-caption">
+          <span class="caption-index">A</span>
+          <div>
+            <strong>ONE-TOUCH POCKET OS</strong>
+            <p>Кнопки телефона и клавиатура работают в реальном времени.</p>
+          </div>
+          <span class="caption-arrow" aria-hidden="true">↗</span>
+        </div>
+      </section>
+
+      <section class="control-deck" aria-label="Панель управления симулятором">
+        <div class="deck-heading">
+          <div>
+            <span class="eyebrow">POCKET OS / CONTROL DECK</span>
+            <h1>Small phone.<br><em>Big nostalgia.</em></h1>
+          </div>
+          <div class="status-chip"><span class="status-chip-dot"></span> LIVE</div>
+        </div>
+        <p class="deck-intro">Классическая форма, монохромный экран и три режима, которые всегда под рукой.</p>
+
+        <nav class="feature-tabs" aria-label="Режимы телефона">
+          <button class="feature-tab is-active" data-view="home" type="button">
+            <span class="tab-number">00</span><span><strong>HOME</strong><small>главный экран</small></span><span class="tab-arrow">↗</span>
+          </button>
+          <button class="feature-tab" data-view="snake" type="button">
+            <span class="tab-number">01</span><span><strong>SNAKE</strong><small>поймай пиксель</small></span><span class="tab-arrow">↗</span>
+          </button>
+          <button class="feature-tab" data-view="messages" type="button">
+            <span class="tab-number">02</span><span><strong>SMS</strong><small>набери сообщение</small></span><span class="tab-arrow">↗</span>
+          </button>
+          <button class="feature-tab" data-view="ringtone" type="button">
+            <span class="tab-number">03</span><span><strong>RINGTONE</strong><small>слышно издалека</small></span><span class="tab-arrow">↗</span>
+          </button>
+        </nav>
+
+        <div class="deck-panel">
+          <div class="panel-kicker"><span id="panelMode">MODE 00 / HOME</span><span id="panelClock">11:11:11</span></div>
+
+          <div id="panelHome" class="panel-view is-visible">
+            <h2>Главное меню</h2>
+            <p class="panel-copy">Переключайте режимы на телефоне или используйте быстрые кнопки ниже.</p>
+            <div class="home-shortcuts">
+              <button class="shortcut-card" data-view="snake" type="button"><span class="shortcut-icon snake-icon">⌁</span><span><strong>ЗМЕЙКА</strong><small>ARROW KEYS / START</small></span><span>01</span></button>
+              <button class="shortcut-card" data-view="messages" type="button"><span class="shortcut-icon sms-icon">✉</span><span><strong>SMS</strong><small>160 CHARACTERS</small></span><span>02</span></button>
+              <button class="shortcut-card" data-view="ringtone" type="button"><span class="shortcut-icon tone-icon">)))</span><span><strong>RINGTONE</strong><small>WEB AUDIO / CLASSIC</small></span><span>03</span></button>
+            </div>
+          </div>
+
+          <div id="panelSnake" class="panel-view">
+            <div class="panel-view-title"><div><h2>Snake mode</h2><p class="panel-copy">Собери как можно больше яблок. Стены — конец игры.</p></div><div class="live-score"><small>SCORE</small><strong id="panelSnakeScore">000</strong></div></div>
+            <div class="snake-controls">
+              <button id="panelSnakeStart" class="action-button action-primary" type="button"><span>▶</span> СТАРТ</button>
+              <button id="panelSnakeReset" class="action-button" type="button"><span>↻</span> СБРОСИТЬ</button>
+            </div>
+            <div class="control-hint"><span class="keycap">↑</span><span class="keycap">←</span><span class="keycap">↓</span><span class="keycap">→</span><span>или 2 / 4 / 8 / 6 на телефоне</span></div>
+          </div>
+
+          <div id="panelMessages" class="panel-view">
+            <div class="panel-view-title"><div><h2>SMS composer</h2><p class="panel-copy">Сообщение останется локальным — никаких серверов и отправок.</p></div><div class="message-count"><strong id="panelSmsCount">0</strong><small>/ 160</small></div></div>
+            <div class="message-preview" id="messagePreview">Текст появится здесь, пока вы печатаете на экране телефона.</div>
+            <div class="sms-actions"><button id="panelSendSms" class="action-button action-primary" type="button">ОТПРАВИТЬ ↗</button><button id="panelClearSms" class="action-button" type="button">ОЧИСТИТЬ</button></div>
+          </div>
+
+          <div id="panelRingtone" class="panel-view">
+            <div class="panel-view-title"><div><h2>Nokia tune</h2><p class="panel-copy">Нажмите play, чтобы услышать знакомую мелодию.</p></div><div class="tone-bpm"><strong>120</strong><small>BPM</small></div></div>
+            <canvas id="ringtoneCanvas" class="tone-canvas" width="520" height="106" aria-label="Визуализатор рингтона"></canvas>
+            <div class="tone-actions"><button id="playRingtone" class="action-button action-primary" type="button"><span>▶</span> PLAY TUNE</button><span id="toneStatus" class="tone-status">READY / 13 NOTES</span></div>
+          </div>
+        </div>
+
+        <div class="deck-footer">
+          <div><span class="footer-dot"></span><span>ALL SYSTEMS LOCAL</span></div>
+          <span>v.3310.2000</span>
+        </div>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <span>DESIGNED FOR THE POCKET</span>
+      <span class="footer-rule" aria-hidden="true"></span>
+      <span>PLAY / WRITE / LISTEN</span>
+      <span class="footer-mark">N</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101513">
+  <title>Nokia 3310 — Retro Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">N</div>
+        <div>
+          <div class="eyebrow">RETRO LAB / 1999</div>
+          <h1>NOKIA <span>3310</span></h1>
+        </div>
+      </div>
+      <div class="top-meta">
+        <span class="live-dot"></span>
+        <span>LOCAL SIMULATOR</span>
+        <span class="top-divider"></span>
+        <span id="topClock">12:42</span>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="device-stage" aria-label="Телефон Nokia 3310">
+        <div class="stage-label left-label"><span>01</span> PHYSICAL UI</div>
+        <div class="phone-shadow"></div>
+        <div class="phone" id="phone">
+          <div class="phone-speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="phone-brand">NOKIA</div>
+          <div class="screen-bezel">
+            <div class="screen-glow"></div>
+            <div class="pixel-screen" id="screen" tabindex="0" aria-live="polite"></div>
+          </div>
+          <div class="soft-row">
+            <button class="soft-key" data-action="soft-left" aria-label="Левая софт-клавиша"><span id="softLeft">ВЫБОР</span></button>
+            <div class="nav-hint" aria-hidden="true">◀ <b>OK</b> ▶</div>
+            <button class="soft-key" data-action="soft-right" aria-label="Правая софт-клавиша"><span id="softRight">НАЗАД</span></button>
+          </div>
+          <div class="dpad" aria-label="Навигация">
+            <button class="nav-button nav-up" data-key="up" aria-label="Вверх">▲</button>
+            <button class="nav-button nav-left" data-key="left" aria-label="Влево">◀</button>
+            <button class="nav-button nav-ok" data-key="ok" aria-label="OK">OK</button>
+            <button class="nav-button nav-right" data-key="right" aria-label="Вправо">▶</button>
+            <button class="nav-button nav-down" data-key="down" aria-label="Вниз">▼</button>
+          </div>
+          <div class="keypad" aria-label="Клавиатура телефона">
+            <button data-digit="1"><strong>1</strong><small>.,?!</small></button>
+            <button data-digit="2"><strong>2</strong><small>ABC</small></button>
+            <button data-digit="3"><strong>3</strong><small>DEF</small></button>
+            <button data-digit="4"><strong>4</strong><small>GHI</small></button>
+            <button data-digit="5"><strong>5</strong><small>JKL</small></button>
+            <button data-digit="6"><strong>6</strong><small>MNO</small></button>
+            <button data-digit="7"><strong>7</strong><small>PQRS</small></button>
+            <button data-digit="8"><strong>8</strong><small>TUV</small></button>
+            <button data-digit="9"><strong>9</strong><small>WXYZ</small></button>
+            <button data-action="star"><strong>*</strong><small></small></button>
+            <button data-digit="0"><strong>0</strong><small>+</small></button>
+            <button data-action="hash"><strong>#</strong><small></small></button>
+          </div>
+          <div class="phone-foot">© 3310 / MADE FOR TALKING</div>
+        </div>
+        <div class="stage-label right-label">GSM-900 <span>02</span></div>
+      </section>
+
+      <section class="control-deck" aria-label="Панель режимов">
+        <div class="deck-intro">
+          <div class="eyebrow">NOKIA 3310 / PERSONAL CONSOLE</div>
+          <h2>Карманная классика<br><em>снова в эфире.</em></h2>
+          <p>Выберите режим, управляйте кнопками телефона или клавиатурой.</p>
+        </div>
+
+        <div class="mode-grid">
+          <button class="mode-card active" data-view="home">
+            <span class="mode-index">00</span><span class="mode-icon icon-home">⌂</span>
+            <span class="mode-name">Главная</span><span class="mode-note">меню телефона</span>
+          </button>
+          <button class="mode-card" data-view="snake">
+            <span class="mode-index">01</span><span class="mode-icon icon-snake">⌁</span>
+            <span class="mode-name">Змейка</span><span class="mode-note">аркада / рекорд <b id="bestScore">000</b></span>
+          </button>
+          <button class="mode-card" data-view="sms">
+            <span class="mode-index">02</span><span class="mode-icon icon-sms">✉</span>
+            <span class="mode-name">SMS</span><span class="mode-note">новое сообщение</span>
+          </button>
+          <button class="mode-card" data-view="ringtone">
+            <span class="mode-index">03</span><span class="mode-icon icon-tone">♫</span>
+            <span class="mode-name">Рингтон</span><span class="mode-note">Nokia tune / 1994</span>
+          </button>
+        </div>
+
+        <div class="deck-panel" id="deckPanel">
+          <div class="panel-kicker"><span class="panel-dot"></span><span id="panelStatus">READY / HOME SCREEN</span></div>
+          <div class="panel-content" id="panelContent"></div>
+        </div>
+
+        <footer class="deck-footer">
+          <span><kbd>↑</kbd><kbd>↓</kbd> NAVIGATE</span>
+          <span><kbd>ENTER</kbd> SELECT</span>
+          <span><kbd>ESC</kbd> BACK</span>
+        </footer>
+      </section>
+    </div>
+    <div class="page-no">NOKIA / <span>01—03</span></div>
+  </main>
+</body>
+</html>

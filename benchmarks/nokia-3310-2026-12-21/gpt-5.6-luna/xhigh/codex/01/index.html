@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101619">
+  <title>Nokia 3310 — pocket classic</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="scene">
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <section class="workspace" aria-label="Эмулятор Nokia 3310">
+      <div class="intro-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> pocket classic / 2000</p>
+        <h1>Ваш первый<br><em>смартфон.</em></h1>
+        <p class="intro-text">Простые вещи, которые<br>до сих пор работают лучше всего.</p>
+        <div class="feature-list">
+          <div class="feature-item"><span class="feature-icon">▦</span><span><b>Змейка</b><small>Пиксель за пикселем</small></span></div>
+          <div class="feature-item"><span class="feature-icon">✉</span><span><b>SMS</b><small>160 символов тепла</small></span></div>
+          <div class="feature-item"><span class="feature-icon">♪</span><span><b>Nokia Tune</b><small>Мелодия, которую знают все</small></span></div>
+        </div>
+      </div>
+
+      <div class="phone-wrap">
+        <div class="phone-shadow"></div>
+        <section class="phone" aria-label="Телефон Nokia 3310">
+          <div class="phone-top-sheen"></div>
+          <div class="brand">NOKIA</div>
+          <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+          <div class="display-frame">
+            <div class="display-bezel">
+              <div class="screen" id="screen" aria-live="polite">
+                <div class="screen-glare"></div>
+                <div class="status-row">
+                  <span class="status-signal"><i></i><i></i><i></i><i></i><i></i></span>
+                  <span class="status-network">▰  5G</span>
+                  <span class="status-time" id="statusTime">12:48</span>
+                  <span class="status-battery"><b></b><i></i></span>
+                </div>
+
+                <div class="screen-view is-active" data-view="home">
+                  <div class="home-hero">
+                    <span class="home-day">четверг, 21 декабря</span>
+                    <strong id="homeTime">12:48</strong>
+                    <span class="home-greeting">Добрый день</span>
+                  </div>
+                  <div class="home-menu-label">ГЛАВНОЕ МЕНЮ</div>
+                  <div class="menu-grid">
+                    <button class="menu-tile active" data-mode="snake"><span class="tile-symbol">▦</span><small>ИГРА</small><b>Змейка</b></button>
+                    <button class="menu-tile" data-mode="sms"><span class="tile-symbol">✉</span><small>СООБЩЕНИЯ</small><b>Новое SMS</b></button>
+                    <button class="menu-tile" data-mode="ringtone"><span class="tile-symbol">♪</span><small>ПРОФИЛИ</small><b>Мелодия</b></button>
+                  </div>
+                  <div class="home-prompt"><span class="prompt-chevron">›</span> выберите приложение</div>
+                </div>
+
+                <div class="screen-view" data-view="snake">
+                  <div class="screen-title-row"><span class="pixel-mark">▦</span><span>ЗМЕЙКА</span><span class="screen-counter" id="snakeScore">000</span></div>
+                  <div class="snake-meta"><span>РЕКОРД <b id="snakeBest">000</b></span><span id="snakeState">ГОТОВЫ?</span></div>
+                  <div class="snake-board" id="snakeBoard" role="application" aria-label="Игровое поле Змейки"></div>
+                  <div class="snake-tip">стрелки или кнопки телефона</div>
+                </div>
+
+                <div class="screen-view sms-view" data-view="sms">
+                  <div class="screen-title-row"><span class="pixel-mark">✉</span><span>НОВОЕ SMS</span><span class="screen-counter" id="smsCount">0/160</span></div>
+                  <div class="sms-recipient"><span>КОМУ:</span><input id="recipientInput" type="text" inputmode="tel" placeholder="номер телефона" aria-label="Номер получателя"></div>
+                  <textarea id="smsInput" maxlength="160" placeholder="Напишите сообщение…" aria-label="Текст SMS"></textarea>
+                  <div class="sms-suggestion"><span>ABC</span><span>Привет</span><span>Как дела?</span></div>
+                  <div class="sms-foot"><span>Абв</span><span class="sms-status" id="smsStatus">ГОТОВО К ВВОДУ</span></div>
+                </div>
+
+                <div class="screen-view" data-view="ringtone">
+                  <div class="screen-title-row"><span class="pixel-mark">♪</span><span>NOKIA TUNE</span><span class="screen-counter">♫</span></div>
+                  <div class="ringtone-hero"><span>МЕЛОДИЯ ВЫЗОВА</span><strong>Grande Valse</strong><small>classic ringtone / 1994</small></div>
+                  <div class="visualizer" id="visualizer" aria-label="Визуализатор мелодии"></div>
+                  <div class="note-sequence"><span>♪</span><span>♫</span><span>♪</span><span>♬</span><span>♪</span><span>♫</span><span>♬</span></div>
+                  <div class="ringtone-state" id="ringtoneState">нажмите PLAY для прослушивания</div>
+                </div>
+
+                <div class="toast" id="toast" role="status"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="navigation" aria-label="Навигация телефона">
+            <button class="soft-key soft-left" id="softLeft" type="button">МЕНЮ</button>
+            <div class="dpad" aria-label="Крестовина">
+              <button class="dpad-key dpad-up" data-direction="up" type="button" aria-label="Вверх">▲</button>
+              <button class="dpad-key dpad-left" data-direction="left" type="button" aria-label="Влево">◀</button>
+              <button class="dpad-key dpad-center" id="dpadCenter" type="button" aria-label="Выбрать">●</button>
+              <button class="dpad-key dpad-right" data-direction="right" type="button" aria-label="Вправо">▶</button>
+              <button class="dpad-key dpad-down" data-direction="down" type="button" aria-label="Вниз">▼</button>
+            </div>
+            <button class="soft-key soft-right" id="softRight" type="button">ВЫХОД</button>
+          </div>
+
+          <div class="keypad" aria-label="Цифровая клавиатура">
+            <button type="button" data-key="1"><b>1</b><small>.,?!</small></button>
+            <button type="button" data-key="2"><b>2</b><small>ABC</small></button>
+            <button type="button" data-key="3"><b>3</b><small>DEF</small></button>
+            <button type="button" data-key="4"><b>4</b><small>GHI</small></button>
+            <button type="button" data-key="5"><b>5</b><small>JKL</small></button>
+            <button type="button" data-key="6"><b>6</b><small>MNO</small></button>
+            <button type="button" data-key="7"><b>7</b><small>PQRS</small></button>
+            <button type="button" data-key="8"><b>8</b><small>TUV</small></button>
+            <button type="button" data-key="9"><b>9</b><small>WXYZ</small></button>
+            <button type="button" data-key="*"><b>*</b><small>+</small></button>
+            <button type="button" data-key="0"><b>0</b><small>пробел</small></button>
+            <button type="button" data-key="#"><b>#</b><small>режим</small></button>
+          </div>
+
+          <div class="phone-bottom-line"><span>◉</span><span>3310</span><span>◉</span></div>
+        </section>
+      </div>
+
+      <aside class="side-note">
+        <div class="note-label">THE ORIGINAL</div>
+        <p>Уведомлений нет.<br><b>И это прекрасно.</b></p>
+        <div class="note-rule"></div>
+        <span class="battery-note"><i></i> батарея держит 4 дня</span>
+      </aside>
+    </section>
+
+    <footer class="page-footer"><span>DESIGNED FOR SLOW MOMENTS</span><span class="footer-dot"></span><span>NO APPS · NO FEED · JUST NOKIA</span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id='app' class='layout'>
+    <header class='intro'>
+      <p class='eyebrow'>Легенда на связи</p>
+      <h1>Nokia <span>3310</span></h1>
+      <p>Пиксельный экран, Змейка, SMS и знакомая мелодия — всё под вашими пальцами.</p>
+    </header>
+
+    <section class='phone' aria-label='Интерактивный телефон Nokia 3310'>
+      <div class='earpiece' aria-hidden='true'></div>
+      <div class='brand'>NOKIA</div>
+      <div class='screen-frame'>
+        <div class='screen' aria-live='polite'>
+          <div class='status-line'><span>▂▄▆</span><span id='clock'>12:00</span><span>▰▰▰</span></div>
+          <div id='screen-view' class='screen-view'></div>
+          <div class='screen-softbar'><span id='soft-left-label'>Выбрать</span><span id='soft-right-label'>Звук</span></div>
+        </div>
+      </div>
+      <div class='controls'>
+        <button id='soft-left' class='soft-key' type='button' aria-label='Левая функциональная клавиша'>●</button>
+        <div class='nav-pad' aria-label='Навигация'>
+          <button type='button' data-direction='up' aria-label='Вверх'>▲</button>
+          <button type='button' data-direction='left' aria-label='Влево'>◀</button>
+          <button id='select' class='select-key' type='button' aria-label='Выбрать'>OK</button>
+          <button type='button' data-direction='right' aria-label='Вправо'>▶</button>
+          <button type='button' data-direction='down' aria-label='Вниз'>▼</button>
+        </div>
+        <button id='soft-right' class='soft-key' type='button' aria-label='Правая функциональная клавиша'>●</button>
+      </div>
+      <div class='keypad' aria-label='Клавиатура телефона'>
+        <button type='button' data-key='1'><strong>1</strong><small>.,?</small></button>
+        <button type='button' data-key='2'><strong>2</strong><small>abc</small></button>
+        <button type='button' data-key='3'><strong>3</strong><small>def</small></button>
+        <button type='button' data-key='4'><strong>4</strong><small>ghi</small></button>
+        <button type='button' data-key='5'><strong>5</strong><small>jkl</small></button>
+        <button type='button' data-key='6'><strong>6</strong><small>mno</small></button>
+        <button type='button' data-key='7'><strong>7</strong><small>pqrs</small></button>
+        <button type='button' data-key='8'><strong>8</strong><small>tuv</small></button>
+        <button type='button' data-key='9'><strong>9</strong><small>wxyz</small></button>
+        <button type='button' data-key='*'><strong>*</strong><small>⌫</small></button>
+        <button type='button' data-key='0'><strong>0</strong><small>пробел</small></button>
+        <button type='button' data-key='#'><strong>#</strong><small>Аа</small></button>
+      </div>
+    </section>
+
+    <aside class='guide'>
+      <p class='eyebrow'>Выберите режим</p>
+      <div class='mode-list' role='group' aria-label='Режимы телефона'>
+        <button type='button' data-mode='snake'><span class='mode-number'>01</span><span>Змейка<small>Поймайте пиксели</small></span><span>↗</span></button>
+        <button type='button' data-mode='sms'><span class='mode-number'>02</span><span>SMS<small>Напишите сообщение</small></span><span>↗</span></button>
+        <button type='button' data-mode='ring'><span class='mode-number'>03</span><span>Рингтон<small>Включите мелодию</small></span><span>↗</span></button>
+      </div>
+      <div class='hint-card'><span class='hint-icon'>✳</span><div><strong id='hint-title'>С чего начать</strong><p id='hint-text'>Выберите режим на экране кнопкой OK или воспользуйтесь карточками выше. Стрелки работают и на клавиатуре.</p></div></div>
+      <p class='footer-note'>Классика, в которую можно поиграть.</p>
+    </aside>
+  </main>
+</body>
+</html>

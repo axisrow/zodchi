@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf1f7">
+  <title>Nokia 3310 — Змейка, SMS и рингтон</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app" data-view="snake">
+    <h1 class="brand" aria-label="Nokia 3310">
+      <svg class="wordmark" viewBox="0 0 300 51" aria-hidden="true">
+        <path id="nokia" fill="currentColor" fill-rule="evenodd" d="M0 50V1H27L54 37V1H69V50H43L15 13V50Z
+          M108 0C135 0 141 3 141 25.5S135 51 108 51 75 48 75 25.5 81 0 108 0ZM108 12C93 12 92 13 92 25.5S93 39 108 39 124 38 124 25.5 123 12 108 12Z
+          M147 1H164V50H147ZM164 24L187 1H210L185 24L213 50H189L164 25Z
+          M217 1H234V50H217ZM238 50L258 1H280L300 50H282L279 42H258L255 50ZM262 31H275L268.5 13Z"/>
+      </svg>
+      <svg class="model" viewBox="0 0 255 76" aria-hidden="true">
+        <path id="three" fill="currentColor" d="M2 24C3 9 14 0 31 0C48 0 59 8 59 21C59 29 54 34 47 36C56 38 62 44 62 53C62 67 49 76 31 76S1 67 0 51H19C20 58 24 61 31 61C38 61 42 58 42 52C42 46 37 44 29 44H23V31H29C36 31 40 28 40 23S36 15 30 15C24 15 21 18 20 24Z"/>
+        <use href="#three" x="66"/>
+        <path fill="currentColor" fill-rule="evenodd" d="M134 15L154 2H173V74H153V21L134 33Z
+          M221 0C242 0 254 15 254 38S242 76 221 76 188 61 188 38 200 0 221 0ZM221 16C212 16 208 23 208 38S212 60 221 60 234 53 234 38 230 16 221 16Z"/>
+      </svg>
+    </h1>
+
+    <nav class="modes" aria-label="Режим телефона">
+      <button class="mode" data-mode="snake" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill-rule="evenodd" d="M4 5H20V7H22V10H24V19H22V21H18V19H16V17H8V19H6V21H2V19H0V10H2V7H4ZM5 8V10H3V12H5V14H7V12H9V10H7V8ZM17 8V10H19V8ZM14 11V13H16V11Z"/>
+        </svg>
+        <span>Змейка</span>
+      </button>
+      <button class="mode" data-mode="sms" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill-rule="evenodd" d="M1 4H23V20H1ZM5 6V8H8V10H10V12H14V10H16V8H19V6ZM3 9V18H21V9H19V11H17V13H15V15H9V13H7V11H5V9Z"/>
+        </svg>
+        <span>SMS</span>
+      </button>
+      <button class="mode" data-mode="tune" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 5H12V4H17V3H22V17H20V19H15V17H13V14H15V13H19V8H16V9H12V10H10V20H8V22H3V20H1V17H3V16H7Z"/>
+        </svg>
+        <span>Рингтон</span>
+      </button>
+    </nav>
+
+    <div class="colors" role="group" aria-label="Цвет корпуса">
+      <span>Цвет корпуса</span>
+      <button data-cover="blue" aria-label="Синий корпус" title="Синий" aria-pressed="true"></button>
+      <button data-cover="silver" aria-label="Серебристый корпус" title="Серебристый" aria-pressed="false"></button>
+      <button data-cover="teal" aria-label="Бирюзовый корпус" title="Бирюзовый" aria-pressed="false"></button>
+      <button data-cover="red" aria-label="Красный корпус" title="Красный" aria-pressed="false"></button>
+    </div>
+
+    <section class="device" aria-label="Телефон Nokia 3310">
+      <div id="phone"></div>
+      <canvas id="lcd" width="384" height="224" aria-label="Экран телефона" role="img"></canvas>
+      <span class="sr-only" id="status" role="status"></span>
+    </section>
+
+    <div class="art"><canvas id="art" width="76" height="46" aria-hidden="true"></canvas></div>
+    <div class="panel">
+      <section id="snake" aria-label="Управление Змейкой">
+        <h2>Управление</h2>
+        <div class="control-line move">
+          <span>Движение</span>
+          <div class="arrows">
+            <button class="cap" data-action="left" aria-label="Влево"></button>
+            <button class="cap" data-action="up" aria-label="Вверх"></button>
+            <button class="cap" data-action="down" aria-label="Вниз"></button>
+            <button class="cap" data-action="right" aria-label="Вправо"></button>
+          </div>
+        </div>
+        <div class="control-line">
+          <span>Старт / пауза</span>
+          <button class="cap" data-action="select">Пробел</button>
+        </div>
+        <div class="control-line">
+          <span>Заново</span>
+          <button class="cap" data-action="reset">R</button>
+        </div>
+      </section>
+
+      <section id="sms" aria-label="Редактор SMS" hidden>
+        <h2>Новое SMS <span id="counter">0 / 160</span></h2>
+        <textarea id="message" rows="3" maxlength="160" placeholder="Введите сообщение…" aria-label="Текст сообщения" spellcheck="false"></textarea>
+        <div class="sms-tools">
+          <button class="cap" data-action="lang" title="Сменить раскладку (#)" id="lang">АБВ</button>
+          <button class="cap" data-action="space">Пробел</button>
+          <button class="cap" data-action="delete" aria-label="Удалить символ">
+            <svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true"><path d="M9 5H22V19H9L2 12Z M12 9L18 15M18 9L12 15"/></svg>
+          </button>
+        </div>
+        <p id="sms-note">Имитация отправки без сети</p>
+      </section>
+
+      <section id="tune" aria-label="Проигрыватель рингтона" hidden>
+        <h2>Nokia Tune</h2>
+        <input id="position" type="range" min="0" max="1000" value="0" aria-label="Позиция в мелодии">
+        <div class="control-line speed">
+          <span>Темп</span>
+          <button class="cap" data-action="down" aria-label="Медленнее">−</button>
+          <output id="tempo">120 BPM</output>
+          <button class="cap" data-action="up" aria-label="Быстрее">+</button>
+        </div>
+        <div class="control-line">
+          <span>Повтор</span>
+          <button id="loop" class="switch" aria-label="Повтор мелодии" aria-pressed="true"></button>
+        </div>
+      </section>
+    </div>
+
+    <div class="actions">
+      <button class="primary" data-action="select" id="action">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="action-icon"/></svg>
+        <span id="action-label">Играть</span>
+      </button>
+      <button id="audio" aria-label="Звук" title="Выключить звук" aria-pressed="true">
+        <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 4L5.5 9H2V15H5.5L11 20Z"/>
+          <path class="waves" d="M15 8.5Q18.3 12 15 15.5M18 5.5Q24.3 12 18 18.5"/>
+          <path class="silent" d="M16 9L22 15M22 9L16 15"/>
+        </svg>
+      </button>
+    </div>
+  </main>
+</body>
+</html>

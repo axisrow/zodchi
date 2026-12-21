@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+  <section class="phone" aria-label="Nokia 3310">
+    <div class="brand">NOKIA</div>
+    <div class="screen-frame"><div class="screen">
+      <div class="status"><span>12:00</span><span>▰ ▰</span></div>
+      <div class="display-content">
+        <section class="view active" id="home"><div class="pixel-logo">NOKIA<br><small>3310</small></div><p>Выберите функцию</p><div class="menu-list"><button data-open="snake">Змейка</button><button data-open="sms">Сообщения</button><button data-open="ringtone">Рингтон</button></div></section>
+        <section class="view" id="snake"><h2>Змейка</h2><canvas id="game" width="120" height="88" aria-label="Игровое поле"></canvas><p id="score">Счёт: 0</p><div class="controls"><button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div><button id="start">Старт / заново</button></section>
+        <section class="view" id="sms"><h2>Новое SMS</h2><label for="message">Сообщение:</label><textarea id="message" maxlength="160" placeholder="Введите текст..."></textarea><div class="counter"><span id="count">0</span>/160</div><button id="clear">Очистить</button></section>
+        <section class="view" id="ringtone"><h2>Рингтон</h2><p>Классическая мелодия Nokia</p><div class="equalizer" id="equalizer" aria-label="Визуализатор рингтона"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button id="play">▶ Слушать</button></section>
+      </div>
+      <div class="softkeys"><button id="back">Назад</button><span>Выбрать</span></div>
+    </div></div>
+    <div class="keypad"><div class="nav"><button data-open="home">▲<br>ОК<br>▼</button><button id="soft-ok">МЕНЮ</button></div><div class="keys"><button>1<br><small>. , ? !</small></button><button>2<br><small>АБВГ</small></button><button>3<br><small>ДЕЁЖ</small></button><button>4<br><small>ЗИЙК</small></button><button>5<br><small>ЛМНО</small></button><button>6<br><small>ПРСТ</small></button><button>7<br><small>УФХЦ</small></button><button>8<br><small>ЧШЩЪ</small></button><button>9<br><small>ЫЬЭЮ</small></button><button>*</button><button>0<br><small>пробел</small></button><button>#</button></div><div class="call-keys"><button>ЗВОНОК</button><button>ВЫКЛ</button></div></div>
+  </section>
+</main>
+</body>
+</html>

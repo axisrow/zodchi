@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310 — pocket classic</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><div class="brand"><span class="brand-dot"></span> POCKET CLASSICS <span class="brand-line"></span> 2000 / 2026</div><div class="top-status"><span class="status-led"></span> OFFLINE MODE <span class="top-divider"></span> <span id="header-clock">12:42</span></div></header>
+    <section class="intro"><div><p class="eyebrow">NOKIA / MODEL 3310</p><h1>THE UNBREAKABLE<br><em>CLASSIC.</em></h1></div><p class="intro-copy">Three tiny worlds inside one legendary handset.<br>Choose a module to begin.</p></section>
+    <section class="workspace">
+      <aside class="phone-wrap"><div class="phone-shadow"></div><div class="phone" aria-label="Виртуальный телефон Nokia 3310">
+        <div class="phone-top"><span class="speaker"></span><span class="model-mark">NOKIA</span><span class="ir-port"></span></div>
+        <div class="screen-bezel"><div class="lcd" id="lcd"><div class="lcd-top"><span id="battery">▮▮▮</span><span id="signal">▂▃▅</span></div><div class="lcd-content" id="lcd-content"></div><div class="lcd-footer"><span id="soft-left">Menu</span><span id="soft-right">Exit</span></div></div></div>
+        <div class="navigation"><button class="nav-key nav-left" data-key="left" aria-label="Назад">◀</button><button class="nav-key nav-ok" data-key="ok" aria-label="Выбрать">OK</button><button class="nav-key nav-right" data-key="right" aria-label="Вперёд">▶</button></div>
+        <div class="keypad" id="keypad">
+          <button data-key="1"><strong>1</strong><small>.,?!</small></button><button data-key="2"><strong>2</strong><small>ABC</small></button><button data-key="3"><strong>3</strong><small>DEF</small></button>
+          <button data-key="4"><strong>4</strong><small>GHI</small></button><button data-key="5"><strong>5</strong><small>JKL</small></button><button data-key="6"><strong>6</strong><small>MNO</small></button>
+          <button data-key="7"><strong>7</strong><small>PQRS</small></button><button data-key="8"><strong>8</strong><small>TUV</small></button><button data-key="9"><strong>9</strong><small>WXYZ</small></button>
+          <button data-key="star"><strong>*</strong><small>+</small></button><button data-key="0"><strong>0</strong><small>space</small></button><button data-key="hash"><strong>#</strong><small>mode</small></button>
+        </div><div class="phone-bottom"><button class="call-key" data-key="call">☎</button><span class="nok-small">3310</span><button class="end-key" data-key="end">⏻</button></div>
+      </div><div class="phone-caption"><span>RM-2</span><span>MADE FOR EVERYONE</span></div></aside>
+      <div class="dashboard">
+        <nav class="module-tabs" aria-label="Модули"><button class="module-tab active" data-view="snake"><span class="tab-index">01</span><span><b>SNAKE II</b><small>ARCADE GAME</small></span><i>↗</i></button><button class="module-tab" data-view="sms"><span class="tab-index">02</span><span><b>MESSAGES</b><small>SMS COMPOSER</small></span><i>↗</i></button><button class="module-tab" data-view="ringtone"><span class="tab-index">03</span><span><b>RINGTONE</b><small>AUDIO VISUALIZER</small></span><i>↗</i></button></nav>
+        <div class="view snake-view active-view" id="snake-view"><div class="view-heading"><div><p class="eyebrow">01 / ARCADE GAME</p><h2>SNAKE II</h2></div><div class="score-box"><span>HIGH SCORE</span><strong id="high-score">001280</strong></div></div><div class="snake-card"><div class="game-shell"><canvas id="snake-canvas" width="360" height="220" aria-label="Игра Змейка"></canvas><div class="game-overlay" id="game-overlay"><span class="pixel-icon">▦</span><b>PRESS START</b><small>USE ARROW KEYS TO MOVE</small></div></div><div class="game-meta"><span>SCORE <b id="score">000000</b></span><span>LEVEL <b id="level">01</b></span><button id="start-game" class="primary-button">START GAME <span>↗</span></button></div></div><div class="hint-row"><span class="dot-icon">●</span><span>Tip: Use the physical keypad or your keyboard arrows.</span><kbd>SPACE</kbd><span>pause</span></div></div>
+        <div class="view sms-view" id="sms-view"><div class="view-heading"><div><p class="eyebrow">02 / COMPOSE</p><h2>NEW MESSAGE</h2></div><div class="message-count"><span id="char-count">0</span> / 160</div></div><div class="sms-card"><label for="recipient">TO</label><div class="recipient-line"><input id="recipient" value="MOM" aria-label="Получатель"><span>CONTACT</span></div><label for="message">MESSAGE</label><textarea id="message" maxlength="160" placeholder="Type a message..." aria-label="Текст сообщения"></textarea><div class="sms-footer"><span>ABC <i>▾</i></span><span id="sms-status">DRAFT SAVED</span><button id="send-sms" class="primary-button">SEND SMS <span>↗</span></button></div></div><div class="inbox-row"><span class="dot-icon">●</span><span>RECENT MESSAGES</span><b id="message-log">No sent messages yet</b></div></div>
+        <div class="view ringtone-view" id="ringtone-view"><div class="view-heading"><div><p class="eyebrow">03 / AUDIO LAB</p><h2>CLASSIC RINGTONE</h2></div><div class="sound-chip"><span class="sound-dot"></span> MONO / 8-BIT</div></div><div class="ring-card"><div class="wave-head"><span>WAVEFORM / NOKIA TUNE</span><span>♪ 440HZ</span></div><canvas id="wave-canvas" width="640" height="190"></canvas><div class="track-controls"><button id="play-tone" class="play-button">▶</button><div class="track-info"><b>Nokia Tune</b><small>Grande Valse · 1994</small></div><div class="volume"><span>VOL</span><input id="volume" type="range" min="0" max="100" value="70"><span id="volume-value">70</span></div></div></div><div class="tone-note"><span class="dot-icon">●</span><span>Press play to hear a locally synthesized version.</span><span class="note-right">NO AUDIO FILES</span></div></div>
+      </div>
+    </section><footer class="footer"><span>© 2026 POCKET CLASSICS</span><span>BUILT WITH HTML / CSS / JS</span><span>BATTERY 98%</span></footer>
+  </main>
+</body></html>

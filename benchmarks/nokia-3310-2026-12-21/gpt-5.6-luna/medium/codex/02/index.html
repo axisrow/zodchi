@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app" aria-label="Интерактивный Nokia 3310">
+    <section class="stage">
+      <div class="stage-copy">
+        <p class="eyebrow">NOKIA / ORIGINAL SERIES</p>
+        <h1>Small phone.<br><em>Big memories.</em></h1>
+        <p class="intro">Ностальгический карманный интерфейс 2000 года — с пиксельным экраном, змейкой и тем самым рингтоном.</p>
+        <div class="spec-row"><span>3310</span><span>GSM</span><span>2000</span></div>
+      </div>
+
+      <section class="phone" aria-label="Телефон Nokia 3310">
+        <div class="speaker"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="brand">NOKIA</div>
+        <div class="screen-frame">
+          <div class="screen" id="screen" tabindex="0">
+            <div class="screen-top"><span id="signal">▂▄▆</span><span id="screen-time">12:48</span><span>▰</span></div>
+            <div id="screen-content" class="screen-content"></div>
+            <div class="screen-bottom"><span id="soft-left">Меню</span><span id="soft-right">Имена</span></div>
+          </div>
+        </div>
+        <div class="nav-pad" aria-label="Навигация телефона">
+          <button class="nav-key nav-up" data-key="up" aria-label="Вверх">▲</button>
+          <button class="nav-key nav-left" data-key="left" aria-label="Влево">◀</button>
+          <button class="nav-key nav-ok" data-key="ok" aria-label="Выбрать">OK</button>
+          <button class="nav-key nav-right" data-key="right" aria-label="Вправо">▶</button>
+          <button class="nav-key nav-down" data-key="down" aria-label="Вниз">▼</button>
+        </div>
+        <div class="key-row top-keys"><button data-key="back">⌫<small>назад</small></button><button data-key="end" class="power">●<small>выход</small></button></div>
+        <div class="keypad" aria-label="Клавиатура">
+          <button data-digit="1">1<small>.,?!</small></button><button data-digit="2">2<small>ABC</small></button><button data-digit="3">3<small>DEF</small></button>
+          <button data-digit="4">4<small>GHI</small></button><button data-digit="5">5<small>JKL</small></button><button data-digit="6">6<small>MNO</small></button>
+          <button data-digit="7">7<small>PQRS</small></button><button data-digit="8">8<small>TUV</small></button><button data-digit="9">9<small>WXYZ</small></button>
+          <button data-digit="*">*<small>+</small></button><button data-digit="0">0<small>пробел</small></button><button data-digit="#">#<small>режим</small></button>
+        </div>
+        <div class="phone-foot"><span>◀</span><span>3310</span><span>▶</span></div>
+      </section>
+
+      <aside class="feature-list">
+        <div class="feature active" data-go="home"><span class="feature-icon">⌂</span><div><b>Классика внутри</b><small>Проверено временем</small></div></div>
+        <div class="feature" data-go="snake"><span class="feature-icon">⌁</span><div><b>Змейка</b><small>Собери рекорд</small></div></div>
+        <div class="feature" data-go="sms"><span class="feature-icon">✉</span><div><b>Сообщения</b><small>Напиши в будущее</small></div></div>
+        <div class="feature" data-go="ringtone"><span class="feature-icon">♬</span><div><b>Рингтон</b><small>Нажми и узнай</small></div></div>
+      </aside>
+    </section>
+    <footer><span>INTERACTIVE MEMORY DEVICE</span><span>© 2000—2026</span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c9c6bd">
+  <title>Nokia 3310 / pocket console</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="workbench" id="app">
+    <section class="intro-panel" aria-labelledby="page-title">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> POCKET CONSOLE / 1999</div>
+      <h1 id="page-title">Nokia<br><span>3310</span></h1>
+      <p class="intro-copy">Маленький телефон. Большие истории.<br>Выберите режим и нажмите <kbd>OK</kbd>.</p>
+      <div class="spec-list" aria-label="Возможности">
+        <div class="spec-row"><span class="spec-icon">▦</span><span>Змейка</span><span class="spec-value">01</span></div>
+        <div class="spec-row"><span class="spec-icon">✉</span><span>SMS / multi-tap</span><span class="spec-value">02</span></div>
+        <div class="spec-row"><span class="spec-icon">♫</span><span>Рингтон</span><span class="spec-value">03</span></div>
+      </div>
+      <div class="intro-note"><span class="note-mark">*</span> Работает локально<br>в вашем браузере.</div>
+    </section>
+
+    <section class="phone-stage" aria-label="Интерактивный Nokia 3310">
+      <div class="phone-shadow"></div>
+      <div class="phone-shell">
+        <div class="phone-topline"><span>3310</span><span class="topline-led"></span><span>CLASSIC</span></div>
+        <div class="phone-brand">NOKIA</div>
+        <div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+        <div class="screen-bezel">
+          <div class="screen" id="screen" aria-live="polite">
+            <div class="screen-glare" aria-hidden="true"></div>
+            <div class="status-bar">
+              <span class="status-left"><span class="signal-bars" aria-label="Сигнал"><i></i><i></i><i></i><i></i></span><span>silence</span></span>
+              <span class="status-time" id="statusTime">12:00</span>
+              <span class="battery" aria-label="Батарея"><span></span><i></i></span>
+            </div>
+
+            <section class="screen-view is-active" data-view="home" aria-label="Главное меню">
+              <div class="home-greeting">добро пожаловать</div>
+              <div class="home-title"><span>МЕНЮ</span><small>3310 / 01</small></div>
+              <div class="home-menu" id="homeMenu">
+                <button class="menu-card is-selected" data-launch="snake"><span class="menu-card-icon">▦</span><span><b>ЗМЕЙКА</b><em>классика</em></span><strong>01</strong></button>
+                <button class="menu-card" data-launch="messages"><span class="menu-card-icon">✉</span><span><b>СООБЩЕНИЯ</b><em>новое SMS</em></span><strong>02</strong></button>
+                <button class="menu-card" data-launch="ringtone"><span class="menu-card-icon">♫</span><span><b>РИНГТОН</b><em>Nokia tune</em></span><strong>03</strong></button>
+              </div>
+              <div class="home-tip">↑↓ выбрать&nbsp;&nbsp; · &nbsp;&nbsp;OK открыть</div>
+            </section>
+
+            <section class="screen-view" data-view="snake" aria-label="Игра Змейка">
+              <div class="screen-heading"><span>ЗМЕЙКА</span><span class="screen-counter" id="snakeScore">000</span></div>
+              <div class="snake-canvas-wrap"><canvas id="snakeCanvas" width="240" height="144" aria-label="Поле игры Змейка"></canvas><div class="snake-overlay" id="snakeOverlay">НАЖМИТЕ СТАРТ</div></div>
+              <div class="snake-meta"><span>РЕКОРД <b id="highScore">000</b></span><span id="snakeStatus">готово</span></div>
+              <div class="screen-hint">D-pad — движение&nbsp;&nbsp; / &nbsp;&nbsp;✕ — пауза</div>
+            </section>
+
+            <section class="screen-view" data-view="messages" aria-label="Составление SMS">
+              <div class="screen-heading"><span>НОВОЕ SMS</span><span class="screen-counter" id="smsCount">0/160</span></div>
+              <div class="sms-recipient"><span>КОМУ</span><b>+7 999 3310</b></div>
+              <div class="sms-compose">
+                <span class="compose-label">ТЕКСТ</span>
+                <div class="sms-text" id="smsText">_</div>
+              </div>
+              <div class="sms-guide"><span>2 ABC</span><span>3 DEF</span><span>4 GHI</span><span>5 JKL</span><span>6 MNO</span><span>7 PQRS</span><span>8 TUV</span><span>9 WXYZ</span></div>
+              <div class="sms-status" id="smsStatus">набирайте цифрами</div>
+            </section>
+
+            <section class="screen-view" data-view="ringtone" aria-label="Визуализатор рингтона">
+              <div class="screen-heading"><span>РИНГТОН</span><span class="screen-counter">♫ 01</span></div>
+              <div class="tone-name">NOKIA TUNE <small>/ GRANDE VALSE</small></div>
+              <canvas id="visualizer" width="240" height="106" aria-label="Визуализация рингтона"></canvas>
+              <div class="tone-step"><span id="toneStep">READY</span><span>16 нот</span></div>
+              <div class="tone-track"><span id="toneProgress"></span></div>
+              <div class="tone-description">классический звонок<br>на волне 3310</div>
+            </section>
+
+            <div class="screen-footer"><span id="screenFooterLeft">МЕНЮ</span><span id="screenFooterRight">ИГРЫ</span></div>
+          </div>
+        </div>
+
+        <div class="soft-keys"><button data-soft="left">МЕНЮ</button><button data-soft="right">НАЗАД</button></div>
+        <div class="navigation" aria-label="Навигация">
+          <button class="nav-button nav-up" data-nav="up" aria-label="Вверх">▲</button>
+          <button class="nav-button nav-left" data-nav="left" aria-label="Влево">◀</button>
+          <button class="nav-button nav-ok" data-nav="select" aria-label="OK">OK</button>
+          <button class="nav-button nav-right" data-nav="right" aria-label="Вправо">▶</button>
+          <button class="nav-button nav-down" data-nav="down" aria-label="Вниз">▼</button>
+        </div>
+        <div class="keypad" aria-label="Клавиатура телефона">
+          <button data-digit="1"><b>1</b><small>.,?!</small></button>
+          <button data-digit="2"><b>2</b><small>ABC</small></button>
+          <button data-digit="3"><b>3</b><small>DEF</small></button>
+          <button data-digit="4"><b>4</b><small>GHI</small></button>
+          <button data-digit="5"><b>5</b><small>JKL</small></button>
+          <button data-digit="6"><b>6</b><small>MNO</small></button>
+          <button data-digit="7"><b>7</b><small>PQRS</small></button>
+          <button data-digit="8"><b>8</b><small>TUV</small></button>
+          <button data-digit="9"><b>9</b><small>WXYZ</small></button>
+          <button data-digit="*"><b>*</b><small>sym</small></button>
+          <button data-digit="0"><b>0</b><small>space</small></button>
+          <button data-digit="#"><b>#</b><small>shift</small></button>
+        </div>
+        <div class="phone-foot"><span>© 1999 NOKIA</span><span>MADE FOR LIFE</span></div>
+      </div>
+    </section>
+
+    <aside class="feature-panel" aria-label="Подсказки управления">
+      <div class="panel-kicker">CONTROL DECK <span>v1.0</span></div>
+      <div class="panel-rule"></div>
+      <div class="panel-block">
+        <div class="panel-label">СЕЙЧАС</div>
+        <div class="now-playing"><span class="now-dot"></span><span id="panelMode">Главное меню</span></div>
+      </div>
+      <div class="panel-block shortcut-block">
+        <div class="panel-label">БЫСТРЫЕ КЛАВИШИ</div>
+        <div class="shortcut"><kbd>↑↓</kbd><span>выбор пункта</span></div>
+        <div class="shortcut"><kbd>Enter</kbd><span>открыть / OK</span></div>
+        <div class="shortcut"><kbd>Esc</kbd><span>назад</span></div>
+      </div>
+      <div class="panel-block quote-block">
+        <span class="quote-mark">“</span>
+        <p>Connecting people<br>to the good times.</p>
+      </div>
+      <div class="panel-footer"><span>BATTERY 100%</span><span>© NOKIA</span></div>
+    </aside>
+  </main>
+</body>
+</html>

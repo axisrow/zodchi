@@ -1,0 +1,50 @@
+'use strict';
+const canvas = document.getElementById('screen');
+const ctx = canvas.getContext('2d');
+const $ = id => document.getElementById(id);
+const ink = '#293c23';
+let mode = 'snake', sound = false, audio, playing = false, tuneTimer, noteIndex = 0;
+let snake, direction, nextDirection, food, score, running = false, dead = false, lastStep = 0, lastFrame = 0;
+let best = 0;
+try { best = Number(localStorage.getItem('nokia-best')) || 0; } catch {}
+let sms = '', smsSent = false, lastTap = {key: '', time: 0, index: 0};
+const notes = [[659,150],[587,150],[370,300],[415,300],[554,150],[494,150],[294,300],[330,300],[494,150],[440,150],[277,300],[330,300],[440,600]];
+function text(value, x, y, size = 9, align = 'left') { ctx.fillStyle=ink; ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(value,x,y); }
+function line(x,y,w,h=1){ctx.fillStyle=ink;ctx.fillRect(x,y,w,h);}
+function header(label){text(label,7,11,8);for(let i=0;i<4;i++)line(130+i*3,11-i*2,2,2+i*2);ctx.strokeStyle=ink;ctx.strokeRect(146.5,4.5,13,7);line(160,6,2,4);line(148,6,10,4);line(5,16,158);}
+function footer(left,right='Назад'){line(5,101,158);text(left,8,112,8);text(right,160,112,8,'right');}
+function resetSnake(){snake=[{x:9,y:7},{x:8,y:7},{x:7,y:7}];direction={x:1,y:0};nextDirection={...direction};score=0;dead=false;running=false;spawnFood();}
+function spawnFood(){const free=[];for(let y=0;y<15;y++)for(let x=0;x<30;x++)if(!snake.some(p=>p.x===x&&p.y===y))free.push({x,y});food=free.length?free[Math.floor(Math.random()*free.length)]:null;}
+function status(s){$('status-message').textContent=s;}
+function saveBest(){if(score>best){best=score;try{localStorage.setItem('nokia-best',String(best));}catch{}}}
+function toggleSnake(){if(dead)resetSnake();running=!running;lastStep=performance.now();status(running?'Собирайте пиксели. Берегитесь стен и собственного хвоста.':'Игра на паузе. Рекорд сохранён в этом браузере.');}
+function step(){direction={...nextDirection};const head={x:snake[0].x+direction.x,y:snake[0].y+direction.y};const eat=food&&head.x===food.x&&head.y===food.y;const body=eat?snake:snake.slice(0,-1);if(head.x<0||head.x>=30||head.y<0||head.y>=15||body.some(p=>p.x===head.x&&p.y===head.y)){running=false;dead=true;beep(170,.2);status(`Игра окончена. Счёт: ${score}. Нажмите пробел для новой игры.`);return;}snake.unshift(head);if(eat){score+=10;saveBest();spawnFood();beep(880,.06);if(!food){running=false;dead=true;status('Вы заполнили весь экран. Победа!');}}else snake.pop();}
+function turn(x,y){if(x===-direction.x&&y===-direction.y)return;nextDirection={x,y};}
+function drawSnake(){header('ЗМЕЙКА II');text(String(score).padStart(3,'0'),8,27,8);text(`РЕКОРД ${best}`,160,27,7,'right');ctx.strokeStyle=ink;ctx.strokeRect(7.5,30.5,152,69);const cellX=5,cellY=4.4;snake.forEach((p,i)=>{line(9+p.x*cellX,32+Math.floor(p.y*cellY),4,4);if(i===0){ctx.fillStyle='#a3b775';ctx.fillRect(10+p.x*cellX,33+Math.floor(p.y*cellY),1,1);}});if(food){line(9+food.x*cellX,32+Math.floor(food.y*cellY),4,4);ctx.clearRect(10+food.x*cellX,33+Math.floor(food.y*cellY),2,2);}if(!running){ctx.fillStyle='#a3b775';ctx.fillRect(26,49,116,33);ctx.strokeStyle=ink;ctx.strokeRect(26.5,49.5,115,32);text(dead?(food?'ИГРА ОКОНЧЕНА':'ПОБЕДА!'):score||snake.length>3?'ПАУЗА':'ЗМЕЙКА II',84,62,10,'center');text(dead?'Ещё раз?':score?'Продолжить?':'Готовы к рекорду?',84,74,7,'center');}footer(running?'Пауза':dead?'Заново':'Играть','2 4 6 8');}
+function wrapMessage(value){const lines=[];value.split('\n').forEach(part=>{if(!part.length)lines.push('');while(part.length){lines.push(part.slice(0,23));part=part.slice(23);}});return lines;}
+function drawSms(){header('СООБЩЕНИЯ');if(smsSent){text('✓',84,49,22,'center');text('Сообщение',84,67,10,'center');text('отправлено!',84,80,10,'center');footer('Новое');return;}text('Кому: любимому человеку',8,28,7);line(7,33,154);const lines=wrapMessage(sms||'');const visible=lines.slice(-5);visible.forEach((v,i)=>text(v,8,45+i*10,8));if(!sms){text('Напишите пару слов...',8,48,8);}text(`${sms.length}/160`,159,98,7,'right');footer('Отправить','C: стереть');}
+function drawTune(time){header('NOKIA TUNE');text('Grande Valse',84,30,10,'center');text('Francisco Tárrega · 1902',84,41,6,'center');for(let i=0;i<19;i++){const height=playing?5+Math.round((Math.sin(time/130+i*.8)*.5+.5)*(17+Math.sin(i*2+noteIndex)*10)):3+(i%4)*2;line(10+i*8,82-height,5,height);}line(8,85,152);for(let i=0;i<notes.length;i++)line(12+i*11,91,8,playing&&i===noteIndex?4:1);footer(playing?'Стоп':'Слушать','13 нот');}
+function render(time){if(running&&mode==='snake'&&time-lastStep>Math.max(85,180-score*.7)){step();lastStep=time;}if(time-lastFrame>45){ctx.fillStyle='#a3b775';ctx.fillRect(0,0,168,116);if(mode==='snake')drawSnake();else if(mode==='sms')drawSms();else drawTune(time);lastFrame=time;}requestAnimationFrame(render);}
+function initAudio(){if(!audio){const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext){status('Звук недоступен в этом браузере. Визуализатор продолжает работать.');return;}audio=new AudioContext();}if(audio.state==='suspended')audio.resume().catch(()=>{});}
+function beep(freq,duration,force=false){if(!sound&&!force)return;initAudio();if(!audio)return;const osc=audio.createOscillator(),gain=audio.createGain();osc.type='square';osc.frequency.value=freq;const now=audio.currentTime;const volume=Number($('volume').value)/100;gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(volume*.10,now+.008);gain.gain.setValueAtTime(volume*.10,now+Math.max(.009,duration-.025));gain.gain.linearRampToValueAtTime(0,now+duration);osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+duration+.01);osc.onended=()=>{osc.disconnect();gain.disconnect();};}
+function setSound(value){sound=value;$('sound-toggle').innerHTML=`<span>♪</span> Звук ${sound?'вкл.':'выкл.'}`;$('sound-toggle').setAttribute('aria-pressed',String(sound));if(sound)initAudio();}
+function stopTune(){playing=false;clearTimeout(tuneTimer);$('play-ringtone').textContent='▶ Слушать Nokia Tune';}
+function playNote(){if(!playing)return;const [freq,duration]=notes[noteIndex];beep(freq,duration/1000);tuneTimer=setTimeout(()=>{noteIndex++;if(noteIndex>=notes.length){stopTune();status('Узнали? Эта мелодия звучала в миллионах карманов.');}else playNote();},duration+30);}
+function toggleTune(){if(playing){stopTune();status('Мелодия остановлена.');return;}setSound(true);playing=true;noteIndex=0;$('play-ringtone').textContent='■ Остановить';status('Играет Nokia Tune. Каждый столбик — маленькое воспоминание.');playNote();}
+function setMode(value){mode=value;running=false;stopTune();document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',String(b.dataset.mode===mode));});['snake','sms','ringtone'].forEach(m=>$(m+'-controls').hidden=m!==mode);$('panel-label').textContent={snake:'УПРАВЛЕНИЕ ЗМЕЙКОЙ',sms:'ТО САМОЕ СООБЩЕНИЕ',ringtone:'МЕЛОДИЯ ИЗ ДЕТСТВА'}[mode];status({snake:'Нажмите центральную кнопку телефона, чтобы начать.',sms:'Печатайте здесь или набирайте текст кнопками телефона. Повторное нажатие меняет букву.',ringtone:'Нажмите «Слушать» — и вернитесь на двадцать лет назад.'}[mode]);}
+function updateSms(){smsSent=false;$('send-sms').textContent='Отправить ↗';$('sms-input').value=sms;$('sms-count').textContent=`${sms.length} / 160`;}
+function sendSms(){if(smsSent){sms='';updateSms();status('Новое сообщение. Скажите что-нибудь хорошее.');return;}if(!sms.trim()){status('Сначала напишите сообщение.');$('sms-input').focus();return;}smsSent=true;$('send-sms').textContent='Новое сообщение ↗';beep(740,.12);status('Сообщение отправлено понарошку — оно остаётся только в вашем браузере.');}
+const letters={'1':'. ,?!1','2':'абвг2','3':'дежзё3','4':'ийкл4','5':'мноп5','6':'рсту6','7':'фхцч7','8':'шщъы8','9':'ьэюя9','0':' 0','*':'*+-','#':'#'};
+function smsKey(key){if(key==='back'){sms=sms.slice(0,-1);lastTap.key='';updateSms();return;}if(key==='select'){sendSms();return;}if(!letters[key])return;if(smsSent){sms='';smsSent=false;}const now=performance.now(),repeat=lastTap.key===key&&now-lastTap.time<850&&sms.length>0;let index=repeat?(lastTap.index+1)%letters[key].length:0;if(repeat)sms=sms.slice(0,-1)+letters[key][index];else if(sms.length<160)sms+=letters[key][index];lastTap={key,time:now,index};updateSms();}
+function handleKey(key){beep(480,.035);if(mode==='sms'){smsKey(key);return;}if(mode==='ringtone'){if(key==='select'||key==='5')toggleTune();if(key==='back')stopTune();return;}if(key==='select'||key==='5')toggleSnake();else if(key==='back'){running=false;status('Игра на паузе.');}else if(key==='2'||key==='up')turn(0,-1);else if(key==='8'||key==='down')turn(0,1);else if(key==='4')turn(-1,0);else if(key==='6')turn(1,0);}
+document.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>handleKey(b.dataset.key)));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+$('sound-toggle').addEventListener('click',()=>setSound(!sound));
+$('restart').addEventListener('click',()=>{resetSnake();toggleSnake();});
+$('play-ringtone').addEventListener('click',toggleTune);
+$('sms-input').addEventListener('input',e=>{sms=e.target.value.slice(0,160);lastTap.key='';updateSms();});
+$('send-sms').addEventListener('click',sendSms);
+document.querySelector('.wordmark').addEventListener('click',e=>{e.preventDefault();setMode('snake');});
+document.addEventListener('keydown',e=>{if(e.target.matches('textarea,input')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.matches('button')&&(e.key===' '||e.key==='Enter'))return;const map={ArrowUp:'2',ArrowDown:'8',ArrowLeft:'4',ArrowRight:'6',' ':'select',Enter:'select',Backspace:'back',Escape:'back'};const key=map[e.key]||(letters[e.key]?e.key:null);if(key){e.preventDefault();if(!e.repeat||!['select','back'].includes(key))handleKey(key);}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){running=false;stopTune();}});
+resetSnake();requestAnimationFrame(render);

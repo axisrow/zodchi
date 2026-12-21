@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310 — пиксельный телефон</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <section class="phone" aria-label="Nokia 3310">
+      <div class="brand">NOKIA</div>
+      <div class="screen-frame">
+        <div class="screen-top"><span id="signal">▮▮▮</span><span id="battery">▰</span></div>
+        <div id="screen" class="screen" tabindex="0"></div>
+      </div>
+      <div class="softkeys"><button data-key="left">Меню</button><button data-key="right">Назад</button></div>
+      <div class="nav"><button data-key="up">▲</button><button data-key="ok">OK</button><button data-key="down">▼</button></div>
+      <div class="keypad" aria-label="Клавиатура">
+        <button data-key="1">1<span>.,?!</span></button><button data-key="2">2<span>ABC</span></button><button data-key="3">3<span>DEF</span></button>
+        <button data-key="4">4<span>GHI</span></button><button data-key="5">5<span>JKL</span></button><button data-key="6">6<span>MNO</span></button>
+        <button data-key="7">7<span>PQRS</span></button><button data-key="8">8<span>TUV</span></button><button data-key="9">9<span>WXYZ</span></button>
+        <button data-key="*">*</button><button data-key="0">0<span>+</span></button><button data-key="#">#</button>
+      </div>
+      <div class="hint">Стрелки — выбор · OK — открыть</div>
+    </section>
+  </main>
+</body>
+</html>

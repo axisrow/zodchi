@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang='ru'>
+<head>
+  <meta charset='utf-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1'>
+  <meta name='theme-color' content='#ecebe5'>
+  <title>Nokia 3310 — интерактивный симулятор</title>
+  <link rel='stylesheet' href='style.css'>
+  <script defer src='app.js'></script>
+</head>
+<body>
+  <main class='page' id='app'>
+    <header class='topbar'>
+      <div class='site-mark'><span class='mark-icon'>N</span><span>3310 <small>INTERACTIVE</small></span></div>
+      <span class='topbar-note'>ПИКСЕЛИ. КНОПКИ. НОСТАЛЬГИЯ.</span>
+    </header>
+
+    <section class='experience' aria-label='Симулятор Nokia 3310'>
+      <div class='intro'>
+        <p class='eyebrow'><span class='eyebrow-line'></span> ТЕЛЕФОН, КОТОРЫЙ МОЖНО ПОТРОГАТЬ</p>
+        <h1>Тот самый<br><span>Nokia 3310.</span></h1>
+        <p class='lead'>Пиксельный экран, «Змейка», SMS и знакомая мелодия — всё снова под вашими пальцами.</p>
+
+        <div class='features' aria-label='Режимы телефона'>
+          <button class='feature' type='button' data-launch='snake' aria-pressed='false'>
+            <span class='feature-number'>01</span><span class='feature-copy'><strong>Змейка</strong><small>Собирайте точки и побейте рекорд <span id='best-score'>0</span>.</small></span><span class='feature-arrow' aria-hidden='true'>↗</span>
+          </button>
+          <button class='feature' type='button' data-launch='sms' aria-pressed='false'>
+            <span class='feature-number'>02</span><span class='feature-copy'><strong>SMS</strong><small>Наберите сообщение кнопками, как раньше.</small></span><span class='feature-arrow' aria-hidden='true'>↗</span>
+          </button>
+          <button class='feature' type='button' data-launch='ringtone' aria-pressed='false'>
+            <span class='feature-number'>03</span><span class='feature-copy'><strong>Рингтон</strong><small>Включите мелодию и смотрите на пиксели.</small></span><span class='feature-arrow' aria-hidden='true'>↗</span>
+          </button>
+        </div>
+
+        <p class='keyboard-note'><span class='keycap'>↑ ↓ ← →</span> движение <span class='keycap'>Enter</span> выбор <span class='keycap'>Esc</span> назад</p>
+      </div>
+
+      <div class='stage'>
+        <div class='orbit orbit-one' aria-hidden='true'></div>
+        <div class='orbit orbit-two' aria-hidden='true'></div>
+        <div class='stage-tag'>84 × 48<br><span>PIXEL LCD</span></div>
+
+        <div class='phone' aria-label='Nokia 3310 с работающими кнопками'>
+          <div class='phone-head'><div class='speaker' aria-hidden='true'><i></i><i></i><i></i><i></i><i></i></div><div class='phone-logo'>NOKIA</div></div>
+          <div class='screen-bezel'>
+            <div class='screen-rim'><div class='lcd'><canvas id='display' width='84' height='48' aria-label='Пиксельный экран Nokia 3310'>Ваш браузер не поддерживает canvas.</canvas></div></div>
+            <div class='screen-meta'><span>NOKIA</span><span>3310</span></div>
+          </div>
+
+          <div class='navigation' aria-label='Кнопки управления'>
+            <button class='nav-key nav-up' type='button' data-key='up' aria-label='Вверх'>▲</button>
+            <button class='nav-key nav-left' type='button' data-key='left' aria-label='Влево'>◀</button>
+            <button class='nav-key nav-select' type='button' data-key='select' aria-label='Выбрать или начать'>OK</button>
+            <button class='nav-key nav-right' type='button' data-key='right' aria-label='Вправо'>▶</button>
+            <button class='nav-key nav-back' type='button' data-key='back' aria-label='Удалить или назад'>C</button>
+            <button class='nav-key nav-down' type='button' data-key='down' aria-label='Вниз'>▼</button>
+            <button class='nav-key nav-home' type='button' data-key='home' aria-label='На главный экран'>⌂</button>
+          </div>
+
+          <div class='numpad' aria-label='Цифровая клавиатура'>
+            <button class='number-key' type='button' data-key='1'><strong>1</strong><small>.,?!</small></button>
+            <button class='number-key' type='button' data-key='2'><strong>2</strong><small>ABC</small></button>
+            <button class='number-key' type='button' data-key='3'><strong>3</strong><small>DEF</small></button>
+            <button class='number-key' type='button' data-key='4'><strong>4</strong><small>GHI</small></button>
+            <button class='number-key' type='button' data-key='5'><strong>5</strong><small>JKL</small></button>
+            <button class='number-key' type='button' data-key='6'><strong>6</strong><small>MNO</small></button>
+            <button class='number-key' type='button' data-key='7'><strong>7</strong><small>PQRS</small></button>
+            <button class='number-key' type='button' data-key='8'><strong>8</strong><small>TUV</small></button>
+            <button class='number-key' type='button' data-key='9'><strong>9</strong><small>WXYZ</small></button>
+            <button class='number-key' type='button' data-key='*'><strong>*</strong><small>+</small></button>
+            <button class='number-key' type='button' data-key='0'><strong>0</strong><small>SPACE</small></button>
+            <button class='number-key' type='button' data-key='#'><strong>#</strong><small>↵</small></button>
+          </div>
+          <div class='microphone' aria-hidden='true'></div>
+        </div>
+        <div class='stage-caption'>НАЖМИТЕ КНОПКУ <span>↖</span></div>
+      </div>
+    </section>
+
+    <footer class='page-footer'><span class='footer-dot'></span> Локальный симулятор · SMS не отправляются</footer>
+    <p id='live-status' class='visually-hidden' role='status' aria-live='polite'></p>
+  </main>
+</body>
+</html>

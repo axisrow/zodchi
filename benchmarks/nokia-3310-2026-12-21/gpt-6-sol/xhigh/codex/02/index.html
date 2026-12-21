@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ece9df">
+  <title>Nokia 3310 — карманная машина времени</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="page" id="app">
+    <header class="topbar">
+      <a class="wordmark" href="#app" aria-label="На главную">N<span class="wordmark-dot">•</span>3310</a>
+      <span class="topbar-note">ИНТЕРАКТИВНАЯ КЛАССИКА <span class="topbar-star">✳</span> 2000</span>
+    </header>
+
+    <div class="layout">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span class="eyebrow-line"></span> ВАШ БИЛЕТ В 2000-Е</p>
+        <h1 id="page-title">Легенда<br>снова <em>на связи.</em></h1>
+        <p class="intro-copy">Тот самый телефон. Пиксельный экран, бесконечная «Змейка», SMS по кнопкам и мелодия, которую вы узнаете с первых нот.</p>
+        <div class="intro-divider"></div>
+        <div class="mode-list" aria-label="Режимы телефона">
+          <button class="mode-link" type="button" data-mode="snake"><span class="mode-number">01</span><span class="mode-name">Змейка</span><span class="mode-arrow">↗</span></button>
+          <button class="mode-link" type="button" data-mode="sms"><span class="mode-number">02</span><span class="mode-name">Написать SMS</span><span class="mode-arrow">↗</span></button>
+          <button class="mode-link" type="button" data-mode="ringtone"><span class="mode-number">03</span><span class="mode-name">Рингтон</span><span class="mode-arrow">↗</span></button>
+        </div>
+        <p class="intro-footnote">Нажмите на клавиши телефона или используйте клавиатуру.</p>
+      </section>
+
+      <section class="phone-stage" aria-label="Интерактивный телефон Nokia 3310">
+        <div class="stage-halo" aria-hidden="true"></div><div class="stage-orbit stage-orbit-one" aria-hidden="true"></div><div class="stage-orbit stage-orbit-two" aria-hidden="true"></div>
+        <div class="phone" id="phone">
+          <div class="phone-top"><div class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="screen-frame"><div class="lcd" id="screen" role="region" aria-label="Экран телефона"></div><div class="phone-logo">NOKIA</div></div>
+          <div class="controls">
+            <div class="control-row">
+              <button type="button" class="function-key function-left" data-action="primary" aria-label="Выбрать или выполнить действие"><span class="key-mark">—</span></button>
+              <button type="button" class="nav-key nav-up" data-action="up" aria-label="Вверх">▲</button>
+              <button type="button" class="function-key function-right" data-action="back" aria-label="Назад"><span class="key-mark">C</span></button>
+            </div>
+            <div class="control-row control-row-bottom">
+              <button type="button" class="nav-key nav-left" data-action="left" aria-label="Влево">◀</button>
+              <button type="button" class="nav-key nav-center" data-action="primary" aria-label="ОК">OK</button>
+              <button type="button" class="nav-key nav-right" data-action="right" aria-label="Вправо">▶</button>
+              <button type="button" class="nav-key nav-down" data-action="down" aria-label="Вниз">▼</button>
+            </div>
+          </div>
+          <div class="keypad" aria-label="Цифровая клавиатура">
+            <button type="button" class="number-key" data-key="1"><strong>1</strong><small>.,?!</small></button>
+            <button type="button" class="number-key" data-key="2"><strong>2</strong><small>АБВГ</small></button>
+            <button type="button" class="number-key" data-key="3"><strong>3</strong><small>ДЕЖЗ</small></button>
+            <button type="button" class="number-key" data-key="4"><strong>4</strong><small>ИЙКЛ</small></button>
+            <button type="button" class="number-key" data-key="5"><strong>5</strong><small>МНОП</small></button>
+            <button type="button" class="number-key" data-key="6"><strong>6</strong><small>РСТУ</small></button>
+            <button type="button" class="number-key" data-key="7"><strong>7</strong><small>ФХЦЧ</small></button>
+            <button type="button" class="number-key" data-key="8"><strong>8</strong><small>ШЩЪЫ</small></button>
+            <button type="button" class="number-key" data-key="9"><strong>9</strong><small>ЬЭЮЯ</small></button>
+            <button type="button" class="number-key" data-key="*"><strong>*</strong><small>Аа</small></button>
+            <button type="button" class="number-key" data-key="0"><strong>0</strong><small>ПРОБЕЛ</small></button>
+            <button type="button" class="number-key" data-key="#"><strong>#</strong><small>ЗНАКИ</small></button>
+          </div>
+          <div class="phone-bottom" aria-hidden="true"></div>
+        </div>
+        <div class="stage-caption"><span class="caption-dot"></span> 3310 / ВЕРСИЯ ДЛЯ БРАУЗЕРА</div>
+      </section>
+
+      <aside class="side-notes" aria-label="Подсказки">
+        <div class="edition-stamp"><span>КАРМАННАЯ</span><strong>МАШИНА<br>ВРЕМЕНИ</strong><span>№ 3310 / 2026</span></div>
+        <div class="hint-card"><div class="hint-card-icon" aria-hidden="true">↖</div><p class="hint-label">КАК УПРАВЛЯТЬ</p><p id="mode-hint">Выберите режим кнопками ↑ ↓ и нажмите OK. Или откройте его слева.</p><div class="hint-keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>ENTER</kbd></div></div>
+        <div class="side-bottom"><span>MADE FOR NOSTALGIA</span><span>✳</span></div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

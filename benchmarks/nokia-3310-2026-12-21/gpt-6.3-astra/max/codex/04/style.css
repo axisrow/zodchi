@@ -1,0 +1,345 @@
+:root {
+  --ink: #162341;
+  --blue: #1649cd;
+  --surface: #f7faff;
+  --edge: #c3ccda;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: #eaf0f6;
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(#4b658d20 .8px, transparent 1px) center / 22px 22px,
+    radial-gradient(ellipse at 45% 36%, #f9fbfe, #edf2f8 67%, #e6ecf4);
+}
+
+button, textarea, input { font: inherit; color: inherit }
+button {
+  background: none;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+button, #phone, #lcd { -webkit-tap-highlight-color: transparent }
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 3px solid #4986f8;
+  outline-offset: 4px;
+}
+svg { display: block; fill: currentColor }
+.line-icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#app {
+  font-size: clamp(14px, min(1.26vw, 2.1vh), 18px);
+  --width: min(29vw, max(41.2vh, 260px), 415px);
+  display: grid;
+  grid-template-areas:
+    "brand  phone art"
+    "modes  phone panel"
+    "colors phone actions";
+  grid-template-columns: 17.6em var(--width) 17.6em;
+  grid-template-rows: 10em 13.5em 3.8em;
+  gap: 2.3em clamp(48px, 8.6vw, 160px);
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  min-height: max(100vh, 624px);
+  min-height: max(100svh, 624px);
+}
+
+.brand { grid-area: brand; font-size: inherit; align-self: center; user-select: none }
+.wordmark { width: 91%; color: #123fad }
+.model { width: 84%; margin-top: .8em; margin-left: -.1em }
+.modes { grid-area: modes; display: grid; align-content: space-between; height: 100% }
+.mode, .primary, #audio, .cap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(175deg, #fff 5%, var(--surface) 95%);
+  border: 1px solid #d6deea;
+  border-radius: .92em;
+  box-shadow: inset 0 1px 1px #fff, 0 2px 0 #c5cfdf, 0 5px 10px #293e6811;
+  transition: box-shadow .15s, transform .15s, filter .15s;
+}
+.mode {
+  width: 100%;
+  height: 3.9em;
+  padding: 0 1.35em;
+  justify-content: flex-start;
+  gap: 1em;
+  font-weight: 650;
+}
+.mode span, .primary span { font-size: 1.19em; letter-spacing: -.025em }
+.mode svg { width: 1.65em; color: #354975 }
+.mode::after {
+  content: "";
+  margin-left: auto;
+  width: .56em;
+  height: .56em;
+  border-radius: 50%;
+  background: #d3dce8;
+  box-shadow: inset 0 1px 2px #09235e26, 0 1px 1px #fff;
+}
+.mode[aria-pressed=true], .primary {
+  background: linear-gradient(175deg, #3266ee, #1649d1 83%);
+  color: white;
+  border: 1px solid #1446c9;
+  box-shadow: inset 0 1px 1px #ffffff57, 0 3px 0 #103897, 0 6px 12px #1744b327;
+}
+.mode[aria-pressed=true] svg { color: white }
+.mode[aria-pressed=true]::after {
+  background: #c0ff72;
+  box-shadow: inset 0 1px 1px #edffb7, 0 0 9px #b4ff55a6;
+}
+
+.colors {
+  grid-area: colors;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .69em;
+}
+.colors span { margin-right: auto; font-size: .94em; font-weight: 550; letter-spacing: -.012em; color: #435270 }
+[data-cover=blue] { --color: #273559 }
+[data-cover=silver] { --color: #bac3d1 }
+[data-cover=teal] { --color: #21888d }
+[data-cover=red] { --color: #b8313c }
+.colors button {
+  position: relative;
+  width: 1.56em;
+  height: 1.56em;
+  border-radius: 50%;
+  background: linear-gradient(155deg,#ffffff4a,transparent 58%,#0b19334f), var(--color);
+  box-shadow: inset 0 0 0 1px #10245026, 0 2px 2px #2b396827;
+}
+.colors button::after {
+  content: "";
+  position: absolute;
+  inset: -.31em;
+  border-radius: inherit;
+  border: 2px solid transparent;
+}
+.colors button[aria-pressed=true]::after { border-color: var(--blue) }
+
+.device {
+  grid-area: phone;
+  position: relative;
+  aspect-ratio: 360 / 790;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  isolation: isolate;
+}
+.device::before {
+  content: "";
+  position: absolute;
+  inset: 3.5% 7% 1.5%;
+  border-radius: 42% 42% 45% 45% / 10% 10% 11% 11%;
+  box-shadow:
+    0 2px 4px 3px #101a358f,
+    .4em .55em .9em .16em #0d1b3d55,
+    1.1em 1.45em 1.85em .3em #111f3d45,
+    2em 2.35em 3em .1em #1d335727;
+}
+#phone, #phone > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+#phone .key { cursor: pointer; touch-action: manipulation; outline: none }
+#phone .top {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 75ms ease-out, filter 90ms;
+  pointer-events: none;
+}
+#phone .pressed .top, #phone .key:active .top, #phone .rocker:active .top {
+  transform: translateY(3px) scale(.97);
+  filter: brightness(.86);
+}
+#phone .key:focus-visible .top, #phone .rocker:has(:focus-visible) .top { filter: drop-shadow(0 0 5px #5efffa) }
+#phone text { font-family: Arial, Helvetica, sans-serif; font-weight: 700 }
+#phone .direction { opacity: 0 }
+#phone.playing-keys .direction { opacity: 1 }
+#lcd {
+  position: absolute;
+  left: 16.66667%;
+  top: 22.40506%;
+  width: 66.66667%;
+  height: 17.72152%;
+  image-rendering: pixelated;
+  mix-blend-mode: multiply;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.art { grid-area: art; height: 100%; display: grid; align-items: center; justify-items: center }
+#art { width: 100%; height: auto; image-rendering: pixelated; user-select: none }
+.panel { grid-area: panel; align-self: stretch }
+.panel section:not([hidden]) { display: flex; flex-direction: column; justify-content: space-between; height: 100% }
+h2 {
+  font-size: 1.52em;
+  line-height: 1.25;
+  letter-spacing: -.04em;
+  font-weight: 700;
+  margin-bottom: .48em;
+}
+.control-line, .sms-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 2.17em;
+}
+.control-line > span { color: #40506e; font-weight: 500; letter-spacing: -.015em }
+.arrows { display: flex; gap: .31em }
+.cap {
+  height: 2.36em;
+  min-width: 2.36em;
+  font-size: .87em;
+  font-weight: 600;
+  padding: 0 .76em;
+  border-radius: .55em;
+  border-color: var(--edge);
+  box-shadow: 0 2px 0 #b5c0d0, 0 3px 4px #0e224016;
+}
+.arrows .cap { padding: 0 }
+.cap svg { width: 1.24em; stroke-width: 2.4 }
+#sms h2 { display: flex; align-items: baseline; justify-content: space-between; margin: 0 }
+#counter, #sms-note { font-size: .79em; font-weight: 500; color: #53637e; letter-spacing: 0 }
+#counter { font-size: .56em; font-variant-numeric: tabular-nums }
+#message {
+  display: block;
+  width: 100%;
+  height: 5.3em;
+  padding: .6em .77em;
+  border: 1px solid #c2cede;
+  border-radius: .66em;
+  box-shadow: inset 0 2px 4px #0e22400d;
+  background: #ffffffc9;
+  resize: none;
+  line-height: 1.34;
+}
+#message::placeholder { color: #697995 }
+#message:focus-visible { outline: 2px solid #2c5fed; outline-offset: 0 }
+.sms-tools { gap: .55em }
+.sms-tools button { flex: 1 }
+.sms-tools button:nth-child(2) { flex: 2 }
+#position { cursor: pointer; width: 100%; margin: 0; accent-color: var(--blue) }
+.speed > span { margin-right: auto }
+.speed .cap { font-size: 1em; width: 2em; min-width: 2em; height: 2em; padding: 0 }
+#tempo { font-size: .9em; font-weight: 600; width: 6.5em; text-align: center; font-variant-numeric: tabular-nums }
+.switch {
+  background: #b9c3d6;
+  width: 2.9em;
+  height: 1.63em;
+  border-radius: 1em;
+  padding: .19em;
+}
+.switch::after {
+  content: "";
+  display: block;
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 100%;
+  background: white;
+  box-shadow: 0 2px 3px #0e224038;
+  transition: transform .18s;
+}
+.switch[aria-pressed=true] { background: var(--blue) }
+.switch[aria-pressed=true]::after { transform: translateX(1.27em) }
+.actions { grid-area: actions; display: flex; gap: .84em; height: 100% }
+.primary { flex: 1; gap: .68em; font-weight: 600 }
+.primary svg { width: 1.32em }
+#audio { aspect-ratio: 1; height: 100%; color: #304468 }
+#audio svg { width: 1.55em }
+#audio[aria-pressed=true] .silent, #audio[aria-pressed=false] .waves { display: none }
+@media (hover: hover) {
+  .key:hover .top, .rocker:hover .top { filter: brightness(1.07) }
+  .mode:hover, .primary:hover, #audio:hover, .cap:hover { transform: translateY(-2px); filter: brightness(1.04) }
+  .colors button:hover { filter: brightness(1.12) }
+}
+.mode:active, #audio:active, .primary:active, .cap:active, .cap.pressed {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px #10234d26, 0 1px 0 #10234d54;
+  filter: brightness(.97);
+}
+
+@media (max-width: 1050px) {
+  #app { column-gap: 5vw; --width: min(32vw, max(40vh, 260px)) }
+}
+@media (max-width: 890px) and (min-width: 781px) {
+  #app { font-size: 13px; column-gap: 3.6vw; --width: 32vw }
+}
+@media (max-width: 780px) {
+  #app {
+    --mobile-width: min(92vw, 400px);
+    --width: min(80vw, clamp(217px, (100svh - 207px) * .454, 356px));
+    grid-template-areas: "brand colors" "modes modes" "phone phone" "actions actions";
+    grid-template-columns: calc(var(--mobile-width) * .56) calc(var(--mobile-width) * .44);
+    grid-template-rows: 32px 42px auto 46px;
+    gap: 16px 0;
+    padding: 18px 0 22px;
+    min-height: 100svh;
+    font-size: clamp(13px, 3.7vw, 16px);
+  }
+  .brand { display: flex; align-items: center; gap: 5% }
+  .wordmark { width: 52% }
+  .model { width: 32%; margin: 0 }
+  .colors { justify-content: end; gap: 12px; padding-right: 5px }
+  .colors button { width: 21px; height: 21px }
+  .colors span, .art, .panel, .mode::after { display: none }
+  .modes { grid-template-columns: repeat(3, 1fr); gap: 8px }
+  .mode { justify-content: center; height: 42px; gap: .44em; padding: 0; border-radius: .75em }
+  .mode svg { width: 1.25em }
+  .mode span { font-size: 1em }
+  .device { width: var(--width); justify-self: center }
+  .actions { justify-self: center; width: var(--width) }
+  .primary span { font-size: 1.1em }
+  #app[data-playing=true] {
+    grid-template-areas: "brand colors" "modes modes" "phone phone" "panel actions";
+  }
+  #app[data-playing=true] .panel { display: block }
+  #app[data-playing=true] .actions { width: 100%; padding-left: 12px; gap: 8px }
+  #app[data-playing=true] .primary span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  #snake h2, #snake .control-line:not(.move), .move > span { display: none }
+  .move, .arrows, .arrows .cap { width: 100%; height: 100% }
+  .arrows { gap: 6px }
+  .arrows .cap { font-size: 1em; border-radius: .8em; min-width: 0 }
+  #app:not([data-view=snake]) {
+    --width: min(75vw, clamp(210px, (100svh - 338px) * .454, 335px));
+    grid-template-areas: "brand colors" "modes modes" "phone phone" "panel panel" "actions actions";
+    grid-template-rows: 32px 42px auto auto 46px;
+  }
+  #app:not([data-view=snake]) .panel { display: block }
+  .panel section:not([hidden]) { gap: 10px }
+  #tune h2, #sms h2 { font-size: 1.14em; margin: 0 }
+  #counter { font-size: .8em }
+  #message { height: 3.6em; font-size: 16px; padding: .38em .6em }
+  #tune:not([hidden]) { display: grid; grid-template-columns: 1fr auto; gap: 12px }
+  #position { grid-column: 1 / -1; grid-row: 2 }
+  .speed { grid-column: 1 / -1; grid-row: 3 }
+  #tune .control-line:last-child { gap: 12px }
+  .sms-tools { display: none }
+  #sms-note { text-align: center; font-size: .88em }
+  #app:not([data-view=snake]) .actions { width: 100% }
+}
+@media (max-width: 350px) {
+  .mode svg { display: none }
+  .colors button { width: 18px; height: 18px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::after { transition: none !important }
+}

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nokia 3310</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M9 6h6v6H9zM9 16h1m4 0h1m-6 3h1m4 0h1"/></symbol>
+    <symbol id="i-snake" viewBox="0 0 24 24"><path d="M4 17h8V9h8V4h-5v5M4 17v4h5"/><path d="M18 5h.01" stroke-width="3"/><rect x="3" y="4" width="3" height="3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 8h8M8 12h5"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4V9ZM17 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4V9Zm13 0 5 6m0-6-5 6"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 7M19 3v5h-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m7 14 5-5 5 5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <a class="brand" href="#app" id="home-link" aria-label="Nokia 3310 — главное меню">
+      <span class="brand-icon"><svg class="icon"><use href="#i-phone"/></svg></span>
+      <span class="brand-name">NOKIA<span class="brand-divider">/</span><span class="brand-model">3310</span></span>
+    </a>
+    <span class="header-note">МАЛЕНЬКИЙ ЭКРАН. БОЛЬШИЕ ВОСПОМИНАНИЯ.</span>
+    <nav class="header-actions" aria-label="Настройки">
+      <button class="help-toggle" id="help-open" type="button"><svg class="icon"><use href="#i-keyboard"/></svg><span>Управление</span></button>
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Включить звук"><svg class="icon"><use id="sound-icon" href="#i-mute"/></svg><span id="sound-label">Звук выкл.</span><span class="tiny-switch" aria-hidden="true"></span></button>
+    </nav>
+  </header>
+
+  <main id="app" class="experience">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow"><span class="little-square"></span>НА СВЯЗИ С ВОСПОМИНАНИЯМИ</p>
+        <h1 id="page-title">Тот самый.<br><span>Снова твой.</span></h1>
+        <p class="intro-description">Знакомые кнопки. Зелёный экран.<br>И немного времени для себя.<br>Добро пожаловать обратно.</p>
+      </div>
+      <div class="mode-list" role="tablist" aria-label="Возможности телефона" aria-orientation="vertical">
+        <button class="mode-tab active" id="tab-snake" type="button" role="tab" aria-selected="true" aria-controls="panel-snake" data-mode="snake">
+          <span class="mode-icon"><svg class="icon"><use href="#i-snake"/></svg></span><span class="mode-copy"><strong>Змейка</strong><small>Ещё одну партию?</small></span><span class="mode-number">01 <span>↗</span></span>
+        </button>
+        <button class="mode-tab" id="tab-sms" type="button" role="tab" aria-selected="false" aria-controls="panel-sms" tabindex="-1" data-mode="sms">
+          <span class="mode-icon"><svg class="icon"><use href="#i-message"/></svg></span><span class="mode-copy"><strong>Сообщения</strong><small>Когда каждое слово на счету</small></span><span class="mode-number">02 <span>↗</span></span>
+        </button>
+        <button class="mode-tab" id="tab-ringtone" type="button" role="tab" aria-selected="false" aria-controls="panel-ringtone" tabindex="-1" data-mode="ringtone">
+          <span class="mode-icon"><svg class="icon"><use href="#i-music"/></svg></span><span class="mode-copy"><strong>Рингтоны</strong><small>Узнаете с первой ноты</small></span><span class="mode-number">03 <span>↗</span></span>
+        </button>
+      </div>
+      <p class="intro-footnote"><span class="small-cross">✳</span>Без установки. Без спешки.<br>Всё уже в ваших руках.</p>
+    </section>
+
+    <section class="phone-stage" aria-label="Интерактивный Nokia 3310">
+      <span class="stage-coordinate" aria-hidden="true">FIG. 01 — THE ORIGINAL</span>
+      <div class="phone" id="phone">
+        <button class="power-button" id="power-button" type="button" aria-label="Выключить телефон" title="Включить / выключить"></button>
+        <div class="faceplate">
+          <div class="earpiece" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="nokia-wordmark" aria-hidden="true">NOKIA</div>
+          <div class="screen-bezel"><div class="lcd"><canvas id="screen" width="168" height="120" role="img" aria-label="Пиксельный экран Nokia. Змейка готова к игре.">Пиксельный экран телефона</canvas><div class="lcd-texture" aria-hidden="true"></div></div></div>
+        </div>
+        <div class="navigation-keys">
+          <button class="navigation-key clear-key" type="button" data-control="back" aria-label="Назад; удалить символ в SMS">c</button>
+          <button class="navigation-key select-key" type="button" data-control="select" aria-label="Выбрать; начать или приостановить"><span class="navi-line" aria-hidden="true"></span></button>
+          <div class="scroll-keys"><button class="navigation-key scroll-key" type="button" data-control="up" aria-label="Вверх"><svg class="icon"><use href="#i-up"/></svg></button><button class="navigation-key scroll-key" type="button" data-control="down" aria-label="Вниз"><svg class="icon"><use href="#i-down"/></svg></button></div>
+        </div>
+        <div class="numpad" aria-label="Клавиатура телефона">
+          <button class="phone-key" type="button" data-key="1" aria-label="1, знаки препинания"><span class="key-number">1</span><span class="key-letters voicemail">●—●</span></button>
+          <button class="phone-key" type="button" data-key="2" aria-label="2, ABC, вверх"><span class="key-number">2</span><span class="key-letters">abc</span></button>
+          <button class="phone-key" type="button" data-key="3" aria-label="3, DEF"><span class="key-number">3</span><span class="key-letters">def</span></button>
+          <button class="phone-key" type="button" data-key="4" aria-label="4, GHI, влево"><span class="key-number">4</span><span class="key-letters">ghi</span></button>
+          <button class="phone-key" type="button" data-key="5" aria-label="5, JKL, выбрать"><span class="key-number">5</span><span class="key-letters">jkl</span></button>
+          <button class="phone-key" type="button" data-key="6" aria-label="6, MNO, вправо"><span class="key-number">6</span><span class="key-letters">mno</span></button>
+          <button class="phone-key" type="button" data-key="7" aria-label="7, PQRS"><span class="key-number">7</span><span class="key-letters">pqrs</span></button>
+          <button class="phone-key" type="button" data-key="8" aria-label="8, TUV, вниз"><span class="key-number">8</span><span class="key-letters">tuv</span></button>
+          <button class="phone-key" type="button" data-key="9" aria-label="9, WXYZ"><span class="key-number">9</span><span class="key-letters">wxyz</span></button>
+          <button class="phone-key" type="button" data-key="*" aria-label="Звёздочка, символы"><span class="key-number star-key">✱</span><span class="key-letters">+</span></button>
+          <button class="phone-key" type="button" data-key="0" aria-label="0, пробел"><span class="key-number">0</span><span class="key-letters">␣</span></button>
+          <button class="phone-key" type="button" data-key="#" aria-label="Решётка, изменить регистр"><span class="key-number">#</span><span class="key-letters">⇧</span></button>
+        </div>
+        <div class="phone-bottom-groove" aria-hidden="true"></div>
+      </div>
+      <div class="device-caption"><span></span>ДА, НА КНОПКИ МОЖНО НАЖИМАТЬ<span></span></div>
+    </section>
+
+    <aside class="console-column" aria-label="Панель приложения">
+      <section id="panel-snake" class="feature-panel" role="tabpanel" aria-labelledby="tab-snake">
+        <div class="panel-kicker"><span>КЛАССИКА БЕЗ ЛИШНИХ СЛОВ</span><span>01 / 03</span></div>
+        <div class="control-card">
+          <div class="card-heading"><h2>Змейка</h2><button class="icon-button" id="game-reset" type="button" aria-label="Начать новую игру" title="Начать заново"><svg class="icon"><use href="#i-refresh"/></svg></button></div>
+          <p class="card-description">За яблоком. Потом ещё за одним.</p>
+          <div class="score-grid"><div><span class="stat-label">ВАШ СЧЁТ</span><strong id="game-score">000</strong></div><div><span class="stat-label">ЛИЧНЫЙ РЕКОРД</span><strong id="game-best">000</strong></div></div>
+          <button class="primary-button" id="game-start" type="button"><span class="button-leading"><svg class="icon"><use id="game-button-icon" href="#i-play"/></svg><span id="game-button-label">Начать игру</span></span><span class="button-arrow" aria-hidden="true">↗</span></button>
+          <div class="game-status"><span class="status-dot" id="game-status-dot"></span><span id="game-status" aria-live="polite">ГОТОВА, КОГДА ВЫ ГОТОВЫ</span></div>
+          <div class="speed-setting"><span class="stat-label">СКОРОСТЬ</span><div class="segmented-control" role="group" aria-label="Скорость игры"><button class="selected" type="button" data-speed="180" aria-pressed="true">1×</button><button type="button" data-speed="120" aria-pressed="false">1.5×</button><button type="button" data-speed="90" aria-pressed="false">2×</button></div></div>
+        </div>
+        <div class="game-hints"><h3>Руки всё помнят.</h3><div class="shortcut-row"><span class="arrow-keys"><kbd>←</kbd><span class="vertical-keys"><kbd>↑</kbd><kbd>↓</kbd></span><kbd>→</kbd></span><span>управлять змейкой</span></div><div class="shortcut-row"><kbd class="space-key">пробел</kbd><span>сделать паузу</span></div><p>На телефоне — <b>2, 4, 6, 8.</b><br>Берегитесь стен и собственного хвоста.</p></div>
+      </section>
+
+      <section id="panel-sms" class="feature-panel" role="tabpanel" aria-labelledby="tab-sms" hidden>
+        <div class="panel-kicker"><span>КОРОТКО О ГЛАВНОМ</span><span>02 / 03</span></div>
+        <div class="control-card">
+          <div class="card-heading"><h2>Есть пара слов?</h2><svg class="icon heading-icon"><use href="#i-message"/></svg></div>
+          <p class="card-description">Большие чувства. Маленькое SMS.</p>
+          <form id="sms-form" class="sms-form">
+            <label class="field-label" for="sms-recipient">Кому</label><input id="sms-recipient" type="text" placeholder="Имя или номер" maxlength="32" autocomplete="off">
+            <div class="message-label"><label class="field-label" for="sms-text">Сообщение</label><span id="sms-counter">0 / 160</span></div>
+            <textarea id="sms-text" maxlength="160" rows="4" placeholder="Привет! Давно не виделись :)" spellcheck="false"></textarea>
+            <div class="quick-messages" aria-label="Быстрые сообщения"><button type="button" data-message="Ты где?">Ты где?</button><button type="button" data-message="Скоро буду :)">Скоро буду :)</button><button type="button" data-message="Привет!">Привет!</button></div>
+            <button class="primary-button" id="sms-send" type="submit" disabled><span class="button-leading"><svg class="icon"><use href="#i-message"/></svg><span>Отправить SMS</span></span><span class="button-arrow" aria-hidden="true">↗</span></button>
+            <p class="demo-note">Демо-SMS: сохраняется здесь, никуда не отправляется.</p>
+          </form>
+          <div class="saved-message" id="saved-message" hidden><svg class="icon"><use href="#i-check"/></svg><div><strong id="saved-recipient"></strong><p id="saved-text"></p></div></div>
+        </div>
+        <div class="game-hints"><h3>Одно нажатие. Или три.</h3><p>Пишите с клавиатуры или нажимайте кнопки телефона несколько раз, чтобы выбрать букву.</p><div class="sms-key-hints"><span><kbd>0</kbd> пробел</span><span><kbd>c</kbd> удалить</span><span><kbd>#</kbd> регистр</span></div></div>
+      </section>
+
+      <section id="panel-ringtone" class="feature-panel" role="tabpanel" aria-labelledby="tab-ringtone" hidden>
+        <div class="panel-kicker"><span>ЗВУК, КОТОРЫЙ ВЫ ПОМНИТЕ</span><span>03 / 03</span></div>
+        <div class="control-card">
+          <div class="card-heading"><h2>Тот самый звонок.</h2></div><p class="card-description">Несколько нот — и вы уже там.</p>
+          <div class="track-info"><span class="track-icon"><svg class="icon"><use href="#i-music"/></svg></span><div><strong>Nokia Tune</strong><small>МОНОФОНИЧЕСКАЯ КЛАССИКА</small></div><span class="current-note" id="current-note">—</span></div>
+          <div class="equalizer" id="equalizer" aria-hidden="true"></div>
+          <div class="track-progress" role="progressbar" aria-label="Воспроизведение рингтона" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track-progress"><span id="track-progress-fill"></span></div>
+          <div class="track-times"><span id="track-elapsed">0:00</span><span id="track-duration">0:05</span></div>
+          <button class="primary-button" id="ringtone-play" type="button"><span class="button-leading"><svg class="icon"><use id="ringtone-button-icon" href="#i-play"/></svg><span id="ringtone-button-label">Послушать рингтон</span></span><span class="button-arrow" aria-hidden="true">↗</span></button>
+          <div class="volume-heading"><label class="stat-label" for="volume">ГРОМКОСТЬ</label><output id="volume-value" for="volume">45%</output></div><input id="volume" class="volume-slider" type="range" min="0" max="100" value="45" aria-label="Громкость рингтона">
+          <label class="loop-setting"><input id="ringtone-loop" type="checkbox"><span>Ещё раз. И ещё раз.</span><svg class="icon"><use href="#i-refresh"/></svg></label>
+        </div>
+        <div class="game-hints"><h3>Никаких стримингов.</h3><p>Только знакомая мелодия и пиксели в её ритме. Центральная кнопка телефона тоже запускает звонок.</p></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="site-footer"><span class="footer-sign"><span class="little-square"></span>МЕНЬШЕ ВОЗМОЖНОСТЕЙ. БОЛЬШЕ МОМЕНТОВ.</span><span class="footer-tip"><kbd>Esc</kbd> меню телефона<span class="footer-separator">/</span>сделайте маленькую паузу</span></footer>
+
+  <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title"><div class="help-content"><div class="dialog-heading"><span class="eyebrow">БЫСТРЫЙ СТАРТ</span><button class="icon-button" id="help-close" type="button" aria-label="Закрыть инструкцию"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="help-title">Всё знакомо.</h2><p class="help-intro">Телефон настоящий. Ну, почти. Все его кнопки работают.</p><div class="help-item"><svg class="icon"><use href="#i-snake"/></svg><div><h3>Змейка</h3><p>Стрелки, WASD или 2 / 4 / 6 / 8 — движение. Пробел, 5 или центральная кнопка — старт и пауза. Не врезайтесь в стены и хвост.</p></div></div><div class="help-item"><svg class="icon"><use href="#i-message"/></svg><div><h3>Сообщения</h3><p>Пишите в поле ввода или набирайте латинские буквы повторными нажатиями на цифры. 0 — пробел, # — регистр, c — удалить. SMS остаются только в этой демонстрации.</p></div></div><div class="help-item"><svg class="icon"><use href="#i-music"/></svg><div><h3>Рингтон</h3><p>Запустите мелодию и наблюдайте за пикселями. Стрелки вверх и вниз на телефоне меняют громкость.</p></div></div><p class="help-bottom"><kbd>Esc</kbd> открывает меню. Маленькая кнопка сверху выключает телефон. Звук включается только по вашему нажатию.</p><button class="primary-button" id="help-done" type="button"><span>Понятно. Поехали!</span><span aria-hidden="true">↗</span></button></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"><svg class="icon"><use href="#i-check"/></svg><span id="toast-text"></span></div>
+</body>
+</html>
