@@ -33,7 +33,22 @@ pub fn transport() -> ExitCode {
         std::env::var("OPENAI_API_KEY").unwrap_or_default(),
     )
     .unwrap();
+    let names: Vec<String> = std::env::vars_os()
+        .filter_map(|(name, _)| name.into_string().ok())
+        .collect();
+    fs::write("transport.env", serde_json::to_vec(&names).unwrap()).unwrap();
+    let mut calls = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open("transport.log")
+        .unwrap();
+    writeln!(calls, "call").unwrap();
     let reply = fixture();
+    // curl leaves with 28 when max-time passes before an answer.
+    if let Some(ms) = reply["hang"].as_u64() {
+        std::thread::sleep(Duration::from_millis(ms));
+        return ExitCode::from(28);
+    }
     print!("{}", reply["wire"].as_str().unwrap_or_default());
     ExitCode::SUCCESS
 }

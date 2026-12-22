@@ -16,11 +16,12 @@ mod slots;
 
 const SETTLE: Duration = Duration::from_secs(5);
 const STEP: Duration = Duration::from_millis(25);
-const SECRETS: [&str; 4] = [
+const SECRETS: [&str; 5] = [
     "ANTHROPIC_API_KEY",
     "ANTHROPIC_AUTH_TOKEN",
     "OPENAI_API_KEY",
     "CODEX_API_KEY",
+    "DEEPSEEK_API_KEY",
 ];
 const TELEMETRY: [&str; 3] = ["tokens", "actualModels", "acceptedAt"];
 static NEXT: AtomicU64 = AtomicU64::new(0);
@@ -56,7 +57,7 @@ pub fn submit(context: &Path, key: &str, request: Value, images: &[Vec<u8>]) -> 
         return Err(conflict(key));
     }
     if job["status"] == "queued" {
-        spawn(context, key, request["paid"].as_bool().unwrap_or(false))?;
+        spawn(context, key, &request)?;
     }
     Ok(())
 }
@@ -271,7 +272,9 @@ fn keep(path: &Path, bytes: &[u8]) -> Res<()> {
     }
 }
 
-fn spawn(context: &Path, key: &str, paid: bool) -> Res<()> {
+/// Starts the worker. A worker inherits only the key its own job pays with, OPENAI_API_KEY of
+/// a paid request or DEEPSEEK_API_KEY of a DeepSeek one, so no provider holds the key of another.
+fn spawn(context: &Path, key: &str, request: &Value) -> Res<()> {
     let exe = std::env::current_exe()
         .map_err(|e| format!("Cannot locate the gateway executable, {e}"))?;
     let context = if context.is_absolute() {
@@ -290,8 +293,14 @@ fn spawn(context: &Path, key: &str, paid: bool) -> Res<()> {
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    if !paid {
-        for name in SECRETS {
+    let deepseek = request["provider"] == "deepseek";
+    for name in SECRETS {
+        let own = if name == "DEEPSEEK_API_KEY" {
+            deepseek
+        } else {
+            request["paid"] == true && !deepseek
+        };
+        if !own {
             command.env_remove(name);
         }
     }

@@ -435,17 +435,20 @@ fn claude_model(model: &str) -> bool {
         })
 }
 
-/// Claude and routed models serve only the text role of their provider. Codex takes no Claude name.
+/// Claude and routed models serve only the text role of their provider. DeepSeek serves
+/// deepseek-flash to the text role alone. Codex takes no Claude name and no DeepSeek name, so a
+/// model never passes as another provider's.
 fn model_fits(model: &str, provider: &str, kind: &str) -> bool {
     let claude = claude_model(model);
     match provider {
         "claude" => (claude || ROUTED_MODELS.contains(&model)) && kind == "text",
+        "deepseek" => model == "deepseek-flash" && kind == "text",
         "codex" => {
             let named_claude = model
                 .as_bytes()
                 .get(..6)
                 .is_some_and(|start| start.eq_ignore_ascii_case(b"claude"));
-            !claude && !named_claude
+            !claude && !named_claude && model != "deepseek-flash"
         }
         _ => false,
     }
@@ -548,6 +551,9 @@ pub fn load(
     match effort {
         Some(_) if decisions => return Err("a decisions role has no effort".into()),
         Some("persistent") if provider == "codex" && kind == "text" => {}
+        Some("ultra") if provider == "deepseek" => {
+            return Err("deepseek takes no ultra effort".into())
+        }
         Some(effort) if EFFORTS.contains(&effort) => {}
         None if decisions => {}
         _ => return Err("effort is one of none, low, medium, high, xhigh, max, ultra or persistent (Codex text)".into()),
@@ -595,6 +601,9 @@ pub fn load(
     {
         return Err("the schema is a JSON object of at most 64 KB".into());
     }
+    if provider == "deepseek" && schema.is_null() {
+        return Err("a deepseek role needs outputSchema for the patch".into());
+    }
     let minutes = match role.get("timeoutMin").filter(|value| !value.is_null()) {
         None => Some(30.0),
         Some(Value::Number(number)) => number.as_f64(),
@@ -615,6 +624,9 @@ pub fn load(
     };
     if web == Some(true) && kind != "text" {
         return Err("webSearch true requires a text role".into());
+    }
+    if web == Some(true) && provider == "deepseek" {
+        return Err("deepseek takes no web search".into());
     }
     if sandbox.is_some() && web != Some(true) {
         return Err("sandbox belongs to a work role unless webSearch is true".into());
