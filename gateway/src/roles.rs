@@ -19,6 +19,8 @@ const MAX_ROLE_TEXT_BYTES: usize = 64 << 10;
 const EFFORTS: [&str; 7] = ["none", "low", "medium", "high", "xhigh", "max", "ultra"];
 const CLAUDE: [&str; 4] = ["opus", "sonnet", "haiku", "fable"];
 const CLAUDE_IDS: [&str; 3] = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2"];
+/// Third-party models the local Claude Code serves through its configured route.
+const ROUTED_MODELS: [&str; 1] = ["glm-5.3-flash"];
 const REPO_ROLES: [&[&str]; 2] = [&[".zodchi", "roles"], &[".codex", "gateway"]];
 const REPO_FACTS: [&[&str]; 2] = [&[".zodchi"], &[".codex", "gateway"]];
 const KEYS: [&str; 15] = [
@@ -433,11 +435,11 @@ fn claude_model(model: &str) -> bool {
         })
 }
 
-/// Claude models serve only the text role of their provider. Codex takes no Claude name.
+/// Claude and routed models serve only the text role of their provider. Codex takes no Claude name.
 fn model_fits(model: &str, provider: &str, kind: &str) -> bool {
     let claude = claude_model(model);
     match provider {
-        "claude" => claude && kind == "text",
+        "claude" => (claude || ROUTED_MODELS.contains(&model)) && kind == "text",
         "codex" => {
             let named_claude = model
                 .as_bytes()

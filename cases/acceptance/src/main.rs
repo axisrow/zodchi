@@ -51,6 +51,7 @@ mod recommend;
 mod renames;
 mod report;
 mod role;
+mod route;
 mod schedule;
 mod schema;
 mod scope;
@@ -113,6 +114,7 @@ const SUITES: &[Suite] = &[
     ("slots", 489, 490, slots::run),
     ("renames", 491, 493, renames::run),
     ("pipes", 531, 535, pipes::run),
+    ("route", 536, 536, route::run),
     ("gate", 541, 559, gate::run),
     ("distribution", 560, 562, distribution::run),
     ("wrapper", 563, 572, wrapper::run),
