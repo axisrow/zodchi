@@ -61,7 +61,7 @@ export function edit(root,profile,patch){
  need(fs.lstatSync(path.join(base,'.git')).isDirectory(),'root is not an isolated clone');
  need(exactKeys(patch,'edits')&&Array.isArray(patch.edits)&&patch.edits.length>0,'expects only a nonempty edits array');
  const allowed=new Set(profile.files),creatable=new Set(profile.create??[]);
- const files=new Map();
+ const files=new Map(),skipped=[];
  for(const item of patch.edits){
   need(exactKeys(item,'file,new,old'),'edit expects only file, old and new');
   const {file,old,new:replacement}=item;
@@ -74,18 +74,25 @@ export function edit(root,profile,patch){
    files.set(file,{full:path.join(base,file),create:true,before:'',after:replacement});
    continue;
   }
-  need(old!==''&&old!==replacement,'has empty or no-op edit in '+file);
+  need(old!=='','has empty edit in '+file);
   if(!files.has(file))files.set(file,load(base,file));
   const state=files.get(file);
   const at=state.after.indexOf(old);
   need(at>=0,'cannot find old text in '+file);
   need(state.after.indexOf(old,at+1)<0,'found nonunique old text in '+file);
+  // A provable no-op (old equals new at an exact, unambiguous match) is skipped, so
+  // one idle edit does not reject the rest of the patch. Missing or ambiguous targets
+  // still reject above; if nothing useful remains, the patch is rejected below.
+  if(old===replacement){skipped.push({file});continue;}
   state.after=state.after.slice(0,at)+replacement+state.after.slice(at+old.length);
  }
+ // A file touched only by skipped no-ops carries no change and is left out entirely.
+ for(const [file,state] of [...files])if(!state.create&&state.before===state.after)files.delete(file);
+ need(files.size>0,'has no edit left after skipping no-op edits');
  for(const [file,{before,after}] of files)need(before!==after,'leaves no change in '+file);
  for(const {full,create,crlf,after} of files.values()){
   if(create)fs.writeFileSync(full,after,{flag:'wx'});
   else fs.writeFileSync(full,crlf?after.replaceAll('\n','\r\n'):after);
  }
- return [...files.keys()];
+ return {changed:[...files.keys()],skipped};
 }
