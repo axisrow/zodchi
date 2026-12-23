@@ -67,6 +67,7 @@ pub fn dispatch(args: &[OsString]) -> Res<u8> {
     let provider = match get("--provider") {
         "" | "codex" => "codex",
         "claude" if flags.contains_key("--model") => "claude",
+        "deepseek" if flags.contains_key("--model") => "deepseek",
         _ => return Err("invalid provider or missing model".into()),
     };
     let job_dir = store::dir(context, key)?;
@@ -80,6 +81,9 @@ pub fn dispatch(args: &[OsString]) -> Res<u8> {
             return Ok(0);
         }
         _ => {}
+    }
+    if provider == "deepseek" && !images.is_empty() {
+        return Err("deepseek takes no images".into());
     }
     let (image_info, image_bytes) = load_images(&images)?;
     let questions = match flags.get("--questions") {
@@ -110,7 +114,7 @@ pub fn dispatch(args: &[OsString]) -> Res<u8> {
         "paid": paid,
         "resume": null,
     });
-    if provider == "claude" {
+    if provider == "claude" || provider == "deepseek" {
         request["provider"] = json!(provider);
     }
     queue::submit(context, key, request, &image_bytes)?;

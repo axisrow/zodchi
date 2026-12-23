@@ -7,6 +7,8 @@ use std::{path::Path, time::Duration};
 pub(crate) mod codex;
 #[path = "decisions.rs"]
 pub(crate) mod decisions;
+#[path = "deepseek.rs"]
+pub(crate) mod deepseek;
 #[path = "schema.rs"]
 mod schema;
 
@@ -17,6 +19,7 @@ pub fn call(dir: &Path, request: &Value) -> crate::Res<Value> {
     match request.get("provider") {
         None => codex::call(dir, request),
         Some(name) if name == "claude" => claude(dir, request),
+        Some(name) if name == "deepseek" => deepseek::call(dir, request),
         Some(_) => Err("unsupported provider".to_owned()),
     }
 }

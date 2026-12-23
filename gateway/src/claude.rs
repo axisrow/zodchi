@@ -13,7 +13,7 @@ use std::{
 };
 
 const ENV_BIN: &str = "ZODCHI_CLAUDE_BIN";
-const SYSTEM: &str = "You answer one request using the text provided. You have no tools or workspace access. Follow the requested answer format.";
+pub(crate) const SYSTEM: &str = "You answer one request using the text provided. You have no tools or workspace access. Follow the requested answer format.";
 const SETTINGS: &str = r#"{"disableAllHooks":true,"fastMode":false}"#;
 const JOB_SYSTEM: &str = "You answer one request using the text and images provided. You have no tools or workspace access. Follow the requested answer format.";
 const WEB_SYSTEM: &str = "You answer one request using the text and images provided. Your only tools are WebSearch and WebFetch. You have no workspace access. Follow the requested answer format.";
@@ -133,12 +133,19 @@ fn message(role: &Value, prompt: &str) -> String {
     };
     let schema = &role["outputSchema"];
     if !schema.is_null() {
-        let schema = serde_json::to_string_pretty(schema).unwrap_or_default();
-        text.push_str("\n\n# The answer\n\nAnswer with one JSON object that follows this JSON Schema, and nothing else: no text before or after it, no code fence.\n\n");
-        text.push_str(&schema);
-        text.push('\n');
+        text.push_str(&answer_form(schema));
     }
     text
+}
+
+/// The form of a structured answer, after the request text.
+pub(crate) fn answer_form(schema: &Value) -> String {
+    let mut form = String::from(
+        "\n\n# The answer\n\nAnswer with one JSON object that follows this JSON Schema, and nothing else: no text before or after it, no code fence.\n\n",
+    );
+    form.push_str(&serde_json::to_string_pretty(schema).unwrap_or_default());
+    form.push('\n');
+    form
 }
 
 /// The stream-json user message with the stored images, after checking each against the request.

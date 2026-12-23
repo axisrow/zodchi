@@ -21,15 +21,21 @@ const URL: &str = "https://api.openai.com/v1/decisions";
 const MAX_CONFIG: usize = 8 * 1024 * 1024;
 const UNKNOWN: &str = "Whether the request was charged is unknown.";
 const ENV: &str = "OPENAI_API_KEY";
+const SERVICE: &str = "openai";
 const VAULT_WAIT: Duration = Duration::from_secs(5);
 const MISSING: &str = "OPENAI_API_KEY is not set and no key is available from the credential store";
 
 pub fn call(dir: &Path, request: &Value) -> crate::Res<Value> {
     let (body, count, seconds) = prepare(dir, request).map_err(unspent)?;
     let environment = std::env::var(ENV).ok();
-    let raw = resolve(journal_home(), stored_key, environment).map_err(unspent)?;
+    let raw = resolve(
+        journal_home(),
+        |home| stored_key(home, SERVICE),
+        environment,
+    )
+    .map_err(unspent)?;
     let key = secret(raw.trim()).map_err(unspent)?;
-    let input = config(key, &body.to_string(), seconds);
+    let input = config(URL, key, &body.to_string(), seconds);
     if input.len() > MAX_CONFIG {
         return Err(unspent(format!(
             "The request needs {} bytes, more than the {MAX_CONFIG} bytes it may take",
@@ -120,7 +126,7 @@ fn usable(key: &str) -> bool {
 }
 
 /// The stored key wins. The environment serves when the store gives no usable key.
-fn resolve(
+pub(crate) fn resolve(
     home: Option<PathBuf>,
     store: impl FnOnce(PathBuf) -> Option<String>,
     environment: Option<String>,
@@ -131,10 +137,10 @@ fn resolve(
         .ok_or_else(|| MISSING.to_string())
 }
 
-/// The name of the store entry for a canonical home.
-fn namespace(home: &Path) -> String {
+/// The name of the store entry for a canonical home and the service its key pays for.
+pub(crate) fn namespace(home: &Path, service: &str) -> String {
     let hash = Sha256::digest(home.as_os_str().as_encoded_bytes());
-    format!("zodchi-openai-{hash:x}")
+    format!("zodchi-{service}-{hash:x}")
 }
 
 /// Waits a limited time for a read that may hang on an unlock prompt or a silent service.
@@ -152,10 +158,10 @@ fn bounded<T: Send + 'static>(
 }
 
 /// The key saved for this home. Nothing is written to the store or to the disk.
-fn stored_key(home: PathBuf) -> Option<String> {
+pub(crate) fn stored_key(home: PathBuf, service: &'static str) -> Option<String> {
     bounded(VAULT_WAIT, move || {
         let home = std::fs::canonicalize(home).ok()?;
-        crate::platform::credential(&namespace(&home))
+        crate::platform::credential(&namespace(&home, service))
     })
 }
 
@@ -291,10 +297,10 @@ fn quote(text: &str) -> String {
 }
 
 /// The configuration curl reads from stdin. Only this text carries the key.
-fn config(key: &str, body: &str, seconds: u64) -> String {
+pub(crate) fn config(url: &str, key: &str, body: &str, seconds: u64) -> String {
     let auth = format!("authorization: Bearer {key}");
     let lines = [
-        format!("url = {}", quote(URL)),
+        format!("url = {}", quote(url)),
         "silent".into(),
         "show-error".into(),
         "proto = \"=https\"".into(),
@@ -309,7 +315,7 @@ fn config(key: &str, body: &str, seconds: u64) -> String {
 }
 
 /// The body curl printed and the HTTP status it wrote after the last newline.
-fn split(out: &[u8]) -> crate::Res<(u16, String)> {
+pub(crate) fn split(out: &[u8]) -> crate::Res<(u16, String)> {
     let out = String::from_utf8_lossy(out).into_owned();
     let (body, code) = out.rsplit_once('\n').unwrap_or(("", out.as_str()));
     let status = code
