@@ -23,7 +23,7 @@ const SECRETS: [&str; 5] = [
     "CODEX_API_KEY",
     "DEEPSEEK_API_KEY",
 ];
-const TELEMETRY: [&str; 3] = ["tokens", "actualModels", "acceptedAt"];
+const TELEMETRY: [&str; 4] = ["tokens", "actualModels", "modelUnconfirmed", "acceptedAt"];
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
 /// Publishes the job once per key and starts a worker while it is queued.

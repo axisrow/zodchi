@@ -73,6 +73,7 @@ mod wire;
 mod work;
 mod wrapper;
 mod youtube;
+mod zai;
 
 type Suite = (&'static str, u16, u16, fn());
 const SUITES: &[Suite] = &[
@@ -147,6 +148,7 @@ const SUITES: &[Suite] = &[
     ("frozen_cases", 646, 646, frozen_cases::run),
     ("warm", 647, 647, warm::run),
     ("deepseek", 648, 656, deepseek::run),
+    ("zai", 494, 496, zai::run),
     ("noop", 657, 657, patch::run_noop),
     ("author", 658, 659, author::run),
 ];

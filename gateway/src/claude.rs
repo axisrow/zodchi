@@ -37,7 +37,7 @@ pub fn ask(
     let args = print_args(model, effort, &scratch.settings, SYSTEM, false, false);
     call.args(args);
     let output = crate::process::exchange(call, prompt.as_bytes(), remaining(timeout, begun)?)?;
-    parse_result(&output, model)
+    parse_result(&output, model, false)
 }
 
 /// One durable gateway job in `dir`, which the caller owns and has opted in. The answer is that of `ask`.
@@ -47,6 +47,7 @@ pub fn job(dir: &Path, request: &Value, timeout: Duration) -> crate::Res<Value> 
     let role = &request["role"];
     let model = role["model"].as_str().ok_or("the role names no model")?;
     let effort = role["effort"].as_str().ok_or("the role names no effort")?;
+    let zai = request["provider"] == json!("zai");
     let web = role["webSearch"].as_bool() == Some(true);
     let text = message(role, request["prompt"].as_str().unwrap_or(""));
     let input = attachments(dir, request, &text)?;
@@ -66,7 +67,11 @@ pub fn job(dir: &Path, request: &Value, timeout: Duration) -> crate::Res<Value> 
     let mut probe = launch();
     probe.args(["auth", "status", "--json"]);
     let status = exchange(probe, b"", left()?).map_err(String::from)?;
-    subscription(&status).map_err(String::from)?;
+    if zai {
+        third_party(&status).map_err(String::from)?;
+    } else {
+        subscription(&status).map_err(String::from)?;
+    }
     let system = if web { WEB_SYSTEM } else { JOB_SYSTEM };
     let args = print_args(model, effort, &settings, system, input.is_some(), web);
     let mut call = launch();
@@ -74,9 +79,9 @@ pub fn job(dir: &Path, request: &Value, timeout: Duration) -> crate::Res<Value> 
     let sent = input.as_deref().unwrap_or(&text).as_bytes();
     let output = exchange(call, sent, left()?).map_err(String::from)?;
     let answer = if input.is_some() {
-        parse_result(&final_row(&output), model)
+        parse_result(&final_row(&output), model, zai)
     } else {
-        parse_result(&output, model)
+        parse_result(&output, model, zai)
     };
     answer.map_err(String::from)
 }
@@ -409,7 +414,19 @@ fn subscription(stdout: &[u8]) -> Result<(), &'static str> {
     }
 }
 
-fn parse_result(stdout: &[u8], requested: &str) -> Result<Value, &'static str> {
+/// Accepts only a third party sign-in, for the explicit `zai` route. The upstream CLI reports
+/// `apiProvider` per session and a settings `env` block moves it while the process runs, so a
+/// routed profile stops claiming `firstParty`; an absent field fails closed.
+fn third_party(stdout: &[u8]) -> Result<(), &'static str> {
+    let status: Value = serde_json::from_slice(stdout).map_err(|_| "auth_required")?;
+    if status["loggedIn"] == json!(true) && status["apiProvider"] == json!("thirdParty") {
+        Ok(())
+    } else {
+        Err("auth_required")
+    }
+}
+
+fn parse_result(stdout: &[u8], requested: &str, zai: bool) -> Result<Value, &'static str> {
     let out: Value = serde_json::from_slice(stdout).map_err(|_| "provider")?;
     if out["type"] != json!("result")
         || out["is_error"] == json!(true)
@@ -422,9 +439,14 @@ fn parse_result(stdout: &[u8], requested: &str) -> Result<Value, &'static str> {
         .filter(|t| !t.trim().is_empty())
         .ok_or("provider")?;
     let usage = &out["usage"];
+    let model = if zai {
+        evidence_model(&out)
+    } else {
+        Some(actual_model(&out, requested))
+    };
     Ok(json!({
         "text": text,
-        "model": actual_model(&out, requested),
+        "model": model,
         "usage": {
             "input": usage["input_tokens"].as_u64(),
             "output": usage["output_tokens"].as_u64(),
@@ -448,5 +470,19 @@ fn actual_model(out: &Value, requested: &str) -> String {
     match (family.next(), family.next()) {
         (Some(name), None) => name.clone(),
         _ => requested.to_owned(),
+    }
+}
+
+/// The model only when the answer names exactly one: the `zai` route treats an absent or
+/// ambiguous `modelUsage` as no evidence and never falls back to the requested alias.
+fn evidence_model(out: &Value) -> Option<String> {
+    let names: Vec<&String> = out["modelUsage"]
+        .as_object()
+        .into_iter()
+        .flat_map(|models| models.keys())
+        .collect();
+    match names.as_slice() {
+        [only] => Some((*only).clone()),
+        _ => None,
     }
 }

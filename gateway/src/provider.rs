@@ -19,6 +19,7 @@ pub fn call(dir: &Path, request: &Value) -> crate::Res<Value> {
     match request.get("provider") {
         None => codex::call(dir, request),
         Some(name) if name == "claude" => claude(dir, request),
+        Some(name) if name == "zai" => zai(dir, request),
         Some(name) if name == "deepseek" => deepseek::call(dir, request),
         Some(_) => Err("unsupported provider".to_owned()),
     }
@@ -33,6 +34,48 @@ fn claude(dir: &Path, request: &Value) -> crate::Res<Value> {
     let timeout = role_timeout(role)?;
     let answer = crate::claude::job(dir, request, timeout)?;
     envelope(&answer, &role["outputSchema"])
+}
+
+/// The claude CLI over an explicitly routed third party profile: the documented Z.AI Coding
+/// Plan route. The same child runs behind the third party guard, and the served model never
+/// comes from the requested alias. `role.expectedModel` turns the single reported model into a
+/// demand; without it a success without evidence stays `modelUnconfirmed` and claims no model.
+fn zai(dir: &Path, request: &Value) -> crate::Res<Value> {
+    let flow = crate::store::read(&crate::store::home()?.join("flow.json"))?;
+    if !claude_enabled(&flow) {
+        return Err("claude is not enabled in flow.json".to_owned());
+    }
+    let role = &request["role"];
+    let timeout = role_timeout(role)?;
+    let answer = crate::claude::job(dir, request, timeout)?;
+    let text = answer["text"].as_str().ok_or("claude answer has no text")?;
+    let data = schema::answer(text, &role["outputSchema"])?;
+    let usage = &answer["usage"];
+    let served = answer["model"].as_str();
+    if let Some(want) = role["expectedModel"].as_str().filter(|want| !want.is_empty()) {
+        match served {
+            Some(model) if model == want => {}
+            Some(model) => {
+                return Err(format!("The provider served {model}, not the expected {want}"))
+            }
+            None => {
+                return Err(format!(
+                    "The provider named no single model, so the expected {want} stays unconfirmed"
+                ))
+            }
+        }
+    }
+    Ok(json!({
+        "result": { "text": text, "data": data },
+        "tokens": {
+            "inputTokens": usage["input"],
+            "outputTokens": usage["output"],
+            "cachedInputTokens": usage["cache_read"],
+            "cacheCreationInputTokens": usage["cache_write"]
+        },
+        "actualModels": served.into_iter().collect::<Vec<_>>(),
+        "modelUnconfirmed": served.is_none()
+    }))
 }
 
 pub(crate) fn role_timeout(role: &Value) -> crate::Res<Duration> {
