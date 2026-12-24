@@ -334,7 +334,10 @@ export function project(args,{silent=false,scope=null,proof=null,feedback=null}=
    }
    if(mode==='run'&&scope&&Buffer.byteLength(JSON.stringify(patch))<=8192)previous=patch;
    log('edit');
-   changed=edit(clone,profile,patch);
+   const applied=edit(clone,profile,patch);
+   changed=applied.changed;
+   // Each skipped no-op is named, so the author can drop it from the next proposal.
+   if(applied.skipped.length>0)receipt.editSkipped=applied.skipped;
    need(Array.isArray(changed)&&changed.length>0&&changed.every(file=>(profile.files.includes(file)||create.includes(file))&&file!==profileName),'patch changed no files or a forbidden file');
   }
   if(proof){
