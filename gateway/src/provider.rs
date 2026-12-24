@@ -39,7 +39,8 @@ fn claude(dir: &Path, request: &Value) -> crate::Res<Value> {
 /// The claude CLI over an explicitly routed third party profile: the documented Z.AI Coding
 /// Plan route. The same child runs behind the third party guard, and the served model never
 /// comes from the requested alias. `role.expectedModel` turns the single reported model into a
-/// demand; without it a success without evidence stays `modelUnconfirmed` and claims no model.
+/// demand and pins the documented alias mapping in the job's own settings; without it a success
+/// without evidence stays `modelUnconfirmed` and claims no model.
 fn zai(dir: &Path, request: &Value) -> crate::Res<Value> {
     let flow = crate::store::read(&crate::store::home()?.join("flow.json"))?;
     if !claude_enabled(&flow) {

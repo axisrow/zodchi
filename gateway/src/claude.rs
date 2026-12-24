@@ -49,13 +49,19 @@ pub fn job(dir: &Path, request: &Value, timeout: Duration) -> crate::Res<Value> 
     let effort = role["effort"].as_str().ok_or("the role names no effort")?;
     let zai = request["provider"] == json!("zai");
     let web = role["webSearch"].as_bool() == Some(true);
+    let expected = role["expectedModel"].as_str().filter(|want| !want.is_empty());
     let text = message(role, request["prompt"].as_str().unwrap_or(""));
     let input = attachments(dir, request, &text)?;
     let (exe, script) = job_program().map_err(String::from)?;
     let cwd = dir.join("cwd");
     let settings = dir.join("settings.json");
+    let settings_text = if zai {
+        mapped_settings(model, expected)?
+    } else {
+        SETTINGS.to_owned()
+    };
     fs::create_dir_all(&cwd)
-        .and_then(|()| fs::write(&settings, SETTINGS))
+        .and_then(|()| fs::write(&settings, settings_text))
         .map_err(|e| format!("cannot prepare the job folder: {e}"))?;
     let launch = || {
         let mut c = command(&exe, &cwd);
@@ -424,6 +430,26 @@ fn third_party(stdout: &[u8]) -> Result<(), &'static str> {
     } else {
         Err("auth_required")
     }
+}
+
+/// The job settings with the documented Z.AI alias mapping pinned to the expected model, so the
+/// demand can be met and its evidence confirmed. Only the documented sonnet and opus keys are
+/// written, into this job's own settings layer; haiku has no documented mapping and fails closed.
+fn mapped_settings(model: &str, expected: Option<&str>) -> Result<String, String> {
+    let Some(expected) = expected else {
+        return Ok(SETTINGS.to_owned());
+    };
+    let key = match model {
+        "sonnet" => "ANTHROPIC_DEFAULT_SONNET_MODEL",
+        "opus" => "ANTHROPIC_DEFAULT_OPUS_MODEL",
+        other => return Err(format!("no documented Z.AI mapping for the model {other}")),
+    };
+    Ok(json!({
+        "disableAllHooks": true,
+        "fastMode": false,
+        "env": { key: expected }
+    })
+    .to_string())
 }
 
 fn parse_result(stdout: &[u8], requested: &str, zai: bool) -> Result<Value, &'static str> {

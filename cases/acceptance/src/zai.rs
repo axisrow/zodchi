@@ -127,4 +127,69 @@ pub fn run() {
             );
         },
     );
+
+    scenario(
+        "zai pins the documented mapping for the expected model",
+        &[497],
+        || {
+            let mut demand = routed();
+            demand["role"]["expectedModel"] = json!("glm-4.7");
+            let l = Lab::gateway();
+            put(l.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+            with_model_usage(&l, json!({"glm-4.7": {}}));
+            let done = l.perform("zai-mapping-sonnet", &demand);
+            assert_eq!(done["status"], "succeeded", "{done}");
+            let settings = json_file(l.job("zai-mapping-sonnet").join("settings.json"));
+            assert_eq!(
+                settings["env"]["ANTHROPIC_DEFAULT_SONNET_MODEL"],
+                json!("glm-4.7")
+            );
+            assert!(settings["env"].as_object().unwrap().len() == 1, "{settings}");
+            assert_eq!(settings["disableAllHooks"], json!(true));
+
+            let mut opus = routed();
+            opus["role"]["model"] = json!("opus");
+            opus["role"]["expectedModel"] = json!("glm-4.7");
+            let l = Lab::gateway();
+            put(l.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+            with_model_usage(&l, json!({"glm-4.7": {}}));
+            let done = l.perform("zai-mapping-opus", &opus);
+            assert_eq!(done["status"], "succeeded", "{done}");
+            let settings = json_file(l.job("zai-mapping-opus").join("settings.json"));
+            assert_eq!(
+                settings["env"]["ANTHROPIC_DEFAULT_OPUS_MODEL"],
+                json!("glm-4.7")
+            );
+            assert!(settings["env"].as_object().unwrap().len() == 1, "{settings}");
+
+            let mut haiku = routed();
+            haiku["role"]["model"] = json!("haiku");
+            haiku["role"]["expectedModel"] = json!("glm-4.7");
+            let l = Lab::gateway();
+            put(l.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+            let done = l.perform("zai-mapping-haiku", &haiku);
+            assert_eq!(done["status"], "failed", "{done}");
+            assert!(
+                done["error"]
+                    .as_str()
+                    .unwrap_or("")
+                    .contains("no documented Z.AI mapping"),
+                "{done}"
+            );
+            assert!(!l.dir.join("auth.args").exists());
+
+            let plain = Lab::gateway();
+            put(plain.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+            let done = plain.perform("zai-mapping-none", &routed());
+            assert_eq!(done["status"], "succeeded", "{done}");
+            let settings = json_file(plain.job("zai-mapping-none").join("settings.json"));
+            assert!(settings.get("env").is_none(), "{settings}");
+
+            let claude_route = Lab::gateway();
+            let done = claude_route.perform("claude-mapping-none", &claude());
+            assert_eq!(done["status"], "succeeded", "{done}");
+            let settings = json_file(claude_route.job("claude-mapping-none").join("settings.json"));
+            assert!(settings.get("env").is_none(), "{settings}");
+        },
+    );
 }
