@@ -34,7 +34,7 @@ fn receipt(out: &Out) -> Value {
 pub fn run() {
     scenario(
         "author: a malformed multi-file answer is refused before any edit",
-        &[657],
+        &[658],
         || {
             let l = Lab::greeting("valid");
             let before = snap(&l);
@@ -54,7 +54,7 @@ pub fn run() {
 
     scenario(
         "author: the corrected multi-file answer parses and applies",
-        &[658],
+        &[659],
         || {
             let l = Lab::greeting("valid");
             let before = snap(&l);

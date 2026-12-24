@@ -147,7 +147,7 @@ const SUITES: &[Suite] = &[
     ("frozen_cases", 646, 646, frozen_cases::run),
     ("warm", 647, 647, warm::run),
     ("deepseek", 648, 656, deepseek::run),
-    ("author", 657, 658, author::run),
+    ("author", 658, 659, author::run),
 ];
 
 use serde_json::{json, Value};
