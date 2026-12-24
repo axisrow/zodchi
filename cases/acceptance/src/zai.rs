@@ -27,7 +27,10 @@ pub fn run() {
         &[494],
         || {
             let good = Lab::gateway();
-            put(good.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+            put(
+                good.dir.join("auth.reply"),
+                r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#,
+            );
             let done = good.perform("zai-good", &routed());
             assert_eq!(done["status"], "succeeded", "{done}");
             assert!(good.dir.join("auth.args").exists());
@@ -67,7 +70,10 @@ pub fn run() {
         &[495],
         || {
             let proven = Lab::gateway();
-            put(proven.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+            put(
+                proven.dir.join("auth.reply"),
+                r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#,
+            );
             with_model_usage(&proven, json!({"glm-4.7": {}}));
             let done = proven.perform("zai-proven", &routed());
             assert_eq!(done["status"], "succeeded", "{done}");
@@ -76,10 +82,16 @@ pub fn run() {
 
             for (key, usage) in [
                 ("zai-absent", Value::Null),
-                ("zai-ambiguous", json!({"glm-4.7": {}, "claude-sonnet-4-5": {}})),
+                (
+                    "zai-ambiguous",
+                    json!({"glm-4.7": {}, "claude-sonnet-4-5": {}}),
+                ),
             ] {
                 let l = Lab::gateway();
-                put(l.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+                put(
+                    l.dir.join("auth.reply"),
+                    r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#,
+                );
                 if !usage.is_null() {
                     with_model_usage(&l, usage);
                 }
@@ -99,7 +111,10 @@ pub fn run() {
             demand["role"]["expectedModel"] = json!("glm-4.7");
 
             let l = Lab::gateway();
-            put(l.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+            put(
+                l.dir.join("auth.reply"),
+                r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#,
+            );
             with_model_usage(&l, json!({"glm-4.7": {}}));
             let done = l.perform("zai-demand-met", &demand);
             assert_eq!(done["status"], "succeeded", "{done}");
@@ -107,15 +122,24 @@ pub fn run() {
             assert_eq!(done["modelUnconfirmed"], json!(false));
 
             let l = Lab::gateway();
-            put(l.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+            put(
+                l.dir.join("auth.reply"),
+                r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#,
+            );
             with_model_usage(&l, json!({"claude-sonnet-4-5": {}}));
             let done = l.perform("zai-demand-mismatch", &demand);
             assert_eq!(done["status"], "failed", "{done}");
             let error = done["error"].as_str().unwrap_or("");
-            assert!(error.contains("claude-sonnet-4-5") && error.contains("glm-4.7"), "{done}");
+            assert!(
+                error.contains("claude-sonnet-4-5") && error.contains("glm-4.7"),
+                "{done}"
+            );
 
             let l = Lab::gateway();
-            put(l.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+            put(
+                l.dir.join("auth.reply"),
+                r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#,
+            );
             let done = l.perform("zai-demand-absent", &demand);
             assert_eq!(done["status"], "failed", "{done}");
             assert!(
@@ -126,13 +150,9 @@ pub fn run() {
                 "{done}"
             );
 
-            for (n, malformed) in [
-                json!(7),
-                json!({"model": "glm-4.7"}),
-                json!(""),
-            ]
-            .iter()
-            .enumerate()
+            for (n, malformed) in [json!(7), json!({"model": "glm-4.7"}), json!("")]
+                .iter()
+                .enumerate()
             {
                 let l = Lab::gateway();
                 let mut bad = routed();
@@ -158,7 +178,10 @@ pub fn run() {
             let mut demand = routed();
             demand["role"]["expectedModel"] = json!("glm-4.7");
             let l = Lab::gateway();
-            put(l.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+            put(
+                l.dir.join("auth.reply"),
+                r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#,
+            );
             with_model_usage(&l, json!({"glm-4.7": {}}));
             let done = l.perform("zai-mapping-sonnet", &demand);
             assert_eq!(done["status"], "succeeded", "{done}");
@@ -167,14 +190,20 @@ pub fn run() {
                 settings["env"]["ANTHROPIC_DEFAULT_SONNET_MODEL"],
                 json!("glm-4.7")
             );
-            assert!(settings["env"].as_object().unwrap().len() == 1, "{settings}");
+            assert!(
+                settings["env"].as_object().unwrap().len() == 1,
+                "{settings}"
+            );
             assert_eq!(settings["disableAllHooks"], json!(true));
 
             let mut opus = routed();
             opus["role"]["model"] = json!("opus");
             opus["role"]["expectedModel"] = json!("glm-4.7");
             let l = Lab::gateway();
-            put(l.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+            put(
+                l.dir.join("auth.reply"),
+                r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#,
+            );
             with_model_usage(&l, json!({"glm-4.7": {}}));
             let done = l.perform("zai-mapping-opus", &opus);
             assert_eq!(done["status"], "succeeded", "{done}");
@@ -183,13 +212,19 @@ pub fn run() {
                 settings["env"]["ANTHROPIC_DEFAULT_OPUS_MODEL"],
                 json!("glm-4.7")
             );
-            assert!(settings["env"].as_object().unwrap().len() == 1, "{settings}");
+            assert!(
+                settings["env"].as_object().unwrap().len() == 1,
+                "{settings}"
+            );
 
             let mut haiku = routed();
             haiku["role"]["model"] = json!("haiku");
             haiku["role"]["expectedModel"] = json!("glm-4.7");
             let l = Lab::gateway();
-            put(l.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+            put(
+                l.dir.join("auth.reply"),
+                r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#,
+            );
             let done = l.perform("zai-mapping-haiku", &haiku);
             assert_eq!(done["status"], "failed", "{done}");
             assert!(
@@ -202,7 +237,10 @@ pub fn run() {
             assert!(!l.dir.join("auth.args").exists());
 
             let plain = Lab::gateway();
-            put(plain.dir.join("auth.reply"), r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#);
+            put(
+                plain.dir.join("auth.reply"),
+                r#"{"loggedIn":true,"apiProvider":"thirdParty"}"#,
+            );
             let done = plain.perform("zai-mapping-none", &routed());
             assert_eq!(done["status"], "succeeded", "{done}");
             let settings = json_file(plain.job("zai-mapping-none").join("settings.json"));
@@ -211,7 +249,11 @@ pub fn run() {
             let claude_route = Lab::gateway();
             let done = claude_route.perform("claude-mapping-none", &claude());
             assert_eq!(done["status"], "succeeded", "{done}");
-            let settings = json_file(claude_route.job("claude-mapping-none").join("settings.json"));
+            let settings = json_file(
+                claude_route
+                    .job("claude-mapping-none")
+                    .join("settings.json"),
+            );
             assert!(settings.get("env").is_none(), "{settings}");
         },
     );

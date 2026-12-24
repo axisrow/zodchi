@@ -58,7 +58,9 @@ fn zai(dir: &Path, request: &Value) -> crate::Res<Value> {
         match served {
             Some(model) if model == want => {}
             Some(model) => {
-                return Err(format!("The provider served {model}, not the expected {want}"))
+                return Err(format!(
+                    "The provider served {model}, not the expected {want}"
+                ))
             }
             None => {
                 return Err(format!(
