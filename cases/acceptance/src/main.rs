@@ -156,6 +156,34 @@ const SUITES: &[Suite] = &[
 use serde_json::{json, Value};
 use std::process::{Command, ExitCode};
 
+// run_group hands suites to a plain list scheduler. Dispatch the
+// measured-longest suites first so a full run does not end on a
+// single-worker tail (#15). Suites missing here keep the declaration
+// order behind this head; Windows and Linux rankings agree on the head.
+const LONGEST: &[&str] = &[
+    "scope",
+    "patch",
+    "creation",
+    "staged",
+    "limits",
+    "work",
+    "evidence",
+    "frozen",
+    "recommend",
+    "adaptive",
+    "looping",
+    "dependencies",
+    "guide",
+    "profiles",
+    "unicode",
+    "history",
+    "digest",
+    "tools",
+    "game",
+    "onboard",
+    "message",
+];
+
 fn selected(name: &str, mode: &str) -> bool {
     match name {
         "installed" | "transition" | "update" | "schedule" => mode == "--package" && cfg!(windows),
@@ -210,7 +238,6 @@ fn run_group(names: &[&str]) -> Vec<Value> {
     let next = AtomicUsize::new(0);
     let workers = std::thread::available_parallelism()
         .map_or(1, usize::from)
-        .min(3)
         .min(names.len());
     let mut rows = std::thread::scope(|scope| {
         let handles: Vec<_> = (0..workers)
@@ -247,7 +274,7 @@ fn main() -> ExitCode {
         || (args.len() == 1 && matches!(args[0].as_str(), "--source" | "--extracted" | "--package"))
     {
         let mode = args.first().map_or("--source", String::as_str);
-        let names: Vec<_> = SUITES
+        let mut names: Vec<_> = SUITES
             .iter()
             .filter(|s| selected(s.0, mode))
             .map(|s| s.0)
@@ -256,6 +283,12 @@ fn main() -> ExitCode {
             eprintln!("no suites for {mode} on this platform");
             return ExitCode::from(2);
         }
+        names.sort_by_key(|name| {
+            LONGEST
+                .iter()
+                .position(|x| x == name)
+                .unwrap_or(LONGEST.len())
+        });
         results = run_group(&names);
     } else {
         for name in &args {
