@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.ref_type == 'tag' && '["ubuntu-latest","macos-latest","macos-15-intel"]' || '["ubuntu-latest"]') }}
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -110,10 +110,10 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           file="zodchi-$version-windows-x64.zip"
           trial="zodchi-$version-onboard.zip"
-          for asset in "$file" "$trial" "zodchi-$version-linux-x64.tar.gz" "zodchi-$version-macos-arm64.pkg" "zodchi-$version-macos-x64.pkg"; do
+          for asset in "$file" "$trial" "zodchi-$version-linux-x64.tar.gz"; do
             test -s "$asset"
             sha256sum --check "$asset.sha256"
           done
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "Зодчий $version" \
-            --notes "Windows x64 · macOS Apple Silicon и Intel (PKG без подписи Apple) · Linux x64 · [Установка](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/docs/install.md)" \
+            --notes "Windows x64 · Linux x64 · [Установка](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/docs/install.md)" \
             zodchi-*
