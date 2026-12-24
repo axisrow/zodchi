@@ -36,7 +36,7 @@
   "cases/acceptance/src/lab.rs": "bf6bc7565dedcfea2d097adee55049e697b87d19620e7bca5f6c35ea7e6d2c5c",
   "cases/acceptance/src/limits.rs": "709f709f36f41addc6459f50dee662a77ec5dde00638a9ea018f647bb74bd7ec",
   "cases/acceptance/src/looping.rs": "1edb29d688823bfde92bd9cd37a593f67382c48f71a57cb4bc41ce5410fa576c",
-  "cases/acceptance/src/main.rs": "b24cbfddb196e50c2e9946d458078b3c57bf32db0980dea3f6a74b6e301d4377",
+  "cases/acceptance/src/main.rs": "4b2a9042ab24c2a065a62200bbe04e3acbbe876272d90f7e874752795d091fe4",
   "cases/acceptance/src/message.rs": "e49d9a1b892f14ba8a592864bcbfb5da08b33e80194823b7e57275e098c8cd46",
   "cases/acceptance/src/meter.rs": "fe4bbc9fe2fa1712cc88966b02560233b8222ebafdfa3064fc42b18c6c5c29da",
   "cases/acceptance/src/npm.rs": "0d747d674b035933a23a82cd029e05d8021a952abf724d39ae817b903a28a1f6",
@@ -92,5 +92,6 @@
   "gateway/tests/jobs.rs": "f101cd26f669bcb1ce7ec70f241f8c56fc8429a323ca479eced83b4ea77f6f24",
   "gateway/tests/legacy.rs": "89880fa5f9984a9260e0e0efda74133f29b267626147d6b00e2eac5a8aebcae8",
   "gateway/tests/recovery.rs": "a33aff1e885cd52a0dfbedc0242b76e96cf172cb36a6d2fc3fe3818bbfdf5608",
-  "gateway/tests/replay.rs": "4a1cf49c0f19a9f3799bbc6e9855b331a8a4ce8d984cb3ed36d47b34bbb05521"
+  "gateway/tests/replay.rs": "4a1cf49c0f19a9f3799bbc6e9855b331a8a4ce8d984cb3ed36d47b34bbb05521",
+  "cases/acceptance/src/zai.rs": "cd18ccab9ff524ee089e543918523305aa0022f53d508b13decb9abd54b47f87"
 }
