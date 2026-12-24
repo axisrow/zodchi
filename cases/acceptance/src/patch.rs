@@ -7,6 +7,7 @@ const CITY_PATCHED: &str = "export const greeting = 'hi';\nexport const city = '
 const OTHER_SRC: &str = "export const other = 1;\n";
 const LITERAL: &str = "a & echo pwned>pwned.txt | %PATH% $(whoami)";
 const OK: &str = "profiles/ok.json";
+const TWO: &str = "profiles/two.json";
 
 type Vars<'a> = &'a [(&'a str, Option<&'a str>)];
 
@@ -437,6 +438,70 @@ pub fn run() {
                 assert_eq!(receipt["files"], json!([]));
                 assert_eq!(receipt["checks"], json!([]));
             }
+        },
+    );
+}
+
+// Issues 2 and 5. A provable no-op (old equals new at an exact, unambiguous match)
+// must not reject the rest of the patch. A wrong-file no-op is a missing target,
+// never a skipped edit.
+pub fn run_noop() {
+    scenario(
+        "provable no-op edits are skipped without dropping the patch",
+        &[657],
+        || {
+            let l = fixture();
+            let mut value = profile(&l, "valid");
+            value["files"] = json!(["app/greet.js", "app/other.js"]);
+            l.write(TWO, value.to_string());
+            l.commit();
+            let noop = json!({"file":"app/other.js","old":"export const other = 1;","new":"export const other = 1;"});
+            let mixed =
+                json!({"edits":[noop,{"file":"app/greet.js","old":"'hello'","new":"'hi'"}]});
+            let file = patch(&l, "mixed", &mixed.to_string());
+            let before = snap(&l);
+            let receipt = ok(&l, &["apply", TWO, &file]);
+            assert_eq!(snap(&l), before);
+            let names: Vec<_> = receipt["files"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|f| f["file"].clone())
+                .collect();
+            assert_eq!(names, [json!("app/greet.js")]);
+            assert_eq!(receipt["editSkipped"], json!([{"file":"app/other.js"}]));
+            // An all-no-op patch is rejected explicitly and keeps the baseline.
+            let all = json!({"edits":[noop.clone(),{"file":"app/greet.js","old":"'hello'","new":"'hello'"}]});
+            let file = patch(&l, "allnoop", &all.to_string());
+            let receipt = fails(&l, &["apply", TWO, &file, "--commit"], &[], Some("edit"));
+            assert!(receipt["editReason"]
+                .as_str()
+                .expect("editReason")
+                .contains("no edit left"));
+            assert!(receipt.get("editSkipped").is_none());
+            // A no-op whose marker lives in another file is a missing target.
+            let wrong = json!({"edits":[{"file":"app/greet.js","old":"export const other = 1;","new":"export const other = 1;"}]});
+            let file = patch(&l, "wrong", &wrong.to_string());
+            let receipt = fails(&l, &["apply", TWO, &file, "--commit"], &[], Some("edit"));
+            assert!(receipt["editReason"]
+                .as_str()
+                .expect("editReason")
+                .contains("app/greet.js"));
+            assert!(receipt.get("editSkipped").is_none());
+            // A skipped no-op plus an invalid remaining edit rejects without partial writes.
+            let mixedbad =
+                json!({"edits":[noop.clone(),{"file":"app/greet.js","old":"absent","new":"x"}]});
+            let file = patch(&l, "mixedbad", &mixedbad.to_string());
+            fails(&l, &["apply", TWO, &file, "--commit"], &[], Some("edit"));
+            // The same mixed patch lands the valid edit as a commit.
+            let file = patch(&l, "mixed-commit", &mixed.to_string());
+            ok(&l, &["apply", TWO, &file, "--commit"]);
+            assert_eq!(lf(&l, "app/greet.js"), CITY_PATCHED);
+            assert_eq!(l.read("app/other.js"), OTHER_SRC);
+            assert_eq!(
+                l.git(&["diff", "--name-only", "HEAD^", "HEAD"]),
+                "app/greet.js"
+            );
         },
     );
 }

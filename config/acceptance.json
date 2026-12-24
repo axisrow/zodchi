@@ -4,6 +4,7 @@
   "cases/acceptance/src/adaptive.rs": "39ccd292977d799c46d64c5ea8aa7450e2250c0f67db4aa2caa3edd791b08d31",
   "cases/acceptance/src/approval.rs": "31eb0f3a8f24644c6911ce21ea2cab6ddab967363ee5f4efdc3579e1826312f6",
   "cases/acceptance/src/archive.rs": "172d04074d126064afe9d91283a71f37fe36441a35ca553838b0fb947883f0ad",
+  "cases/acceptance/src/author.rs": "f704e60504f7dee253fd0d4d84ced5c07aebe071d287ef8b22422cb029c2421c",
   "cases/acceptance/src/batchapply.rs": "7cd99c146505f566a4f9c4c74d59a008cfdda649556caff5ed7a2586ba805578",
   "cases/acceptance/src/budget.rs": "5d7e1c60a6c11f1b3fe5695aceb039212d8ce62869295a694a030e22692af71e",
   "cases/acceptance/src/campaign.rs": "860d093b51de7846057da68c3253d66121c1aa1c54ca558d2459413b1b884cbb",
@@ -35,12 +36,12 @@
   "cases/acceptance/src/lab.rs": "2247d54085188e3acc1599d46cdad1bb969a401dd7a0b3449ebec91108dd11f1",
   "cases/acceptance/src/limits.rs": "709f709f36f41addc6459f50dee662a77ec5dde00638a9ea018f647bb74bd7ec",
   "cases/acceptance/src/looping.rs": "1edb29d688823bfde92bd9cd37a593f67382c48f71a57cb4bc41ce5410fa576c",
-  "cases/acceptance/src/main.rs": "58140015dc9172a69e1aa2841c1f6b5ca41143471a5436c67099ae9df4b921f8",
+  "cases/acceptance/src/main.rs": "6f8a08ee8cc93e8760580665157a87e86363b104d60271495c010d0326677f6c",
   "cases/acceptance/src/message.rs": "e49d9a1b892f14ba8a592864bcbfb5da08b33e80194823b7e57275e098c8cd46",
   "cases/acceptance/src/meter.rs": "fe4bbc9fe2fa1712cc88966b02560233b8222ebafdfa3064fc42b18c6c5c29da",
   "cases/acceptance/src/npm.rs": "0d747d674b035933a23a82cd029e05d8021a952abf724d39ae817b903a28a1f6",
   "cases/acceptance/src/onboard.rs": "88200384917cda3e530cb862f9f9c9b6f47dfd31f01d39aeafa5b4593526471c",
-  "cases/acceptance/src/patch.rs": "710296ef38f3d490a7f2deb5329c60c4914788abeb1acc9c787efd6f257aa650",
+  "cases/acceptance/src/patch.rs": "64e8c54889d523e70df7d042cfb0d89e1674cf0d263605197cf299c7c6aad923",
   "cases/acceptance/src/persist_wire.rs": "413cafe1abc69c6243ce41d77e52f0216377f88a057a9483bc985f8e7150e3c1",
   "cases/acceptance/src/persistent.rs": "86803979fb74402d9ab58f901c302f534c12339b3d503d812f71282cb4be0c8b",
   "cases/acceptance/src/personal.rs": "941fe9e4834a78c5021842d8c55e8e13d62f981bbeae4da4347e85eb83048831",
@@ -91,5 +92,6 @@
   "gateway/tests/jobs.rs": "f101cd26f669bcb1ce7ec70f241f8c56fc8429a323ca479eced83b4ea77f6f24",
   "gateway/tests/legacy.rs": "89880fa5f9984a9260e0e0efda74133f29b267626147d6b00e2eac5a8aebcae8",
   "gateway/tests/recovery.rs": "a33aff1e885cd52a0dfbedc0242b76e96cf172cb36a6d2fc3fe3818bbfdf5608",
-  "gateway/tests/replay.rs": "4a1cf49c0f19a9f3799bbc6e9855b331a8a4ce8d984cb3ed36d47b34bbb05521"
+  "gateway/tests/replay.rs": "4a1cf49c0f19a9f3799bbc6e9855b331a8a4ce8d984cb3ed36d47b34bbb05521",
+  "cases/acceptance/src/zai.rs": "cd18ccab9ff524ee089e543918523305aa0022f53d508b13decb9abd54b47f87"
 }
