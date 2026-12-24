@@ -3,6 +3,7 @@
 mod adaptive;
 mod approval;
 mod archive;
+mod author;
 mod batchapply;
 mod budget;
 mod campaign;
@@ -147,6 +148,7 @@ const SUITES: &[Suite] = &[
     ("warm", 647, 647, warm::run),
     ("deepseek", 648, 656, deepseek::run),
     ("noop", 657, 657, patch::run_noop),
+    ("author", 658, 659, author::run),
 ];
 
 use serde_json::{json, Value};
