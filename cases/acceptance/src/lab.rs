@@ -263,9 +263,14 @@ impl Lab {
     }
     pub fn init(&self) {
         self.git(&["init", "-q"]);
-        self.git(&["config", "user.name", "Scenario"]);
-        self.git(&["config", "user.email", "scenario@localhost"]);
-        self.git(&["config", "core.autocrlf", "false"]);
+        // Append the scenario identity straight into the fresh repository
+        // config: three scenario-only git launches per fixture buy no
+        // coverage, and git has no multi-key config invocation (#15).
+        let mut config = self.read(".git/config");
+        config.push_str(
+            "[user]\n\tname = Scenario\n\temail = scenario@localhost\n[core]\n\tautocrlf = false\n",
+        );
+        put(self.repo.join(".git/config"), config);
     }
     pub fn commit(&self) {
         self.git(&["add", "-A"]);
