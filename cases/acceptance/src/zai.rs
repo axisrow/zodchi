@@ -18,7 +18,7 @@ fn routed() -> Value {
 fn with_model_usage(l: &Lab, usage: Value) {
     let mut result = success("OK");
     result["modelUsage"] = usage;
-    answer(&l, result.to_string());
+    answer(l, result.to_string());
 }
 
 pub fn run() {
