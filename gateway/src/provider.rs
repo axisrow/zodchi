@@ -53,7 +53,8 @@ fn zai(dir: &Path, request: &Value) -> crate::Res<Value> {
     let data = schema::answer(text, &role["outputSchema"])?;
     let usage = &answer["usage"];
     let served = answer["model"].as_str();
-    if let Some(want) = role["expectedModel"].as_str().filter(|want| !want.is_empty()) {
+    // The job validated the demand before it ran, so a non-empty string is the only present form.
+    if let Some(want) = role["expectedModel"].as_str() {
         match served {
             Some(model) if model == want => {}
             Some(model) => {

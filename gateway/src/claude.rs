@@ -49,7 +49,16 @@ pub fn job(dir: &Path, request: &Value, timeout: Duration) -> crate::Res<Value> 
     let effort = role["effort"].as_str().ok_or("the role names no effort")?;
     let zai = request["provider"] == json!("zai");
     let web = role["webSearch"].as_bool() == Some(true);
-    let expected = role["expectedModel"].as_str().filter(|want| !want.is_empty());
+    // The demand must fail loudly when it is present but malformed: a silent no-demand would
+    // let the job run without mapping or evidence rules. Null counts as absent, like every
+    // other optional role field.
+    let expected = match role.get("expectedModel") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(want)) if !want.is_empty() => Some(want.as_str()),
+        Some(_) => {
+            return Err("role expectedModel must be a non-empty string".to_owned());
+        }
+    };
     let text = message(role, request["prompt"].as_str().unwrap_or(""));
     let input = attachments(dir, request, &text)?;
     let (exe, script) = job_program().map_err(String::from)?;

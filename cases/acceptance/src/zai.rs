@@ -125,6 +125,29 @@ pub fn run() {
                     .contains("stays unconfirmed"),
                 "{done}"
             );
+
+            for (n, malformed) in [
+                json!(7),
+                json!({"model": "glm-4.7"}),
+                json!(""),
+            ]
+            .iter()
+            .enumerate()
+            {
+                let l = Lab::gateway();
+                let mut bad = routed();
+                bad["role"]["expectedModel"] = malformed.clone();
+                let done = l.perform(&format!("zai-demand-malformed-{n}"), &bad);
+                assert_eq!(done["status"], "failed", "{done}");
+                assert!(
+                    done["error"]
+                        .as_str()
+                        .unwrap_or("")
+                        .contains("expectedModel must be a non-empty string"),
+                    "{done}"
+                );
+                assert!(!l.dir.join("auth.args").exists());
+            }
         },
     );
 
