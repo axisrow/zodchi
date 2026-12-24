@@ -233,7 +233,6 @@ fn run_group(names: &[&str]) -> Vec<Value> {
     let next = AtomicUsize::new(0);
     let workers = std::thread::available_parallelism()
         .map_or(1, usize::from)
-        .min(3)
         .min(names.len());
     let mut rows = std::thread::scope(|scope| {
         let handles: Vec<_> = (0..workers)
