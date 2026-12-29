@@ -16,3 +16,4 @@ zodchi-community = { path = "../community" }
 zodchi-contract = { path = "../contract" }
 zodchi-disk = { path = "../disk" }
 zodchi-profile = { path = "../profile" }
+zodchi-provider-dsh = { path = "../provider-dsh" }

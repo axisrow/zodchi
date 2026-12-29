@@ -267,6 +267,7 @@ dependencies = [
  "zodchi-contract",
  "zodchi-disk",
  "zodchi-profile",
+ "zodchi-provider-dsh",
 ]
 
 [[package]]
@@ -319,6 +320,14 @@ dependencies = [
  "zodchi-disk",
  "zodchi-json",
  "zodchi-proc",
+]
+
+[[package]]
+name = "zodchi-provider-dsh"
+version = "2.0.1"
+dependencies = [
+ "serde_json",
+ "zodchi-json",
 ]
 
 [[package]]

@@ -1,0 +1,16 @@
+[package]
+name = "zodchi-provider-dsh"
+version = "2.0.1"
+edition = "2021"
+license = "MIT"
+publish = false
+autotests = false
+autoexamples = false
+autobenches = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json = { version = "=1.0.157", features = ["preserve_order"] }
+zodchi-json = { path = "../json" }
