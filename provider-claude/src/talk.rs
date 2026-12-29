@@ -1,8 +1,9 @@
 use crate::{
-    arguments, failure, message,
+    api_failure, arguments, failure, message,
     response::{Response, Step},
     Wire, LINE_LIMIT, TOTAL_LIMIT,
 };
+use serde_json::Value;
 use std::{
     io::ErrorKind,
     str,
@@ -17,6 +18,7 @@ struct Conversation<'a> {
     remaining: usize,
     started: bool,
     closed: bool,
+    api_init: bool,
 }
 
 pub fn client<'a>(wire: &'a mut dyn Wire, first: &'a Request) -> impl Client + 'a {
@@ -26,6 +28,7 @@ pub fn client<'a>(wire: &'a mut dyn Wire, first: &'a Request) -> impl Client + '
         remaining: TOTAL_LIMIT,
         started: false,
         closed: false,
+        api_init: false,
     }
 }
 
@@ -35,6 +38,8 @@ struct Turn<'a> {
     cancel: &'a AtomicBool,
     note: &'a mut dyn FnMut(Event),
     sent: bool,
+    api: bool,
+    api_assistant: bool,
     response: Response,
 }
 
@@ -55,7 +60,11 @@ impl Turn<'_> {
     }
 
     fn refusal(&self, kind: K) -> Failure {
-        let mut error = failure(kind);
+        let mut error = if self.api {
+            api_failure(kind)
+        } else {
+            failure(kind)
+        };
         error.spent = if !self.sent {
             Spent::No
         } else if self.response.evidence {
@@ -110,6 +119,66 @@ impl Conversation<'_> {
         }
     }
 
+    /// The API-mode preflight checked the CLI's authorization summary. The
+    /// subsequent native stream must independently agree about the key source
+    /// and model. A requested model or init-only alias is not result evidence.
+    fn api_evidence(&mut self, row: &Value, turn: &mut Turn<'_>) -> Result<(), K> {
+        if !turn.api {
+            return Ok(());
+        }
+        let expected = self.first.parts().model.as_str();
+        match row.get("type").and_then(Value::as_str) {
+            Some("system") if row.get("subtype").and_then(Value::as_str) == Some("init") => {
+                if row.get("apiKeySource").and_then(Value::as_str) != Some("/login managed key") {
+                    return Err(K::Auth);
+                }
+                if row.get("model").and_then(Value::as_str) != Some(expected) {
+                    return Err(K::Protocol);
+                }
+                self.api_init = true;
+            }
+            Some("assistant") => {
+                if !self.api_init
+                    || row
+                        .get("message")
+                        .and_then(|message| message.get("model"))
+                        .and_then(Value::as_str)
+                        != Some(expected)
+                {
+                    return Err(K::Protocol);
+                }
+                turn.api_assistant = true;
+            }
+            Some("result") => {
+                let models = row
+                    .get("modelUsage")
+                    .and_then(Value::as_object)
+                    .ok_or(K::Protocol)?;
+                let used = models
+                    .get(expected)
+                    .and_then(Value::as_object)
+                    .ok_or(K::Protocol)?;
+                let input = used
+                    .get("inputTokens")
+                    .and_then(Value::as_u64)
+                    .ok_or(K::Protocol)?;
+                let output = used
+                    .get("outputTokens")
+                    .and_then(Value::as_u64)
+                    .ok_or(K::Protocol)?;
+                if !self.api_init
+                    || !turn.api_assistant
+                    || models.len() != 1
+                    || input.saturating_add(output) == 0
+                {
+                    return Err(K::Protocol);
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
     fn exchange(&mut self, request: &Request, turn: &mut Turn<'_>) -> Result<Answer, K> {
         turn.check()?;
         let prepared = self.prepare(request);
@@ -135,13 +204,23 @@ impl Conversation<'_> {
             let text = str::from_utf8(&line).map_err(|_| K::Protocol)?;
             let row = zodchi_json::parse(text, LINE_LIMIT).map_err(|_| K::Protocol)?;
             drop(line);
-            match turn
+            // Parse the result even when route evidence is missing so that
+            // an already spent call is not misclassified as unpaid.
+            let evidence = self.api_evidence(&row, turn);
+            let step = turn
                 .response
-                .accept(row, request.parts().schema.is_some())?
-            {
+                .accept(row, request.parts().schema.is_some())?;
+            evidence?;
+            match step {
                 Step::Progress(event) => turn.notify(event)?,
                 Step::Done(text, models) => {
                     turn.check()?;
+                    if turn.api
+                        && (turn.response.usage.input.is_none()
+                            || turn.response.usage.output.is_none())
+                    {
+                        return Err(K::Protocol);
+                    }
                     return Ok(Answer {
                         artifact: None,
                         text,
@@ -176,6 +255,8 @@ impl Client for Conversation<'_> {
             cancel,
             note,
             sent: false,
+            api: self.first.parts().provider == "claude-api",
+            api_assistant: false,
             response: Response::default(),
         };
         match self.exchange(request, &mut turn) {

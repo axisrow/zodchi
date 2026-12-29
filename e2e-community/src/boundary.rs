@@ -12,6 +12,7 @@ pub const CASES: &[Case] = &[
     ("community-boundary-records", records),
     ("community-boundary-clients", clients),
     ("community-boundary-turns", turns),
+    ("fork-claude-api-boundary", api_clients),
 ];
 
 fn choice(provider: &'static str) -> Choice {
@@ -207,6 +208,276 @@ pub(crate) fn check_clients() -> io::Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
+const API_MODEL: &str = "claude-sonnet-5-6";
+const API_CASE: &str = "api-case";
+const API_STARTED: &str = "api-print-started";
+
+fn api_clients() {
+    // All values are invented. The test process and the stand-in do not
+    // inherit the caller's real login, environment, settings or API keys.
+    let folder = Folder::new();
+    let mut child = Command::new(std::env::current_exe().unwrap());
+    child
+        .env_clear()
+        .current_dir(&folder.path)
+        .env("TMPDIR", &folder.path)
+        .env("TEMP", &folder.path)
+        .env("TMP", &folder.path)
+        .args(["--child", "check-api-clients"]);
+    for name in [
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "ANTHROPIC_BASE_URL",
+        "CLAUDE_CODE_OAUTH_TOKEN",
+        "OTHER_API_KEY",
+        "AWS_BEARER_TOKEN",
+    ] {
+        child.env(name, "synthetic-only");
+    }
+    assert!(child.status().unwrap().success());
+}
+
+pub(crate) fn check_api_clients() -> io::Result<ExitCode> {
+    let folder = Folder::new();
+    let root = zodchi_disk::open_fleeting(&folder.path).unwrap();
+    let path = [root.path().to_owned()];
+    let program = std::fs::read(std::env::current_exe()?)?;
+    let name = format!("claude{}", std::env::consts::EXE_SUFFIX);
+    let name = std::path::Path::new(&name);
+    drop(root.stage(name, &program, 0o755).unwrap());
+    let cancel = AtomicBool::new(false);
+    let api = Choice {
+        provider: "claude-api",
+        model: API_MODEL.into(),
+        effort: None,
+    };
+    let first = model::request(&api, "edit", 4096).unwrap();
+    let scenario = folder.path.join(API_CASE);
+    let started = folder.path.join(API_STARTED);
+    for case in [
+        "auth-subscription",
+        "auth-missing-provider",
+        "auth-missing-source",
+        "auth-documented-only",
+        "auth-other-provider",
+        "auth-other-source",
+        "auth-false",
+        "auth-duplicate",
+        "auth-error-exit",
+    ] {
+        std::fs::write(&scenario, case)?;
+        let error = model::session("claude-api", &first, &root, &path, &cancel, |_| {
+            panic!("failed preflight reached the live session")
+        })
+        .unwrap_err();
+        let expected = match case {
+            "auth-missing-provider" | "auth-missing-source" | "auth-documented-only" => {
+                FailureKind::Unsupported
+            }
+            _ => FailureKind::Auth,
+        };
+        assert_eq!(error.kind, expected, "{case}");
+        assert_eq!(error.spent, Spent::No, "{case}");
+        assert!(!started.exists(), "{case}");
+    }
+
+    // Subscription mode must still refuse API credentials, even when they
+    // would be accepted by the new explicitly chosen mode.
+    std::fs::write(&scenario, "default-with-api-status")?;
+    let subscription = model::request(&choice("claude"), "edit", 4096).unwrap();
+    let error = model::session("claude", &subscription, &root, &path, &cancel, |_| {
+        panic!("subscription guard was weakened")
+    })
+    .unwrap_err();
+    assert_eq!(error.kind, FailureKind::Auth);
+    assert_eq!(error.spent, Spent::No);
+    assert!(!started.exists());
+
+    // A caller constructing the Request directly still cannot use the API
+    // route to ask for a non-Claude model or an unverified alias.
+    std::fs::write(&scenario, "success")?;
+    for model in ["glm-test", "sonnet"] {
+        let wrong_model = Choice {
+            model: model.into(),
+            ..api.clone()
+        };
+        let request = model::request(&wrong_model, "edit", 4096).unwrap();
+        refused(model::session("claude-api", &request, &root, &path, &cancel, |_| ()).unwrap_err());
+        assert!(!started.exists());
+    }
+    for case in [
+        "bad-init-key",
+        "bad-init-model",
+        "bad-actual-model",
+        "missing-model-usage",
+        "mixed-model-usage",
+        "missing-actual-model",
+        "zero-model-usage",
+        "missing-token-usage",
+    ] {
+        std::fs::write(&scenario, case)?;
+        model::session("claude-api", &first, &root, &path, &cancel, |session| {
+            let error = session.ask(&first, &cancel, &mut |_| {}).unwrap_err();
+            assert!(
+                matches!(error.kind, FailureKind::Protocol | FailureKind::Auth),
+                "{case}: {error:?}"
+            );
+            assert_ne!(error.spent, Spent::No, "{case}");
+        })
+        .unwrap();
+        assert!(started.exists(), "{case}");
+        std::fs::remove_file(&started)?;
+    }
+
+    std::fs::write(&scenario, "success")?;
+    model::session("claude-api", &first, &root, &path, &cancel, |session| {
+        // A subscription request cannot continue an API conversation.
+        refused(
+            session
+                .ask(&subscription, &cancel, &mut |_| panic!("unexpected send"))
+                .unwrap_err(),
+        );
+        for _ in 0..2 {
+            let answer = session.ask(&first, &cancel, &mut |_| {}).unwrap();
+            assert_eq!(answer.text, r#"{"edits":[],"files":[]}"#);
+            assert_eq!(answer.models, [API_MODEL]);
+            assert_eq!(answer.usage.input, Some(10));
+            assert_eq!(answer.usage.output, Some(5));
+        }
+    })
+    .unwrap();
+    assert!(started.exists());
+    root.remove(root.pin(name).unwrap()).unwrap();
+    std::fs::remove_file(started)?;
+    std::fs::remove_file(scenario)?;
+    Ok(ExitCode::SUCCESS)
+}
+
+fn api_claude(args: &[&str], case: &str) -> io::Result<ExitCode> {
+    // Assert the product's child-process boundary using invented values only.
+    for name in [
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "ANTHROPIC_BASE_URL",
+        "OTHER_API_KEY",
+        "AWS_BEARER_TOKEN",
+    ] {
+        assert!(std::env::var_os(name).is_none(), "{name}");
+    }
+    if case == "default-with-api-status" {
+        assert_eq!(
+            std::env::var("CLAUDE_CODE_OAUTH_TOKEN").as_deref(),
+            Ok("synthetic-only")
+        );
+    } else {
+        assert!(std::env::var_os("CLAUDE_CODE_OAUTH_TOKEN").is_none());
+    }
+    if args == ["auth", "status", "--json"] {
+        let status = match case {
+            "auth-subscription" => {
+                r#"{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty"}"#
+            }
+            "auth-missing-provider" => {
+                r#"{"loggedIn":true,"authMethod":"api_key","apiKeySource":"/login managed key"}"#
+            }
+            "auth-missing-source" => {
+                r#"{"loggedIn":true,"authMethod":"api_key","apiProvider":"firstParty"}"#
+            }
+            "auth-documented-only" => {
+                // A plausible status with only fields the CLI reference
+                // documents (plus the existing loggedIn result).
+                r#"{"loggedIn":true,"authMethod":"api_key","configDirectory":"/synthetic/config","loginExpiresAt":null}"#
+            }
+            "auth-other-provider" => {
+                r#"{"loggedIn":true,"authMethod":"api_key","apiProvider":"gateway","apiKeySource":"/login managed key"}"#
+            }
+            "auth-other-source" => {
+                r#"{"loggedIn":true,"authMethod":"api_key","apiProvider":"firstParty","apiKeySource":"ANTHROPIC_API_KEY"}"#
+            }
+            "auth-false" => {
+                r#"{"loggedIn":false,"authMethod":"api_key","apiProvider":"firstParty","apiKeySource":"/login managed key"}"#
+            }
+            "auth-duplicate" => {
+                r#"{"loggedIn":false,"loggedIn":true,"authMethod":"api_key","apiProvider":"firstParty","apiKeySource":"/login managed key"}"#
+            }
+            _ => {
+                r#"{"loggedIn":true,"authMethod":"api_key","apiProvider":"firstParty","apiKeySource":"/login managed key"}"#
+            }
+        };
+        send(status)?;
+        return Ok(if case == "auth-error-exit" {
+            ExitCode::FAILURE
+        } else {
+            ExitCode::SUCCESS
+        });
+    }
+    std::fs::write(API_STARTED, "")?;
+    assert_eq!(
+        args.iter()
+            .position(|arg| *arg == "--model")
+            .and_then(|at| args.get(at + 1)),
+        Some(&API_MODEL)
+    );
+    let tools: Vec<_> = args
+        .windows(2)
+        .filter(|pair| pair[0] == "--tools")
+        .map(|pair| pair[1])
+        .collect();
+    assert_eq!(tools, [""]);
+    assert!(args.contains(&"--strict-mcp-config") && args.contains(&"--safe-mode"));
+    assert!(args.contains(&"--no-session-persistence") && !args.contains(&"--allowedTools"));
+    for turn in 0..if case == "success" { 2 } else { 1 } {
+        let sent = receive(r#""content":[{"type":"text","text":""#)?;
+        assert!(sent.trim_end().ends_with(r#"edit"}]}}"#));
+        if turn == 0 {
+            let source = if case == "bad-init-key" {
+                "none"
+            } else {
+                "/login managed key"
+            };
+            let model = if case == "bad-init-model" {
+                "other-model"
+            } else {
+                API_MODEL
+            };
+            send(&format!(
+                r#"{{"type":"system","subtype":"init","apiKeySource":"{source}","model":"{model}"}}"#
+            ))?;
+        }
+        let model = if case == "bad-actual-model" {
+            "other-model"
+        } else {
+            API_MODEL
+        };
+        if case != "missing-actual-model" {
+            send(&format!(
+                r#"{{"type":"assistant","message":{{"model":"{model}"}}}}"#
+            ))?;
+        }
+        let usage = if case == "missing-token-usage" {
+            ""
+        } else {
+            r#","usage":{"input_tokens":10,"output_tokens":5}"#
+        };
+        let model_usage = match case {
+            "missing-model-usage" => String::new(),
+            "mixed-model-usage" => format!(
+                r#","modelUsage":{{"{API_MODEL}":{{"inputTokens":10,"outputTokens":5}},"other-model":{{"inputTokens":1,"outputTokens":1}}}}"#
+            ),
+            "zero-model-usage" => {
+                format!(r#","modelUsage":{{"{API_MODEL}":{{"inputTokens":0,"outputTokens":0}}}}"#)
+            }
+            _ => {
+                format!(r#","modelUsage":{{"{API_MODEL}":{{"inputTokens":10,"outputTokens":5}}}}"#)
+            }
+        };
+        send(&format!(
+            r#"{{"type":"result","structured_output":{{"edits":[],"files":[]}}{usage}{model_usage}}}"#
+        ))?;
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
 fn send(line: &str) -> io::Result<()> {
     writeln!(io::stdout(), "{line}")
 }
@@ -226,6 +497,9 @@ fn check_edit(line: &str, prefix: &str) {
 }
 
 pub(crate) fn claude(args: &[&str]) -> io::Result<ExitCode> {
+    if let Ok(case) = std::fs::read_to_string(API_CASE) {
+        return api_claude(args, &case);
+    }
     if args == ["auth", "status", "--json"] {
         send(r#"{"loggedIn":true,"authMethod":"claude.ai"}"#)?;
     } else {

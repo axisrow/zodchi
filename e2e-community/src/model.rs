@@ -138,6 +138,10 @@ fn choices() {
         ("codex:gpt-x:high", named("codex", "gpt-x", Some("high"))),
         ("claude:model-y", named("claude", "model-y", None)),
         (
+            "claude-api:claude-sonnet-5-6:low",
+            named("claude-api", "claude-sonnet-5-6", Some("low")),
+        ),
+        (
             "claude:model-y:low",
             named("claude", "model-y", Some("low")),
         ),
@@ -158,6 +162,9 @@ fn choices() {
         "codex:m:",
         "codex:m:low:x",
         "other:m",
+        "claude-api:sonnet",
+        "claude-api:glm-5-4",
+        "claude-api:claude-",
         "Codex:m",
         ":m",
         "codex:--help",
@@ -320,7 +327,11 @@ fn requests() {
 }
 
 fn usage() {
-    for (provider, input, spent) in [("codex", 10, 15), ("claude", 53, 58)] {
+    for (provider, input, spent) in [
+        ("codex", 10, 15),
+        ("claude", 53, 58),
+        ("claude-api", 53, 58),
+    ] {
         let mapped = reply(provider, Ok(answered(Some(10), Some(5)))).unwrap();
         assert_eq!(mapped.text, ANSWER);
         assert_eq!((mapped.input, mapped.output), (input, 5));

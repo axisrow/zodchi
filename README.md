@@ -70,6 +70,8 @@ Your lead model (for example, Astra) stays in the chat. `patch` calls no model. 
 
 These are defaults. `zodchi-community models` shows effective settings. Detecting a client does not verify login or model availability.
 
+**Optional Console API-key mode (fork):** If you have already signed in to the official Claude Code CLI using its Console API-key login, you can explicitly select `claude-api:<exact Claude model ID>[:effort]` with the same model override interface. This is metered API usage, not a subscription; agree on billing before selecting it. The CLI must report a first-party saved login key, and the native result must identify the exact requested model and supply usage. The CLI reference does not guarantee the provider and key-source fields returned by auth status; if either is absent, the mode is unsupported and refuses to send any prompt. A native Console integration is not yet independently verified. No implicit subscription fallback or environment-key forwarding is added. Do not select this mode for a custom gateway, a non-Claude model or an unverified profile. Existing `claude` and `codex` routes remain unchanged. This mode does not independently verify the network destination or claim GLM/Z.AI support.
+
 <details><summary>Agent: suggest settings</summary>
 
 Show `models`, compare with the table and ask which subscriptions are available. Offer to keep the defaults or change one role. For example, with permission: `zodchi-community models --set simple codex:gpt-6.1-terra:medium`. Verify with `models`. `models --reset` clears all user overrides. `ZODCHI_COMMUNITY_MODEL` takes precedence across roles. With default routing, explicitly named files that exceed the simple model's window can move to the ordinary tier.

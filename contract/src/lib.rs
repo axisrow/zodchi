@@ -373,8 +373,8 @@ pub trait Client {
 pub fn window(provider: &str, model: &str) -> usize {
     match provider {
         "codex" if model.starts_with("gpt-") => 272_000,
-        "claude" if model.contains("haiku") => 100_000,
-        "claude"
+        "claude" | "claude-api" if model.contains("haiku") => 100_000,
+        "claude" | "claude-api"
             if model.starts_with("claude-") || matches!(model, "opus" | "sonnet" | "fable") =>
         {
             300_000
@@ -405,7 +405,7 @@ impl Request {
 impl Usage {
     pub fn context_input(self, provider: &str) -> Option<u64> {
         let input = self.input?;
-        Some(if provider == "claude" {
+        Some(if matches!(provider, "claude" | "claude-api") {
             input
                 .saturating_add(self.cached.unwrap_or_default())
                 .saturating_add(self.cache_write.unwrap_or_default())

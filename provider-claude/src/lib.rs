@@ -12,7 +12,7 @@ use std::io;
 use zodchi_contract::{Failure, FailureKind as K, Spent};
 
 pub use find::find;
-pub use launch::{arguments, environment, session, subscription};
+pub use launch::{api_model_name, arguments, console_api, environment, session, subscription};
 pub use talk::client;
 
 const LINE_LIMIT: usize = 33_554_432;
@@ -92,4 +92,21 @@ fn failure(kind: K) -> Failure {
         spent: Spent::No,
         usage: None,
     }
+}
+
+fn api_failure(kind: K) -> Failure {
+    let mut refused = failure(kind);
+    refused.place = "claude-api".into();
+    if kind == K::Auth {
+        refused.reason =
+            "Claude Code did not confirm the requested Console API-key authorization.".into();
+        refused.next = "Use an explicitly authorized Console API-key profile in Claude Code and check its login status. No fallback was attempted.".into();
+    }
+    if kind == K::Protocol {
+        refused.reason = "Claude Code did not provide the required API-key and exact model evidence for this turn.".into();
+        refused.next =
+            "Check Claude Code's native stream evidence and billing before starting another run."
+                .into();
+    }
+    refused
 }

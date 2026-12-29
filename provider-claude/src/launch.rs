@@ -1,4 +1,4 @@
-use crate::{client, failure, TOTAL_LIMIT};
+use crate::{api_failure, client, failure, TOTAL_LIMIT};
 use std::{
     env,
     ffi::{OsStr, OsString},
@@ -16,8 +16,21 @@ const WEB_TOOLS: &str = "WebSearch,WebFetch";
 const PLAIN: &str = "You answer one request using the text and images provided. You have no tools or workspace access. Follow the requested answer format.";
 const WEB: &str = "You answer one request using the text and images provided. Your only tools are WebSearch and WebFetch. You have no workspace access. Follow the requested answer format.";
 
+/// Only an explicit canonical Claude model ID, never a gateway alias or non-Claude model.
+pub fn api_model_name(model: &str) -> bool {
+    model.starts_with("claude-")
+        && model.len() > "claude-".len()
+        && model.len() <= 128
+        && model
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
+}
+
 pub fn arguments(request: &Request) -> Result<Vec<String>, Failure> {
     let p = request.parts();
+    if p.provider == "claude-api" && (!api_model_name(&p.model) || p.web || !p.images.is_empty()) {
+        return Err(api_failure(K::Unsupported));
+    }
     if p.fast {
         return Err(failure(K::Unsupported));
     }
@@ -113,6 +126,35 @@ pub fn subscription(bytes: &[u8]) -> Result<(), Failure> {
     }
 }
 
+/// The separate API mode is limited to a Console API key already saved by
+/// the official CLI. Missing provider/source evidence is not permission to proceed.
+pub fn console_api(bytes: &[u8]) -> Result<(), Failure> {
+    let refused = || api_failure(K::Auth);
+    if bytes.len() > AUTH_LIMIT {
+        return Err(refused());
+    }
+    let text = str::from_utf8(bytes).map_err(|_| refused())?;
+    let value = zodchi_json::parse(text, AUTH_LIMIT).map_err(|_| refused())?;
+    if value.get("loggedIn").and_then(|v| v.as_bool()) != Some(true)
+        || value.get("authMethod").and_then(|v| v.as_str()) != Some("api_key")
+    {
+        return Err(refused());
+    }
+    // The CLI reference documents authMethod, but not the provider/source
+    // status fields. A CLI that omits either cannot prove this opt-in route
+    // before prompt transmission. Do not infer identity or start a session.
+    let provider = value.get("apiProvider").and_then(|v| v.as_str());
+    let source = value.get("apiKeySource").and_then(|v| v.as_str());
+    if provider.is_none() || source.is_none() {
+        return Err(api_failure(K::Unsupported));
+    }
+    if provider == Some("firstParty") && source == Some("/login managed key") {
+        Ok(())
+    } else {
+        Err(refused())
+    }
+}
+
 fn cancelled(cancel: &AtomicBool) -> Result<(), Failure> {
     if cancel.load(Ordering::Acquire) {
         Err(failure(K::Cancelled))
@@ -140,8 +182,22 @@ pub fn session<T>(
 ) -> Result<T, Failure> {
     cancelled(cancel)?;
     let arguments = arguments(first)?;
+    let api = first.parts().provider == "claude-api";
     let names: Vec<_> = env::vars_os().map(|(name, _)| name).collect();
-    let (remove, set) = environment(&names);
+    let (mut remove, set) = environment(&names);
+    // Keep the existing secret filter in both modes. API mode also rejects
+    // inherited subscription OAuth credentials instead of allowing a fallback.
+    if api {
+        remove.extend(
+            names
+                .iter()
+                .filter(|name| {
+                    name.to_string_lossy()
+                        .eq_ignore_ascii_case("CLAUDE_CODE_OAUTH_TOKEN")
+                })
+                .cloned(),
+        );
+    }
     let remove: Vec<_> = remove.iter().map(|n| n.as_os_str()).collect();
     let set: Vec<_> = set
         .iter()
@@ -168,8 +224,20 @@ pub fn session<T>(
     match report.end {
         End::Cancelled => return Err(failure(K::Cancelled)),
         End::TimedOut => return Err(failure(K::Timeout)),
-        End::Code(0) if report.stdout.omitted == 0 => subscription(&report.stdout.bytes)?,
-        _ => return Err(failure(K::Auth)),
+        End::Code(0) if report.stdout.omitted == 0 => {
+            if api {
+                console_api(&report.stdout.bytes)?;
+            } else {
+                subscription(&report.stdout.bytes)?;
+            }
+        }
+        _ => {
+            return Err(if api {
+                api_failure(K::Auth)
+            } else {
+                failure(K::Auth)
+            })
+        }
     }
     let args: Vec<_> = arguments.iter().map(OsStr::new).collect();
     let program = Program {

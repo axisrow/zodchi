@@ -27,7 +27,7 @@ pub struct Folders<'a> {
 pub fn resolve(provider: &str, model: &str, project: &Root, folders: Folders<'_>) -> Window {
     let ceiling = zodchi_contract::window(provider, model);
     let setting = match provider {
-        "claude" => claude(model, project, folders),
+        "claude" | "claude-api" => claude(model, project, folders),
         "codex" => codex(folders),
         _ => None,
     };
