@@ -431,7 +431,9 @@ fn mixed_noop() {
     assert_eq!(file.path, "a.rs");
     assert_eq!(file.new, expected);
     let all_same = answer(&[same_a, same_b].join(","));
-    assert!(wrong(&prepared, &all_same).reason.contains("change nothing"));
+    assert!(wrong(&prepared, &all_same)
+        .reason
+        .contains("change nothing"));
     let missing = one("ghost.rs", 2, 2, r#"["    sleep();"]"#);
     let invalid = answer(&[change_a, missing].join(","));
     assert!(wrong(&prepared, &invalid).reason.contains("shown file"));
