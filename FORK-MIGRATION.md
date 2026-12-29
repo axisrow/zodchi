@@ -9,7 +9,7 @@ This draft integrates upstream v2.0.1 (9f16f1081a86242d6b194582ab7e35455bb1e8b3)
 | #8 GLM model-name route | New parser accepts explicit model names for Claude/Codex. This does not establish Z.AI authorization; see #10. |
 | #9 explicit DeepSeek route | Not present in the new provider architecture; keep open as a separate port, see #6. |
 | #11 no hosted macOS test runners | Retained: fork checks run on Windows and Linux. |
-| #12 strict JSON multi-file answers | Community has strict field, type and scope validation in its new acceptance harness; retain the equivalent behavior, not obsolete 1.x scripts. |
+| #12 strict JSON multi-file answers | Strict field, type and scope validation is retained, but retry semantics changed: malformed answers can be corrected within a bounded, reported attempt budget (`run.rs`; existing run scenario). The old one-call/no-retry guarantee is **not** equivalent. Treat this as a deliberate parity decision before merge, and count every attempt in the benchmark. |
 | #13 explicit opt-in Z.AI Coding Plan route | Not present in Community; first-party Claude guard remains intact. Port separately through a supported explicit provider contract; #10 stays open until live model identity is verified. |
 | #14 skip verified no-op edits | Add a regression to the new line-edit interface covering mixed, all-no-op and invalid answers. |
 | #16 Windows test performance | Legacy test harness removed; no direct port. Measure the new standalone scenarios before introducing optimizations. |
