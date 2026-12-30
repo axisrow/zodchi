@@ -26,10 +26,26 @@ pub fn api_model_name(model: &str) -> bool {
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
 }
 
+/// Only the GLM models the Z.AI Coding Plan documentation lists for Claude Code,
+/// with the optional documented 1M-context suffix. Nothing else is a supported selection.
+pub fn zai_model_name(model: &str) -> bool {
+    let base = model.strip_suffix("[1m]").unwrap_or(model);
+    matches!(base, "glm-5.4" | "glm-5.3" | "glm-5.3-flash")
+}
+
+/// The model string the CLI sends to the provider: the documented `[1m]`
+/// suffix is stripped before sending, everything else passes verbatim.
+pub fn zai_wire_model(model: &str) -> &str {
+    model.strip_suffix("[1m]").unwrap_or(model)
+}
+
 pub fn arguments(request: &Request) -> Result<Vec<String>, Failure> {
     let p = request.parts();
     if p.provider == "claude-api" && (!api_model_name(&p.model) || p.web || !p.images.is_empty()) {
-        return Err(api_failure(K::Unsupported));
+        return Err(api_failure(K::Unsupported, "claude-api"));
+    }
+    if p.provider == "claude-zai" && (!zai_model_name(&p.model) || p.web || !p.images.is_empty()) {
+        return Err(api_failure(K::Unsupported, "claude-zai"));
     }
     if p.fast {
         return Err(failure(K::Unsupported));
@@ -129,7 +145,7 @@ pub fn subscription(bytes: &[u8]) -> Result<(), Failure> {
 /// The separate API mode is limited to a Console API key already saved by
 /// the official CLI. Missing provider/source evidence is not permission to proceed.
 pub fn console_api(bytes: &[u8]) -> Result<(), Failure> {
-    let refused = || api_failure(K::Auth);
+    let refused = || api_failure(K::Auth, "claude-api");
     if bytes.len() > AUTH_LIMIT {
         return Err(refused());
     }
@@ -146,12 +162,32 @@ pub fn console_api(bytes: &[u8]) -> Result<(), Failure> {
     let provider = value.get("apiProvider").and_then(|v| v.as_str());
     let source = value.get("apiKeySource").and_then(|v| v.as_str());
     if provider.is_none() || source.is_none() {
-        return Err(api_failure(K::Unsupported));
+        return Err(api_failure(K::Unsupported, "claude-api"));
     }
     if provider == Some("firstParty") && source == Some("/login managed key") {
         Ok(())
     } else {
         Err(refused())
+    }
+}
+
+/// The Z.AI Coding Plan route is opt-in through the documented env-token
+/// configuration of the official CLI. The documented auth status has no state
+/// that attests it: authMethod must be the documented `api_key` value, and
+/// anything else is either another documented auth state or an undocumented shape.
+pub fn zai_api(bytes: &[u8]) -> Result<(), Failure> {
+    let refused = || api_failure(K::Auth, "claude-zai");
+    if bytes.len() > AUTH_LIMIT {
+        return Err(refused());
+    }
+    let text = str::from_utf8(bytes).map_err(|_| refused())?;
+    let value = zodchi_json::parse(text, AUTH_LIMIT).map_err(|_| refused())?;
+    // authMethod is the only documented attesting field. A CLI that omits it
+    // cannot prove any authorization state; do not infer one.
+    match value.get("authMethod").and_then(|v| v.as_str()) {
+        None => Err(api_failure(K::Unsupported, "claude-zai")),
+        Some("api_key") => Ok(()),
+        Some(_) => Err(refused()),
     }
 }
 
@@ -182,12 +218,13 @@ pub fn session<T>(
 ) -> Result<T, Failure> {
     cancelled(cancel)?;
     let arguments = arguments(first)?;
-    let api = first.parts().provider == "claude-api";
+    let route = first.parts().provider.as_str();
+    let strict = matches!(route, "claude-api" | "claude-zai");
     let names: Vec<_> = env::vars_os().map(|(name, _)| name).collect();
     let (mut remove, set) = environment(&names);
-    // Keep the existing secret filter in both modes. API mode also rejects
-    // inherited subscription OAuth credentials instead of allowing a fallback.
-    if api {
+    // Keep the existing secret filter in every mode. The opt-in routes also
+    // reject inherited subscription OAuth credentials instead of allowing a fallback.
+    if strict {
         remove.extend(
             names
                 .iter()
@@ -224,16 +261,14 @@ pub fn session<T>(
     match report.end {
         End::Cancelled => return Err(failure(K::Cancelled)),
         End::TimedOut => return Err(failure(K::Timeout)),
-        End::Code(0) if report.stdout.omitted == 0 => {
-            if api {
-                console_api(&report.stdout.bytes)?;
-            } else {
-                subscription(&report.stdout.bytes)?;
-            }
-        }
+        End::Code(0) if report.stdout.omitted == 0 => match route {
+            "claude-api" => console_api(&report.stdout.bytes)?,
+            "claude-zai" => zai_api(&report.stdout.bytes)?,
+            _ => subscription(&report.stdout.bytes)?,
+        },
         _ => {
-            return Err(if api {
-                api_failure(K::Auth)
+            return Err(if strict {
+                api_failure(K::Auth, route)
             } else {
                 failure(K::Auth)
             })

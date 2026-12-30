@@ -12,7 +12,10 @@ use std::io;
 use zodchi_contract::{Failure, FailureKind as K, Spent};
 
 pub use find::find;
-pub use launch::{api_model_name, arguments, console_api, environment, session, subscription};
+pub use launch::{
+    api_model_name, arguments, console_api, environment, session, subscription, zai_api,
+    zai_model_name, zai_wire_model,
+};
 pub use talk::client;
 
 const LINE_LIMIT: usize = 33_554_432;
@@ -94,13 +97,18 @@ fn failure(kind: K) -> Failure {
     }
 }
 
-fn api_failure(kind: K) -> Failure {
+fn api_failure(kind: K, route: &str) -> Failure {
     let mut refused = failure(kind);
-    refused.place = "claude-api".into();
+    refused.place = route.into();
     if kind == K::Auth {
-        refused.reason =
-            "Claude Code did not confirm the requested Console API-key authorization.".into();
-        refused.next = "Use an explicitly authorized Console API-key profile in Claude Code and check its login status. No fallback was attempted.".into();
+        if route == "claude-zai" {
+            refused.reason = "Claude Code did not attest the documented Z.AI Coding Plan authorization in its auth status.".into();
+            refused.next = "Select this route only from a profile whose Claude Code auth status reports the documented api_key method, with the documented endpoint in that profile's own settings. No fallback was attempted.".into();
+        } else {
+            refused.reason =
+                "Claude Code did not confirm the requested Console API-key authorization.".into();
+            refused.next = "Use an explicitly authorized Console API-key profile in Claude Code and check its login status. No fallback was attempted.".into();
+        }
     }
     if kind == K::Protocol {
         refused.reason = "Claude Code did not provide the required API-key and exact model evidence for this turn.".into();

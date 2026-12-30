@@ -142,6 +142,14 @@ fn choices() {
             named("claude-api", "claude-sonnet-5-6", Some("low")),
         ),
         (
+            "claude-zai:glm-5.4:low",
+            named("claude-zai", "glm-5.4", Some("low")),
+        ),
+        (
+            "claude-zai:glm-5.3-flash[1m]",
+            named("claude-zai", "glm-5.3-flash[1m]", None),
+        ),
+        (
             "claude:model-y:low",
             named("claude", "model-y", Some("low")),
         ),
@@ -165,6 +173,12 @@ fn choices() {
         "claude-api:sonnet",
         "claude-api:glm-5-4",
         "claude-api:claude-",
+        "claude-zai:sonnet",
+        "claude-zai:glm-5.5",
+        "claude-zai:glm-5.4-turbo",
+        "claude-zai:GLM-5.4",
+        "claude-zai:glm-5.4[2m]",
+        "claude-zai:claude-sonnet-5-6",
         "Codex:m",
         ":m",
         "codex:--help",
@@ -331,6 +345,7 @@ fn usage() {
         ("codex", 10, 15),
         ("claude", 53, 58),
         ("claude-api", 53, 58),
+        ("claude-zai", 53, 58),
     ] {
         let mapped = reply(provider, Ok(answered(Some(10), Some(5)))).unwrap();
         assert_eq!(mapped.text, ANSWER);

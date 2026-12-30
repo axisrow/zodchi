@@ -379,6 +379,8 @@ pub fn window(provider: &str, model: &str) -> usize {
         {
             300_000
         }
+        // The 1M context of the documented Z.AI Coding Plan suffix.
+        "claude-zai" if model.ends_with("[1m]") => 1_000_000,
         _ => 100_000,
     }
 }
@@ -405,12 +407,14 @@ impl Request {
 impl Usage {
     pub fn context_input(self, provider: &str) -> Option<u64> {
         let input = self.input?;
-        Some(if matches!(provider, "claude" | "claude-api") {
-            input
-                .saturating_add(self.cached.unwrap_or_default())
-                .saturating_add(self.cache_write.unwrap_or_default())
-        } else {
-            input
-        })
+        Some(
+            if matches!(provider, "claude" | "claude-api" | "claude-zai") {
+                input
+                    .saturating_add(self.cached.unwrap_or_default())
+                    .saturating_add(self.cache_write.unwrap_or_default())
+            } else {
+                input
+            },
+        )
     }
 }
