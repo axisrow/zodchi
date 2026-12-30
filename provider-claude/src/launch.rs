@@ -37,12 +37,6 @@ pub fn zai_model_name(model: &str) -> bool {
     matches!(base, "glm-5.4" | "glm-5.3" | "glm-5.3-flash")
 }
 
-/// The model string the CLI sends to the provider: the documented `[1m]`
-/// suffix is stripped before sending, everything else passes verbatim.
-pub fn zai_wire_model(model: &str) -> &str {
-    model.strip_suffix("[1m]").unwrap_or(model)
-}
-
 pub fn arguments(request: &Request) -> Result<Vec<String>, Failure> {
     let p = request.parts();
     if p.provider == "claude-api" && (!api_model_name(&p.model) || p.web || !p.images.is_empty()) {
@@ -193,38 +187,44 @@ pub fn console_api(bytes: &[u8]) -> Result<(), Failure> {
     }
 }
 
-/// The Z.AI Coding Plan route is an isolated opt-in profile: the transport
-/// endpoint is fixed to the official documented address, the credential is
-/// only ever read by the CLI itself from its own documented configuration,
-/// and the subscription and Console routes stay closed. The documented auth
-/// status cannot attest who issued an API key, so that is not claimed: the
-/// route refuses every documented subscription and Console state and relies
-/// on the binding plus the native model and usage receipts of each turn.
+/// The Z.AI Coding Plan route is fail closed. The documented auth status
+/// cannot attest who issued an API key, and no pre-send guarantee excludes
+/// other credentials or endpoint overrides inside a separate profile, so a
+/// generic key-based login is not acceptable: the key could be sent to this
+/// route's endpoint from the wrong issuer, and a managed settings entry can
+/// still retarget the destination. The minimal supported contract needs a
+/// technically verifiable provider-specific credential binding and a
+/// pre-send guarantee that the isolated profile names no other credential
+/// or override; until such facts are confirmable, every status refuses
+/// before anything is sent.
 pub fn zai_api(bytes: &[u8]) -> Result<(), Failure> {
+    let blocked = || api_failure(K::Unsupported, "claude-zai");
     let refused = || api_failure(K::Auth, "claude-zai");
     if bytes.len() > AUTH_LIMIT {
-        return Err(refused());
+        return Err(blocked());
     }
-    let text = str::from_utf8(bytes).map_err(|_| refused())?;
-    let value = zodchi_json::parse(text, AUTH_LIMIT).map_err(|_| refused())?;
+    let text = str::from_utf8(bytes).map_err(|_| blocked())?;
+    let value = zodchi_json::parse(text, AUTH_LIMIT).map_err(|_| blocked())?;
     // authMethod is the only documented attesting field. A CLI that omits it
     // cannot prove any authorization state; do not infer one.
     match value.get("authMethod").and_then(|v| v.as_str()) {
-        None => return Err(api_failure(K::Unsupported, "claude-zai")),
-        Some("api_key") => {}
+        None => return Err(blocked()),
         // Documented subscription and other login states belong to other
         // routes; strict separation keeps them out of this one.
+        Some("claude.ai" | "oauth_token" | "none" | "third_party" | "api_key_helper") => {
+            return Err(refused())
+        }
+        Some("api_key") => {}
         Some(_) => return Err(refused()),
     }
     // A source that affirmatively names another credential contradicts this
-    // profile. A source that names nothing usable is not issuer proof and is
-    // not treated as one.
+    // profile. An ambiguous source names no confirmable issuer: both fail
+    // closed, because neither satisfies the minimal supported contract.
     match value.get("apiKeySource").and_then(|v| v.as_str()) {
         Some("ANTHROPIC_API_KEY" | "apiKeyHelper" | "/login managed key" | "none") => {
             Err(refused())
         }
-        Some(source) if source.trim().is_empty() => Err(refused()),
-        _ => Ok(()),
+        _ => Err(blocked()),
     }
 }
 

@@ -14,7 +14,7 @@ use zodchi_contract::{Failure, FailureKind as K, Spent};
 pub use find::find;
 pub use launch::{
     api_model_name, arguments, console_api, environment, session, subscription, zai_api,
-    zai_model_name, zai_wire_model,
+    zai_model_name,
 };
 pub use talk::client;
 
@@ -102,8 +102,8 @@ fn api_failure(kind: K, route: &str) -> Failure {
     refused.place = route.into();
     if kind == K::Auth {
         if route == "claude-zai" {
-            refused.reason = "Claude Code did not attest the documented Z.AI Coding Plan authorization in its auth status.".into();
-            refused.next = "Select this route only from a profile whose Claude Code auth status reports the documented api_key method, with the documented endpoint in that profile's own settings. No fallback was attempted.".into();
+            refused.reason = "This status affirmatively names a credential of another route, so the isolated Z.AI profile refuses it.".into();
+            refused.next = "Select this route only from a profile that satisfies its supported contract. No fallback was attempted.".into();
         } else {
             refused.reason =
                 "Claude Code did not confirm the requested Console API-key authorization.".into();
@@ -117,8 +117,8 @@ fn api_failure(kind: K, route: &str) -> Failure {
                 .into();
     }
     if kind == K::Unsupported && route == "claude-zai" {
-        refused.reason = "Claude Code did not provide the receipts this isolated profile requires: the fixed endpoint binding, the exact requested GLM model and its own consistent usage.".into();
-        refused.next = "Check the profile's Claude Code configuration and its native stream evidence; no other endpoint or credential is used. No fallback was attempted.".into();
+        refused.reason = "This route is fail closed: no documented auth status state confirms the key issuer, and no pre-send guarantee excludes other credentials or endpoint overrides, so a managed settings entry could still retarget the fixed endpoint.".into();
+        refused.next = "The minimal supported contract is a technically verifiable provider-specific credential binding plus a pre-send guarantee that the isolated profile names no other credential or override. Until such facts are confirmable, nothing is sent. No fallback was attempted.".into();
     }
     refused
 }

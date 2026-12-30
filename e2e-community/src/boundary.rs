@@ -489,9 +489,6 @@ fn api_claude(args: &[&str], case: &str) -> io::Result<ExitCode> {
 }
 
 const ZAI_MODEL: &str = "glm-5.4";
-/// The fixed official endpoint of the isolated profile, written apart from
-/// the product: the stand-in fails the case unless the route binds it.
-const ZAI_ENDPOINT: &str = "https://api.z.ai/api/anthropic";
 
 fn zai_clients() {
     // All values are invented. The test process and the stand-in do not
@@ -535,10 +532,11 @@ pub(crate) fn check_zai_clients() -> io::Result<ExitCode> {
     let first = model::request(&zai, "edit", 4096).unwrap();
     let scenario = folder.path.join(API_CASE);
     let started = folder.path.join(API_STARTED);
-    // The preflight refuses every documented subscription and Console state
-    // before any launch. The observed shape is the real status of a
-    // Z.AI-configured profile: only the stored subscription login with no
-    // key-source field, which belongs to the subscription route.
+    // The preflight refuses every status before any launch, because no
+    // documented state confirms the key issuer and no pre-send guarantee
+    // excludes other credentials or endpoint overrides. Documented
+    // subscription and Console states refuse as wrong credentials; missing
+    // or ambiguous sources refuse as unconfirmable.
     for case in [
         "zai-auth-observed",
         "zai-auth-claudeai",
@@ -548,16 +546,21 @@ pub(crate) fn check_zai_clients() -> io::Result<ExitCode> {
         "zai-auth-console-key",
         "zai-auth-generic-key",
         "zai-auth-missing-field",
+        "zai-auth-keyless",
+        "zai-auth-token-variable",
+        "zai-auth-blank-source",
     ] {
         std::fs::write(&scenario, case)?;
         let error = model::session("claude-zai", &first, &root, &path, &cancel, |_| {
             panic!("failed preflight reached the live session")
         })
         .unwrap_err();
-        let expected = if case == "zai-auth-missing-field" {
-            FailureKind::Unsupported
-        } else {
-            FailureKind::Auth
+        let expected = match case {
+            "zai-auth-missing-field"
+            | "zai-auth-keyless"
+            | "zai-auth-token-variable"
+            | "zai-auth-blank-source" => FailureKind::Unsupported,
+            _ => FailureKind::Auth,
         };
         assert_eq!(error.kind, expected, "{case}");
         assert_eq!(error.spent, Spent::No, "{case}");
@@ -577,8 +580,10 @@ pub(crate) fn check_zai_clients() -> io::Result<ExitCode> {
     assert!(!started.exists());
 
     // A caller constructing the Request directly still cannot use the route
-    // for a model outside the documented Z.AI selection.
-    std::fs::write(&scenario, "zai-success")?;
+    // for a model outside the documented Z.AI selection. No status can pass
+    // the preflight, so no session ever starts and no destination is ever
+    // exercised: the strongest possible override refusal.
+    std::fs::write(&scenario, "zai-auth-token-variable")?;
     for model in ["sonnet", "glm-5.5", "glm-5.4-turbo"] {
         let wrong_model = Choice {
             model: model.into(),
@@ -588,102 +593,7 @@ pub(crate) fn check_zai_clients() -> io::Result<ExitCode> {
         refused(model::session("claude-zai", &request, &root, &path, &cancel, |_| ()).unwrap_err());
         assert!(!started.exists());
     }
-
-    // A key-based profile may start a session; every turn must then carry
-    // the native receipts: the exact requested GLM model, a serving backend,
-    // and usage consistent with the exact model's own totals.
-    for case in [
-        "zai-bad-init-source",
-        "zai-bad-init-model",
-        "zai-bad-actual-model",
-        "zai-missing-actual-model",
-        "zai-missing-model-usage",
-        "zai-mixed-model-usage",
-        "zai-zero-model-usage",
-        "zai-provider-missing",
-        "zai-provider-blank",
-        "zai-provider-firstparty",
-        "zai-usage-contradiction",
-        "zai-missing-token-usage",
-    ] {
-        std::fs::write(&scenario, case)?;
-        model::session("claude-zai", &first, &root, &path, &cancel, |session| {
-            let attempted = session.ask(&first, &cancel, &mut |_| {});
-            let Err(error) = attempted else {
-                panic!("{case}: the turn answered instead of refusing")
-            };
-            assert!(
-                matches!(
-                    error.kind,
-                    FailureKind::Protocol | FailureKind::Auth | FailureKind::Unsupported
-                ),
-                "{case}: {error:?}"
-            );
-            assert_ne!(error.spent, Spent::No, "{case}");
-        })
-        .unwrap();
-        assert!(started.exists(), "{case}");
-        std::fs::remove_file(&started)?;
-    }
-
-    // The cumulative modelUsage must advance exactly by this turn's own
-    // usage; a stalled total contradicts the aggregate of the second turn.
-    std::fs::write(&scenario, "zai-usage-not-cumulative")?;
-    model::session("claude-zai", &first, &root, &path, &cancel, |session| {
-        session.ask(&first, &cancel, &mut |_| {}).unwrap();
-        let error = session.ask(&first, &cancel, &mut |_| {}).unwrap_err();
-        assert_eq!(error.kind, FailureKind::Protocol, "{error:?}");
-        assert_ne!(error.spent, Spent::No);
-    })
-    .unwrap();
-    assert!(started.exists());
-    std::fs::remove_file(&started)?;
-
-    std::fs::write(&scenario, "zai-success")?;
-    model::session("claude-zai", &first, &root, &path, &cancel, |session| {
-        // A subscription request cannot continue a Z.AI conversation.
-        refused(
-            session
-                .ask(&subscription, &cancel, &mut |_| panic!("unexpected send"))
-                .unwrap_err(),
-        );
-        for _ in 0..2 {
-            let answer = session.ask(&first, &cancel, &mut |_| {}).unwrap();
-            assert_eq!(answer.text, r#"{"edits":[],"files":[]}"#);
-            assert_eq!(answer.models, [ZAI_MODEL]);
-            assert_eq!(answer.usage.input, Some(10));
-            assert_eq!(answer.usage.output, Some(5));
-        }
-    })
-    .unwrap();
-    assert!(started.exists());
-    std::fs::remove_file(&started)?;
-
-    // The documented [1m] suffix is requested as written and stripped on the
-    // wire: the init may echo either spelling, the rest must use the wire one.
-    let one_m = Choice {
-        model: "glm-5.3-flash[1m]".into(),
-        ..zai.clone()
-    };
-    let one_m_request = model::request(&one_m, "edit", 4096).unwrap();
-    std::fs::write(&scenario, "zai-success-1m")?;
-    model::session(
-        "claude-zai",
-        &one_m_request,
-        &root,
-        &path,
-        &cancel,
-        |session| {
-            let answer = session.ask(&one_m_request, &cancel, &mut |_| {}).unwrap();
-            assert_eq!(answer.models, ["glm-5.3-flash"]);
-            assert_eq!(answer.usage.input, Some(10));
-            assert_eq!(answer.usage.output, Some(5));
-        },
-    )
-    .unwrap();
-    assert!(started.exists());
     root.remove(root.pin(name).unwrap()).unwrap();
-    std::fs::remove_file(started)?;
     std::fs::remove_file(scenario)?;
     Ok(ExitCode::SUCCESS)
 }
@@ -730,12 +640,18 @@ fn zai_claude(args: &[&str], case: &str) -> io::Result<ExitCode> {
             "zai-auth-generic-key" => {
                 r#"{"loggedIn":true,"authMethod":"api_key","apiKeySource":"ANTHROPIC_API_KEY"}"#
             }
-            // The mock credential source of every session scenario: a
-            // key-based login whose source names the documented variable.
-            // Its issuer is not attested and the route does not claim it.
-            _ => {
+            // A source that only names the documented variable: ambiguous,
+            // because a key of another issuer can occupy the same variable.
+            "zai-auth-token-variable" => {
                 r#"{"loggedIn":true,"authMethod":"api_key","apiKeySource":"ANTHROPIC_AUTH_TOKEN"}"#
             }
+            // A blank source names nothing confirmable.
+            "zai-auth-blank-source" => {
+                r#"{"loggedIn":true,"authMethod":"api_key","apiKeySource":"   "}"#
+            }
+            // A key-based login without a key source at all.
+            "zai-auth-keyless" => r#"{"loggedIn":false,"authMethod":"api_key"}"#,
+            _ => r#"{"loggedIn":true,"authMethod":"api_key"}"#,
         };
         send(status)?;
         return Ok(if case == "zai-auth-error-exit" {
@@ -744,112 +660,7 @@ fn zai_claude(args: &[&str], case: &str) -> io::Result<ExitCode> {
             ExitCode::SUCCESS
         });
     }
-    std::fs::write(API_STARTED, "")?;
-    // The isolated profile binds the transport in the session settings
-    // layer, which the CLI applies above user, project and local files: the
-    // fixed official endpoint is the only address this route names.
-    let binding = format!(r#""ANTHROPIC_BASE_URL":"{ZAI_ENDPOINT}""#);
-    assert_eq!(
-        args.iter()
-            .position(|arg| *arg == "--settings")
-            .and_then(|at| args.get(at + 1))
-            .map(|settings| settings.contains(&binding)),
-        Some(true)
-    );
-    let requested = if case == "zai-success-1m" {
-        "glm-5.3-flash[1m]"
-    } else {
-        ZAI_MODEL
-    };
-    assert_eq!(
-        args.iter()
-            .position(|arg| *arg == "--model")
-            .and_then(|at| args.get(at + 1)),
-        Some(&requested)
-    );
-    let tools: Vec<_> = args
-        .windows(2)
-        .filter(|pair| pair[0] == "--tools")
-        .map(|pair| pair[1])
-        .collect();
-    assert_eq!(tools, [""]);
-    assert!(args.contains(&"--strict-mcp-config") && args.contains(&"--safe-mode"));
-    assert!(args.contains(&"--no-session-persistence") && !args.contains(&"--allowedTools"));
-    let wire = if case == "zai-success-1m" {
-        "glm-5.3-flash"
-    } else {
-        ZAI_MODEL
-    };
-    let turns = if case == "zai-success" || case == "zai-usage-not-cumulative" {
-        2
-    } else {
-        1
-    };
-    for turn in 0..turns {
-        let sent = receive(r#""content":[{"type":"text","text":""#)?;
-        assert!(sent.trim_end().ends_with(r#"edit"}]}}"#));
-        if turn == 0 {
-            let source = if case == "zai-bad-init-source" {
-                "/login managed key"
-            } else {
-                "none"
-            };
-            let model = match case {
-                "zai-bad-init-model" => "glm-5.3-flash",
-                "zai-success-1m" => requested,
-                _ => ZAI_MODEL,
-            };
-            send(&format!(
-                r#"{{"type":"system","subtype":"init","apiKeySource":"{source}","model":"{model}"}}"#
-            ))?;
-        }
-        let model = if case == "zai-bad-actual-model" {
-            "claude-sonnet-5-6"
-        } else {
-            wire
-        };
-        if case != "zai-missing-actual-model" {
-            send(&format!(
-                r#"{{"type":"assistant","message":{{"model":"{model}"}}}}"#
-            ))?;
-        }
-        let usage = if case == "zai-usage-contradiction" {
-            r#","usage":{"input_tokens":999,"output_tokens":777}"#
-        } else if case == "zai-missing-token-usage" {
-            ""
-        } else {
-            r#","usage":{"input_tokens":10,"output_tokens":5}"#
-        };
-        // The documented totals are cumulative; the stalled second total of
-        // the not-cumulative case contradicts the turn's own aggregate.
-        let (total_in, total_out) = if case == "zai-success" && turn == 1 {
-            (20, 10)
-        } else {
-            (10, 5)
-        };
-        let provider = match case {
-            "zai-provider-missing" => "",
-            "zai-provider-firstparty" => r#","provider":"firstParty""#,
-            "zai-provider-blank" => r#","provider":"   ""#,
-            _ => r#","provider":"gateway""#,
-        };
-        let model_usage = match case {
-            "zai-missing-model-usage" => String::new(),
-            "zai-mixed-model-usage" => format!(
-                r#","modelUsage":{{"{wire}":{{"inputTokens":10,"outputTokens":5{provider}}},"other-model":{{"inputTokens":1,"outputTokens":1}}}}"#
-            ),
-            "zai-zero-model-usage" => format!(
-                r#","modelUsage":{{"{wire}":{{"inputTokens":0,"outputTokens":0{provider}}}}}"#
-            ),
-            _ => format!(
-                r#","modelUsage":{{"{wire}":{{"inputTokens":{total_in},"outputTokens":{total_out}{provider}}}}}"#
-            ),
-        };
-        send(&format!(
-            r#"{{"type":"result","structured_output":{{"edits":[],"files":[]}}{usage}{model_usage}}}"#
-        ))?;
-    }
-    Ok(ExitCode::SUCCESS)
+    panic!("the fail-closed Z.AI route started a session")
 }
 
 fn send(line: &str) -> io::Result<()> {
