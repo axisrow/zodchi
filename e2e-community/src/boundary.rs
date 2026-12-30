@@ -534,24 +534,28 @@ pub(crate) fn check_zai_clients() -> io::Result<ExitCode> {
     let started = folder.path.join(API_STARTED);
     // The preflight refuses before any launch. The observed shape is the real
     // status of a Z.AI-configured profile: only the stored subscription login
-    // with no key-source field, which attests nothing about this route.
+    // with no key-source field, which attests nothing about this route. A
+    // generic API-key or Console status attests the wrong credential even
+    // before the documented source evidence is required.
     for case in [
         "zai-auth-observed",
         "zai-auth-claudeai",
         "zai-auth-third-party",
         "zai-auth-none",
         "zai-auth-error-exit",
+        "zai-auth-console-key",
+        "zai-auth-generic-key",
         "zai-auth-missing-field",
+        "zai-auth-keyless",
     ] {
         std::fs::write(&scenario, case)?;
         let error = model::session("claude-zai", &first, &root, &path, &cancel, |_| {
             panic!("failed preflight reached the live session")
         })
         .unwrap_err();
-        let expected = if case == "zai-auth-missing-field" {
-            FailureKind::Unsupported
-        } else {
-            FailureKind::Auth
+        let expected = match case {
+            "zai-auth-missing-field" | "zai-auth-keyless" => FailureKind::Unsupported,
+            _ => FailureKind::Auth,
         };
         assert_eq!(error.kind, expected, "{case}");
         assert_eq!(error.spent, Spent::No, "{case}");
@@ -595,6 +599,7 @@ pub(crate) fn check_zai_clients() -> io::Result<ExitCode> {
         "zai-zero-model-usage",
         "zai-provider-firstparty",
         "zai-provider-missing",
+        "zai-provider-blank",
         "zai-usage-contradiction",
         "zai-missing-token-usage",
     ] {
@@ -714,7 +719,20 @@ fn zai_claude(args: &[&str], case: &str) -> io::Result<ExitCode> {
             "zai-auth-missing-field" => {
                 r#"{"loggedIn":true,"configDirectory":"/synthetic/.claude"}"#
             }
-            _ => r#"{"loggedIn":true,"authMethod":"api_key"}"#,
+            // A Console login that the other explicit mode would accept.
+            "zai-auth-console-key" => {
+                r#"{"loggedIn":true,"authMethod":"api_key","apiProvider":"firstParty","apiKeySource":"/login managed key"}"#
+            }
+            // A generic environment key that is not the documented Z.AI token.
+            "zai-auth-generic-key" => {
+                r#"{"loggedIn":true,"authMethod":"api_key","apiKeySource":"ANTHROPIC_API_KEY"}"#
+            }
+            // A logged-out status that still names the api_key method.
+            "zai-auth-keyless" => r#"{"loggedIn":false,"authMethod":"api_key"}"#,
+            // The affirmative documented env-token evidence the route requires.
+            _ => {
+                r#"{"loggedIn":true,"authMethod":"api_key","apiKeySource":"ANTHROPIC_AUTH_TOKEN"}"#
+            }
         };
         send(status)?;
         return Ok(if case == "zai-auth-error-exit" {
@@ -798,6 +816,7 @@ fn zai_claude(args: &[&str], case: &str) -> io::Result<ExitCode> {
         let provider = match case {
             "zai-provider-missing" => "",
             "zai-provider-firstparty" => r#","provider":"firstParty""#,
+            "zai-provider-blank" => r#","provider":"   ""#,
             _ => r#","provider":"gateway""#,
         };
         let model_usage = match case {

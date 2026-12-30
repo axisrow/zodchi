@@ -207,12 +207,15 @@ impl Conversation<'_> {
                 }
                 if turn.zai {
                     // The documented provider field names the serving backend.
-                    // A CLI too old to report it cannot attest this route, and
-                    // a first-party value contradicts it outright.
-                    match used.get("provider").and_then(Value::as_str) {
-                        None => return Err(K::Unsupported),
-                        Some("firstParty") => return Err(K::Protocol),
-                        Some(_) => {}
+                    // A CLI too old to report it cannot attest this route, a
+                    // blank value names no backend at all, and a first-party
+                    // value contradicts this route outright.
+                    let serving = used.get("provider").and_then(Value::as_str);
+                    if serving.is_none_or(|value| value.trim().is_empty()) {
+                        return Err(K::Unsupported);
+                    }
+                    if serving == Some("firstParty") {
+                        return Err(K::Protocol);
                     }
                 }
                 // The aggregate usage of the turn and the exact model's own

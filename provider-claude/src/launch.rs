@@ -172,9 +172,11 @@ pub fn console_api(bytes: &[u8]) -> Result<(), Failure> {
 }
 
 /// The Z.AI Coding Plan route is opt-in through the documented env-token
-/// configuration of the official CLI. The documented auth status has no state
-/// that attests it: authMethod must be the documented `api_key` value, and
-/// anything else is either another documented auth state or an undocumented shape.
+/// configuration of the official CLI. The documented `api_key` auth method
+/// alone also fits a Console key or any generic API-key login, so it is not
+/// Z.AI evidence: the status must affirmatively name the documented
+/// `ANTHROPIC_AUTH_TOKEN` as the key source before any prompt is sent.
+/// Evidence that is missing or unrecognized cannot attest this route.
 pub fn zai_api(bytes: &[u8]) -> Result<(), Failure> {
     let refused = || api_failure(K::Auth, "claude-zai");
     if bytes.len() > AUTH_LIMIT {
@@ -185,9 +187,22 @@ pub fn zai_api(bytes: &[u8]) -> Result<(), Failure> {
     // authMethod is the only documented attesting field. A CLI that omits it
     // cannot prove any authorization state; do not infer one.
     match value.get("authMethod").and_then(|v| v.as_str()) {
-        None => Err(api_failure(K::Unsupported, "claude-zai")),
-        Some("api_key") => Ok(()),
-        Some(_) => Err(refused()),
+        None => return Err(api_failure(K::Unsupported, "claude-zai")),
+        Some("api_key") => {}
+        Some(_) => return Err(refused()),
+    }
+    match value.get("apiKeySource").and_then(|v| v.as_str()) {
+        // ponytail: pin the reviewed source spelling; rename if the CLI
+        // standardizes a different affirmative value.
+        Some("ANTHROPIC_AUTH_TOKEN") => Ok(()),
+        // The documented source vocabulary: affirmative evidence of the
+        // wrong credential for this route.
+        Some("ANTHROPIC_API_KEY" | "apiKeyHelper" | "/login managed key" | "none") => {
+            Err(refused())
+        }
+        // Missing or undocumented shapes attest nothing and must not start
+        // the prompt process.
+        Some(_) | None => Err(api_failure(K::Unsupported, "claude-zai")),
     }
 }
 
