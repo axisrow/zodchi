@@ -14,7 +14,7 @@ use zodchi_contract::{Failure, FailureKind as K, Spent};
 pub use find::find;
 pub use launch::{
     api_model_name, arguments, console_api, environment, session, subscription, zai_api,
-    zai_model_name,
+    zai_model_name, zai_wire_model,
 };
 pub use talk::client;
 
@@ -117,8 +117,8 @@ fn api_failure(kind: K, route: &str) -> Failure {
                 .into();
     }
     if kind == K::Unsupported && route == "claude-zai" {
-        refused.reason = "Claude Code's documented auth status and serving-provider evidence cannot attest the Z.AI Coding Plan credential or backend.".into();
-        refused.next = "This route stays refused until an officially documented status and result evidence attest Z.AI authorization. No fallback was attempted.".into();
+        refused.reason = "Claude Code did not provide the receipts this isolated profile requires: the fixed endpoint binding, the exact requested GLM model and its own consistent usage.".into();
+        refused.next = "Check the profile's Claude Code configuration and its native stream evidence; no other endpoint or credential is used. No fallback was attempted.".into();
     }
     refused
 }

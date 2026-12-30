@@ -12,6 +12,10 @@ use zodchi_disk::Root;
 use zodchi_proc::{self as proc, End, Limits, Program};
 
 const AUTH_LIMIT: usize = 1_048_576;
+/// The only transport endpoint of the isolated Z.AI Coding Plan profile: the
+/// official documented Anthropic-compatible address, fixed in code so no
+/// user setting can silently retarget the route.
+pub const ZAI_ENDPOINT: &str = "https://api.z.ai/api/anthropic";
 const WEB_TOOLS: &str = "WebSearch,WebFetch";
 const PLAIN: &str = "You answer one request using the text and images provided. You have no tools or workspace access. Follow the requested answer format.";
 const WEB: &str = "You answer one request using the text and images provided. Your only tools are WebSearch and WebFetch. You have no workspace access. Follow the requested answer format.";
@@ -33,6 +37,12 @@ pub fn zai_model_name(model: &str) -> bool {
     matches!(base, "glm-5.4" | "glm-5.3" | "glm-5.3-flash")
 }
 
+/// The model string the CLI sends to the provider: the documented `[1m]`
+/// suffix is stripped before sending, everything else passes verbatim.
+pub fn zai_wire_model(model: &str) -> &str {
+    model.strip_suffix("[1m]").unwrap_or(model)
+}
+
 pub fn arguments(request: &Request) -> Result<Vec<String>, Failure> {
     let p = request.parts();
     if p.provider == "claude-api" && (!api_model_name(&p.model) || p.web || !p.images.is_empty()) {
@@ -44,7 +54,25 @@ pub fn arguments(request: &Request) -> Result<Vec<String>, Failure> {
     if p.fast {
         return Err(failure(K::Unsupported));
     }
-    let settings=serde_json::json!({"disableAllHooks":true,"fastMode":false,"modelSettings":{(p.model.clone()):{"autoCompactWindow":request.window}}}).to_string();
+    // The isolated Z.AI profile binds its transport in this session settings
+    // layer, which the CLI applies above the user, project and local files:
+    // the fixed official endpoint is the only address this route can point
+    // at, whatever the user's own settings name.
+    let settings = if p.provider == "claude-zai" {
+        serde_json::json!({
+            "disableAllHooks": true,
+            "fastMode": false,
+            "env": {"ANTHROPIC_BASE_URL": ZAI_ENDPOINT},
+            "modelSettings": {(p.model.clone()): {"autoCompactWindow": request.window}},
+        })
+    } else {
+        serde_json::json!({
+            "disableAllHooks": true,
+            "fastMode": false,
+            "modelSettings": {(p.model.clone()): {"autoCompactWindow": request.window}},
+        })
+    }
+    .to_string();
     let mut args = vec!["-p", "--model", p.model.as_str()];
     if let Some(effort) = p.effort.as_deref() {
         args.extend(["--effort", effort]);
@@ -165,14 +193,13 @@ pub fn console_api(bytes: &[u8]) -> Result<(), Failure> {
     }
 }
 
-/// The Z.AI Coding Plan route is opt-in, and no documented auth status state
-/// names the Z.AI credential. The documented `api_key` method fits a Console
-/// key or any generic API-key login, and a key source that only names the
-/// `ANTHROPIC_AUTH_TOKEN` variable does not attest who issued the key: a
-/// Console key can occupy the same variable and would be forwarded to the
-/// configured endpoint. Such statuses are an unsupported attestation, not
-/// provider authorization, so nothing may start the prompt process until an
-/// officially documented status affirmatively attests the Z.AI credential.
+/// The Z.AI Coding Plan route is an isolated opt-in profile: the transport
+/// endpoint is fixed to the official documented address, the credential is
+/// only ever read by the CLI itself from its own documented configuration,
+/// and the subscription and Console routes stay closed. The documented auth
+/// status cannot attest who issued an API key, so that is not claimed: the
+/// route refuses every documented subscription and Console state and relies
+/// on the binding plus the native model and usage receipts of each turn.
 pub fn zai_api(bytes: &[u8]) -> Result<(), Failure> {
     let refused = || api_failure(K::Auth, "claude-zai");
     if bytes.len() > AUTH_LIMIT {
@@ -185,17 +212,19 @@ pub fn zai_api(bytes: &[u8]) -> Result<(), Failure> {
     match value.get("authMethod").and_then(|v| v.as_str()) {
         None => return Err(api_failure(K::Unsupported, "claude-zai")),
         Some("api_key") => {}
+        // Documented subscription and other login states belong to other
+        // routes; strict separation keeps them out of this one.
         Some(_) => return Err(refused()),
     }
+    // A source that affirmatively names another credential contradicts this
+    // profile. A source that names nothing usable is not issuer proof and is
+    // not treated as one.
     match value.get("apiKeySource").and_then(|v| v.as_str()) {
-        // The documented source vocabulary: affirmative evidence of the
-        // wrong credential for this route.
         Some("ANTHROPIC_API_KEY" | "apiKeyHelper" | "/login managed key" | "none") => {
             Err(refused())
         }
-        // Missing, blank or undocumented sources are an unsupported
-        // attestation: none of them is official evidence of Z.AI authorization.
-        _ => Err(api_failure(K::Unsupported, "claude-zai")),
+        Some(source) if source.trim().is_empty() => Err(refused()),
+        _ => Ok(()),
     }
 }
 
