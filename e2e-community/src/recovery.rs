@@ -227,15 +227,19 @@ impl Site {
 impl Drop for Site {
     fn drop(&mut self) {
         // Only this fresh, test-owned tree. No real user folder is passed in.
-        // The killed patch can leave its check exiting with the fixture still open.
+        // The killed patch can leave its check exiting with the fixture still
+        // open, and Windows can hold such handles long after a kill under
+        // load, so the removal waits for the release instead of failing the
+        // whole run.
         let since = Instant::now();
         loop {
             match fs::remove_dir_all(&self.0.path) {
                 Ok(()) => break,
                 Err(error)
                     if cfg!(windows)
-                        && error.kind() == io::ErrorKind::PermissionDenied
-                        && since.elapsed() < Duration::from_secs(10) =>
+                        && (error.kind() == io::ErrorKind::PermissionDenied
+                            || error.raw_os_error() == Some(32))
+                        && since.elapsed() < Duration::from_secs(30) =>
                 {
                     std::thread::sleep(Duration::from_millis(5));
                 }

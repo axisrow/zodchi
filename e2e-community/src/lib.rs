@@ -72,6 +72,8 @@ pub fn child(arguments: &[String]) -> Option<ExitCode> {
     let given: Vec<&str> = arguments.iter().map(String::as_str).collect();
     let played = match given.as_slice() {
         ["--child", "check-clients"] => boundary::check_clients(),
+        ["--child", "check-api-clients"] => boundary::check_api_clients(),
+        ["--child", "check-zai-clients"] => boundary::check_zai_clients(),
         ["auth" | "-p", ..] if recovery::tool("claude") => boundary::claude(&given),
         ["app-server", ..] if recovery::tool("codex") => boundary::codex(&given),
         ["--child", "stage-analyzer"] => stage_runner("bsl-analyzer"),

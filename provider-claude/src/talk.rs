@@ -1,8 +1,9 @@
 use crate::{
-    arguments, failure, message,
+    api_failure, arguments, failure, message,
     response::{Response, Step},
     Wire, LINE_LIMIT, TOTAL_LIMIT,
 };
+use serde_json::Value;
 use std::{
     io::ErrorKind,
     str,
@@ -17,6 +18,10 @@ struct Conversation<'a> {
     remaining: usize,
     started: bool,
     closed: bool,
+    api_init: bool,
+    /// Cumulative token counts already reported for the exact model of an
+    /// opt-in route, so that the next result is checked by its own increment.
+    api_tokens: Option<(u64, u64, u64, u64)>,
 }
 
 pub fn client<'a>(wire: &'a mut dyn Wire, first: &'a Request) -> impl Client + 'a {
@@ -26,6 +31,8 @@ pub fn client<'a>(wire: &'a mut dyn Wire, first: &'a Request) -> impl Client + '
         remaining: TOTAL_LIMIT,
         started: false,
         closed: false,
+        api_init: false,
+        api_tokens: None,
     }
 }
 
@@ -35,6 +42,8 @@ struct Turn<'a> {
     cancel: &'a AtomicBool,
     note: &'a mut dyn FnMut(Event),
     sent: bool,
+    route: &'a str,
+    api_assistant: bool,
     response: Response,
 }
 
@@ -55,7 +64,11 @@ impl Turn<'_> {
     }
 
     fn refusal(&self, kind: K) -> Failure {
-        let mut error = failure(kind);
+        let mut error = if self.route == "claude-api" {
+            api_failure(kind, self.route)
+        } else {
+            failure(kind)
+        };
         error.spent = if !self.sent {
             Spent::No
         } else if self.response.evidence {
@@ -66,6 +79,15 @@ impl Turn<'_> {
         error.usage = self.response.known_usage();
         error
     }
+}
+
+/// The string of a nested JSON path, if every step is present and a string.
+fn nested<'a>(row: &'a Value, keys: &[&str]) -> Option<&'a str> {
+    let mut value = row;
+    for key in keys {
+        value = value.get(key)?;
+    }
+    value.as_str()
 }
 
 impl Conversation<'_> {
@@ -110,6 +132,93 @@ impl Conversation<'_> {
         }
     }
 
+    /// The preflight checked the CLI's authorization summary. The subsequent
+    /// native stream must independently agree about the key source and model.
+    /// A requested model or init-only alias is not result evidence, and the
+    /// exact model's own counts must agree with the aggregate usage.
+    fn api_evidence(&mut self, row: &Value, turn: &mut Turn<'_>) -> Result<(), K> {
+        if turn.route != "claude-api" {
+            return Ok(());
+        }
+        let expected = self.first.parts().model.as_str();
+        match row.get("type").and_then(Value::as_str) {
+            Some("system") if row.get("subtype").and_then(Value::as_str) == Some("init") => {
+                if row.get("apiKeySource").and_then(Value::as_str) != Some("/login managed key") {
+                    return Err(K::Auth);
+                }
+                if row.get("model").and_then(Value::as_str) != Some(expected) {
+                    return Err(K::Protocol);
+                }
+                self.api_init = true;
+            }
+            Some("assistant") => {
+                if !self.api_init || nested(row, &["message", "model"]) != Some(expected) {
+                    return Err(K::Protocol);
+                }
+                turn.api_assistant = true;
+            }
+            Some("result") => {
+                let models = row
+                    .get("modelUsage")
+                    .and_then(Value::as_object)
+                    .ok_or(K::Protocol)?;
+                let used = models
+                    .get(expected)
+                    .and_then(Value::as_object)
+                    .ok_or(K::Protocol)?;
+                let counted = |key: &str| used.get(key).and_then(Value::as_u64).ok_or(K::Protocol);
+                let input = counted("inputTokens")?;
+                let output = counted("outputTokens")?;
+                let cache_read = used
+                    .get("cacheReadInputTokens")
+                    .and_then(Value::as_u64)
+                    .unwrap_or_default();
+                let cache_write = used
+                    .get("cacheCreationInputTokens")
+                    .and_then(Value::as_u64)
+                    .unwrap_or_default();
+                if !self.api_init
+                    || !turn.api_assistant
+                    || models.len() != 1
+                    || input.saturating_add(output) == 0
+                {
+                    return Err(K::Protocol);
+                }
+                // The aggregate usage of the turn and the exact model's own
+                // increment of the cumulative modelUsage must agree; a gap
+                // means the counts contradict each other.
+                let top = row.get("usage").and_then(Value::as_object);
+                let counter = |key: &str| top.and_then(|usage| usage.get(key));
+                let (Some(top_input), Some(top_output)) = (
+                    counter("input_tokens").and_then(Value::as_u64),
+                    counter("output_tokens").and_then(Value::as_u64),
+                ) else {
+                    return Ok(());
+                };
+                let of = |key: &str| counter(key).and_then(Value::as_u64).unwrap_or_default();
+                let past = self.api_tokens.unwrap_or_default();
+                let (Some(gain), Some(spent), Some(read), Some(written)) = (
+                    input.checked_sub(past.0),
+                    output.checked_sub(past.1),
+                    cache_read.checked_sub(past.2),
+                    cache_write.checked_sub(past.3),
+                ) else {
+                    return Err(K::Protocol);
+                };
+                if gain != top_input
+                    || spent != top_output
+                    || read != of("cache_read_input_tokens")
+                    || written != of("cache_creation_input_tokens")
+                {
+                    return Err(K::Protocol);
+                }
+                self.api_tokens = Some((input, output, cache_read, cache_write));
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
     fn exchange(&mut self, request: &Request, turn: &mut Turn<'_>) -> Result<Answer, K> {
         turn.check()?;
         let prepared = self.prepare(request);
@@ -135,13 +244,23 @@ impl Conversation<'_> {
             let text = str::from_utf8(&line).map_err(|_| K::Protocol)?;
             let row = zodchi_json::parse(text, LINE_LIMIT).map_err(|_| K::Protocol)?;
             drop(line);
-            match turn
+            // Parse the result even when route evidence is missing so that
+            // an already spent call is not misclassified as unpaid.
+            let evidence = self.api_evidence(&row, turn);
+            let step = turn
                 .response
-                .accept(row, request.parts().schema.is_some())?
-            {
+                .accept(row, request.parts().schema.is_some())?;
+            evidence?;
+            match step {
                 Step::Progress(event) => turn.notify(event)?,
                 Step::Done(text, models) => {
                     turn.check()?;
+                    if turn.route == "claude-api"
+                        && (turn.response.usage.input.is_none()
+                            || turn.response.usage.output.is_none())
+                    {
+                        return Err(K::Protocol);
+                    }
                     return Ok(Answer {
                         artifact: None,
                         text,
@@ -170,12 +289,15 @@ impl Client for Conversation<'_> {
         if self.closed {
             return Err(failure(K::Closed));
         }
+        let first = self.first;
         let mut turn = Turn {
             start,
             timeout: request.parts().timeout,
             cancel,
             note,
             sent: false,
+            route: first.parts().provider.as_str(),
+            api_assistant: false,
             response: Response::default(),
         };
         match self.exchange(request, &mut turn) {

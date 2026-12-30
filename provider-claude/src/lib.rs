@@ -12,7 +12,10 @@ use std::io;
 use zodchi_contract::{Failure, FailureKind as K, Spent};
 
 pub use find::find;
-pub use launch::{arguments, environment, session, subscription};
+pub use launch::{
+    api_model_name, arguments, console_api, environment, session, subscription, zai_api,
+    zai_model_name,
+};
 pub use talk::client;
 
 const LINE_LIMIT: usize = 33_554_432;
@@ -92,4 +95,30 @@ fn failure(kind: K) -> Failure {
         spent: Spent::No,
         usage: None,
     }
+}
+
+fn api_failure(kind: K, route: &str) -> Failure {
+    let mut refused = failure(kind);
+    refused.place = route.into();
+    if kind == K::Auth {
+        if route == "claude-zai" {
+            refused.reason = "This status affirmatively names a credential of another route, so the isolated Z.AI profile refuses it.".into();
+            refused.next = "Select this route only from a profile that satisfies its supported contract. No fallback was attempted.".into();
+        } else {
+            refused.reason =
+                "Claude Code did not confirm the requested Console API-key authorization.".into();
+            refused.next = "Use an explicitly authorized Console API-key profile in Claude Code and check its login status. No fallback was attempted.".into();
+        }
+    }
+    if kind == K::Protocol {
+        refused.reason = "Claude Code did not provide the required API-key and exact model evidence for this turn.".into();
+        refused.next =
+            "Check Claude Code's native stream evidence and billing before starting another run."
+                .into();
+    }
+    if kind == K::Unsupported && route == "claude-zai" {
+        refused.reason = "This route is fail closed: no documented auth status state confirms the key issuer, and no pre-send guarantee excludes other credentials or endpoint overrides, so a managed settings entry could still retarget the fixed endpoint.".into();
+        refused.next = "The minimal supported contract is a technically verifiable provider-specific credential binding plus a pre-send guarantee that the isolated profile names no other credential or override. Until such facts are confirmable, nothing is sent. No fallback was attempted.".into();
+    }
+    refused
 }

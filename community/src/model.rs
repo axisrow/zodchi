@@ -1,4 +1,4 @@
-//! One question to the junior model through the official client of the same subscription.
+//! One question to the junior model through the selected official client.
 
 use crate::find;
 use crate::run::Reply;
@@ -242,7 +242,9 @@ fn at_level(
 
 /// Shared syntax for the environment, saved overrides and command-line values.
 pub fn parse_choice(value: &str) -> Result<Choice, String> {
-    let refusal = || "Expected codex:model[:effort] or claude:model[:effort]".to_owned();
+    let refusal = || {
+        "Expected codex:model[:effort], claude:model[:effort], claude-api:exact-claude-model[:effort], or claude-zai:glm-model[:effort]".to_owned()
+    };
     let valid = |part: &str| {
         !part.is_empty()
             && !part.starts_with('-')
@@ -252,12 +254,20 @@ pub fn parse_choice(value: &str) -> Result<Choice, String> {
     let provider = match parts.next() {
         Some("codex") => "codex",
         Some("claude") => "claude",
+        Some("claude-api") => "claude-api",
+        Some("claude-zai") => "claude-zai",
         _ => return Err(refusal()),
     };
     let model = parts
         .next()
         .filter(|part| valid(part))
         .ok_or_else(refusal)?;
+    if provider == "claude-api" && !claude::api_model_name(model) {
+        return Err(refusal());
+    }
+    if provider == "claude-zai" && !claude::zai_model_name(model) {
+        return Err(refusal());
+    }
     let effort = parts.next();
     if effort.is_some_and(|part| !valid(part)) || parts.next().is_some() {
         return Err(refusal());
@@ -420,7 +430,7 @@ struct EditClient<'a> {
 
 fn compatible(provider: &str, request: &Request) -> bool {
     let parts = request.parts();
-    matches!(provider, "claude" | "codex")
+    matches!(provider, "claude" | "claude-api" | "claude-zai" | "codex")
         && parts.provider == provider
         && !parts.web
         && parts.images.is_empty()
@@ -475,7 +485,7 @@ pub fn session<T>(
         return Err(unsupported());
     }
     let body = |inner: &mut dyn Client| body(&mut EditClient { provider, inner });
-    if provider == "claude" {
+    if matches!(provider, "claude" | "claude-api" | "claude-zai") {
         let program = claude::find(None, path, cfg!(windows))?;
         claude::session(&program, cwd, first, cancel, body)
     } else {
