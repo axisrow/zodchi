@@ -33,12 +33,6 @@ pub fn zai_model_name(model: &str) -> bool {
     matches!(base, "glm-5.4" | "glm-5.3" | "glm-5.3-flash")
 }
 
-/// The model string the CLI sends to the provider: the documented `[1m]`
-/// suffix is stripped before sending, everything else passes verbatim.
-pub fn zai_wire_model(model: &str) -> &str {
-    model.strip_suffix("[1m]").unwrap_or(model)
-}
-
 pub fn arguments(request: &Request) -> Result<Vec<String>, Failure> {
     let p = request.parts();
     if p.provider == "claude-api" && (!api_model_name(&p.model) || p.web || !p.images.is_empty()) {
@@ -171,12 +165,14 @@ pub fn console_api(bytes: &[u8]) -> Result<(), Failure> {
     }
 }
 
-/// The Z.AI Coding Plan route is opt-in through the documented env-token
-/// configuration of the official CLI. The documented `api_key` auth method
-/// alone also fits a Console key or any generic API-key login, so it is not
-/// Z.AI evidence: the status must affirmatively name the documented
-/// `ANTHROPIC_AUTH_TOKEN` as the key source before any prompt is sent.
-/// Evidence that is missing or unrecognized cannot attest this route.
+/// The Z.AI Coding Plan route is opt-in, and no documented auth status state
+/// names the Z.AI credential. The documented `api_key` method fits a Console
+/// key or any generic API-key login, and a key source that only names the
+/// `ANTHROPIC_AUTH_TOKEN` variable does not attest who issued the key: a
+/// Console key can occupy the same variable and would be forwarded to the
+/// configured endpoint. Such statuses are an unsupported attestation, not
+/// provider authorization, so nothing may start the prompt process until an
+/// officially documented status affirmatively attests the Z.AI credential.
 pub fn zai_api(bytes: &[u8]) -> Result<(), Failure> {
     let refused = || api_failure(K::Auth, "claude-zai");
     if bytes.len() > AUTH_LIMIT {
@@ -192,17 +188,14 @@ pub fn zai_api(bytes: &[u8]) -> Result<(), Failure> {
         Some(_) => return Err(refused()),
     }
     match value.get("apiKeySource").and_then(|v| v.as_str()) {
-        // ponytail: pin the reviewed source spelling; rename if the CLI
-        // standardizes a different affirmative value.
-        Some("ANTHROPIC_AUTH_TOKEN") => Ok(()),
         // The documented source vocabulary: affirmative evidence of the
         // wrong credential for this route.
         Some("ANTHROPIC_API_KEY" | "apiKeyHelper" | "/login managed key" | "none") => {
             Err(refused())
         }
-        // Missing or undocumented shapes attest nothing and must not start
-        // the prompt process.
-        Some(_) | None => Err(api_failure(K::Unsupported, "claude-zai")),
+        // Missing, blank or undocumented sources are an unsupported
+        // attestation: none of them is official evidence of Z.AI authorization.
+        _ => Err(api_failure(K::Unsupported, "claude-zai")),
     }
 }
 

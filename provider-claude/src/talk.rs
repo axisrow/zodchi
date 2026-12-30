@@ -1,7 +1,7 @@
 use crate::{
     api_failure, arguments, failure, message,
     response::{Response, Step},
-    zai_wire_model, Wire, LINE_LIMIT, TOTAL_LIMIT,
+    Wire, LINE_LIMIT, TOTAL_LIMIT,
 };
 use serde_json::Value;
 use std::{
@@ -43,7 +43,6 @@ struct Turn<'a> {
     note: &'a mut dyn FnMut(Event),
     sent: bool,
     route: &'a str,
-    zai: bool,
     api_assistant: bool,
     response: Response,
 }
@@ -65,7 +64,7 @@ impl Turn<'_> {
     }
 
     fn refusal(&self, kind: K) -> Failure {
-        let mut error = if self.route == "claude-api" || self.route == "claude-zai" {
+        let mut error = if self.route == "claude-api" {
             api_failure(kind, self.route)
         } else {
             failure(kind)
@@ -133,47 +132,27 @@ impl Conversation<'_> {
         }
     }
 
-    /// The opt-in preflight checked the CLI's authorization summary. The
-    /// subsequent native stream must independently agree about the key source
-    /// and model. A requested model or init-only alias is not result evidence,
-    /// and the exact model's own counts must agree with the aggregate usage.
+    /// The preflight checked the CLI's authorization summary. The subsequent
+    /// native stream must independently agree about the key source and model.
+    /// A requested model or init-only alias is not result evidence, and the
+    /// exact model's own counts must agree with the aggregate usage.
     fn api_evidence(&mut self, row: &Value, turn: &mut Turn<'_>) -> Result<(), K> {
-        if turn.route != "claude-api" && turn.route != "claude-zai" {
+        if turn.route != "claude-api" {
             return Ok(());
         }
-        let requested = self.first.parts().model.clone();
-        let expected = if turn.zai {
-            zai_wire_model(&requested).to_owned()
-        } else {
-            requested.clone()
-        };
+        let expected = self.first.parts().model.as_str();
         match row.get("type").and_then(Value::as_str) {
             Some("system") if row.get("subtype").and_then(Value::as_str) == Some("init") => {
-                let source = row.get("apiKeySource").and_then(Value::as_str);
-                if turn.zai {
-                    // No documented apiKeySource value names the documented
-                    // Z.AI env token, so only the subscription-managed key is
-                    // provably wrong here. ponytail: pin a documented
-                    // env-token value once Claude Code documents one.
-                    if source.is_none() || source == Some("/login managed key") {
-                        return Err(K::Auth);
-                    }
-                } else if source != Some("/login managed key") {
+                if row.get("apiKeySource").and_then(Value::as_str) != Some("/login managed key") {
                     return Err(K::Auth);
                 }
-                // The documented [1m] suffix is stripped before sending, so an
-                // init that echoes the requested spelling is accepted beside
-                // the wire spelling; anything else is not this route's model.
-                let model = row.get("model").and_then(Value::as_str);
-                if model != Some(expected.as_str())
-                    && !(turn.zai && model == Some(requested.as_str()))
-                {
+                if row.get("model").and_then(Value::as_str) != Some(expected) {
                     return Err(K::Protocol);
                 }
                 self.api_init = true;
             }
             Some("assistant") => {
-                if !self.api_init || nested(row, &["message", "model"]) != Some(expected.as_str()) {
+                if !self.api_init || nested(row, &["message", "model"]) != Some(expected) {
                     return Err(K::Protocol);
                 }
                 turn.api_assistant = true;
@@ -184,7 +163,7 @@ impl Conversation<'_> {
                     .and_then(Value::as_object)
                     .ok_or(K::Protocol)?;
                 let used = models
-                    .get(&expected)
+                    .get(expected)
                     .and_then(Value::as_object)
                     .ok_or(K::Protocol)?;
                 let counted = |key: &str| used.get(key).and_then(Value::as_u64).ok_or(K::Protocol);
@@ -204,19 +183,6 @@ impl Conversation<'_> {
                     || input.saturating_add(output) == 0
                 {
                     return Err(K::Protocol);
-                }
-                if turn.zai {
-                    // The documented provider field names the serving backend.
-                    // A CLI too old to report it cannot attest this route, a
-                    // blank value names no backend at all, and a first-party
-                    // value contradicts this route outright.
-                    let serving = used.get("provider").and_then(Value::as_str);
-                    if serving.is_none_or(|value| value.trim().is_empty()) {
-                        return Err(K::Unsupported);
-                    }
-                    if serving == Some("firstParty") {
-                        return Err(K::Protocol);
-                    }
                 }
                 // The aggregate usage of the turn and the exact model's own
                 // increment of the cumulative modelUsage must agree; a gap
@@ -289,8 +255,7 @@ impl Conversation<'_> {
                 Step::Progress(event) => turn.notify(event)?,
                 Step::Done(text, models) => {
                     turn.check()?;
-                    let strict = turn.route == "claude-api" || turn.route == "claude-zai";
-                    if strict
+                    if turn.route == "claude-api"
                         && (turn.response.usage.input.is_none()
                             || turn.response.usage.output.is_none())
                     {
@@ -325,15 +290,13 @@ impl Client for Conversation<'_> {
             return Err(failure(K::Closed));
         }
         let first = self.first;
-        let route = first.parts().provider.as_str();
         let mut turn = Turn {
             start,
             timeout: request.parts().timeout,
             cancel,
             note,
             sent: false,
-            route,
-            zai: route == "claude-zai",
+            route: first.parts().provider.as_str(),
             api_assistant: false,
             response: Response::default(),
         };
