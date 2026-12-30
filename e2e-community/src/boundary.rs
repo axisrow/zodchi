@@ -314,6 +314,7 @@ pub(crate) fn check_api_clients() -> io::Result<ExitCode> {
         "mixed-model-usage",
         "missing-actual-model",
         "zero-model-usage",
+        "usage-contradiction",
         "missing-token-usage",
     ] {
         std::fs::write(&scenario, case)?;
@@ -329,6 +330,19 @@ pub(crate) fn check_api_clients() -> io::Result<ExitCode> {
         assert!(started.exists(), "{case}");
         std::fs::remove_file(&started)?;
     }
+
+    // The cumulative modelUsage must advance exactly by this turn's own
+    // usage; a stalled total contradicts the aggregate of the second turn.
+    std::fs::write(&scenario, "usage-not-cumulative")?;
+    model::session("claude-api", &first, &root, &path, &cancel, |session| {
+        session.ask(&first, &cancel, &mut |_| {}).unwrap();
+        let error = session.ask(&first, &cancel, &mut |_| {}).unwrap_err();
+        assert_eq!(error.kind, FailureKind::Protocol, "{error:?}");
+        assert_ne!(error.spent, Spent::No);
+    })
+    .unwrap();
+    assert!(started.exists());
+    std::fs::remove_file(&started)?;
 
     std::fs::write(&scenario, "success")?;
     model::session("claude-api", &first, &root, &path, &cancel, |session| {
@@ -427,7 +441,11 @@ fn api_claude(args: &[&str], case: &str) -> io::Result<ExitCode> {
     assert_eq!(tools, [""]);
     assert!(args.contains(&"--strict-mcp-config") && args.contains(&"--safe-mode"));
     assert!(args.contains(&"--no-session-persistence") && !args.contains(&"--allowedTools"));
-    for turn in 0..if case == "success" { 2 } else { 1 } {
+    for turn in 0..if case == "success" || case == "usage-not-cumulative" {
+        2
+    } else {
+        1
+    } {
         let sent = receive(r#""content":[{"type":"text","text":""#)?;
         assert!(sent.trim_end().ends_with(r#"edit"}]}}"#));
         if turn == 0 {
@@ -455,13 +473,16 @@ fn api_claude(args: &[&str], case: &str) -> io::Result<ExitCode> {
                 r#"{{"type":"assistant","message":{{"model":"{model}"}}}}"#
             ))?;
         }
-        let usage = if case == "missing-token-usage" {
+        let usage = if case == "usage-contradiction" {
+            r#","usage":{"input_tokens":999,"output_tokens":777}"#
+        } else if case == "missing-token-usage" {
             ""
         } else {
             r#","usage":{"input_tokens":10,"output_tokens":5}"#
         };
         // The documented modelUsage totals are cumulative over the session,
-        // so a second successful turn reports the advanced totals.
+        // so a second successful turn reports the advanced totals; the
+        // not-cumulative case reports the stalled first-turn total instead.
         let (total_in, total_out) = if case == "success" && turn == 1 {
             (20, 10)
         } else {
