@@ -161,6 +161,9 @@ fn choices() {
         "Codex:m",
         ":m",
         "codex:--help",
+        "claude:deepseek-flash",
+        "codex:deepseek-flash:high",
+        "deepseek:deepseek-flash",
         "claude:m:-x",
         "codex:m x",
         "claude:m:low ",
@@ -185,6 +188,7 @@ fn routing() {
         "[]",
         r#"{"other":"codex:m"}"#,
         r#"{"simple":null}"#,
+        r#"{"strong":"claude:deepseek-flash"}"#,
         r#"{"search":"codex:m","strong":"claude:m:--help"}"#,
         r#"{"ordinary":"codex:m","ordinary":"claude:m"}"#,
     ] {

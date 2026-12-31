@@ -3221,6 +3221,8 @@ fn model_settings() {
     );
     for args in [
         vec!["models", "--set", "simple", "codex:-x"],
+        vec!["models", "--set", "simple", "codex:deepseek-flash"],
+        vec!["models", "--set", "ordinary", "claude:deepseek-flash:low"],
         vec!["models", "--set", "unknown", "codex:m"],
         vec!["models", "--reset", "extra"],
     ] {
