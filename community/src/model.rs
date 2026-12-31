@@ -20,6 +20,8 @@ use zodchi_provider_codex as codex;
 
 /// The environment variable that names the model as `provider:model[:effort]`.
 pub const VARIABLE: &str = "ZODCHI_COMMUNITY_MODEL";
+/// Reserved for the separate DeepSeek provider, including requests decoded from records.
+const DEEPSEEK_MODEL: &str = "deepseek-flash";
 /// One level of the default models: the extensions that ask for it and, for each client,
 /// the model with its effort.
 struct Level {
@@ -258,6 +260,11 @@ pub fn parse_choice(value: &str) -> Result<Choice, String> {
         .next()
         .filter(|part| valid(part))
         .ok_or_else(refusal)?;
+    if model == DEEPSEEK_MODEL {
+        return Err(
+            "deepseek-flash requires a separate DeepSeek provider, unavailable in Community".into(),
+        );
+    }
     let effort = parts.next();
     if effort.is_some_and(|part| !valid(part)) || parts.next().is_some() {
         return Err(refusal());
@@ -422,6 +429,7 @@ fn compatible(provider: &str, request: &Request) -> bool {
     let parts = request.parts();
     matches!(provider, "claude" | "codex")
         && parts.provider == provider
+        && parts.model != DEEPSEEK_MODEL
         && !parts.web
         && parts.images.is_empty()
         && !request.generates_image()

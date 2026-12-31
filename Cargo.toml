@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["community", "contract", "disk", "e2e-community", "json", "patch", "proc", "profile", "provider-claude", "provider-codex", "request-env"]
+members = ["community", "contract", "disk", "e2e-community", "json", "patch", "proc", "profile", "provider-claude", "provider-codex", "provider-dsh", "request-env"]
 
 [workspace.lints.rust]
 warnings = "deny"

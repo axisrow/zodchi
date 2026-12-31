@@ -55,6 +55,8 @@ fn outside(client: &Choice) -> Vec<Request> {
         "claude"
     }
     .into();
+    let mut deepseek = base.parts().clone();
+    deepseek.model = "deepseek-flash".into();
     let mut web = base.parts().clone();
     web.web = true;
     let mut attachment = base.parts().clone();
@@ -63,6 +65,7 @@ fn outside(client: &Choice) -> Vec<Request> {
         .push(Image::new(b"\xff\xd8\xff".as_slice().into(), 8).unwrap());
     let mut requests = vec![
         Request::new(mismatch, limits).unwrap(),
+        Request::new(deepseek, limits).unwrap(),
         Request::new(web, limits).unwrap(),
         Request::new(attachment, limits).unwrap(),
     ];

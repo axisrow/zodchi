@@ -19,6 +19,7 @@ pub type Case = (&'static str, fn());
 pub mod ask;
 mod boundary;
 pub mod command;
+mod dsh;
 pub mod find;
 pub mod guard;
 pub mod host;
@@ -42,6 +43,7 @@ pub fn all() -> Vec<Case> {
     [
         ask::CASES,
         boundary::CASES,
+        dsh::CASES,
         find::CASES,
         init::CASES,
         install::CASES,
