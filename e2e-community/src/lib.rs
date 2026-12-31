@@ -40,6 +40,9 @@ pub mod world;
 /// The scenarios of every module of this crate.
 pub fn all() -> Vec<Case> {
     [
+        // Start the long recovery and host timeouts while other workers can run short cases.
+        recovery::CASES,
+        host::CASES,
         ask::CASES,
         boundary::CASES,
         find::CASES,
@@ -54,9 +57,7 @@ pub fn all() -> Vec<Case> {
         slider::CASES,
         split::CASES,
         project::CASES,
-        recovery::CASES,
         guard::CASES,
-        host::CASES,
         model::CASES,
         window::CASES,
         world::CASES,
